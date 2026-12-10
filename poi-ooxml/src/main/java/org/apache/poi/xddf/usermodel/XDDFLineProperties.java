@@ -376,4 +376,11 @@ public class XDDFLineProperties {
             props.setW(Units.toEMU(width));
         }
     }
+
+    /**
+     * @return a detached copy of these line properties
+     */
+    public XDDFLineProperties copy() {
+        return new XDDFLineProperties((CTLineProperties) props.copy());
+    }
 }

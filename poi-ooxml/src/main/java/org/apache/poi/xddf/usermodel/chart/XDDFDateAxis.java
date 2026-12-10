@@ -24,6 +24,7 @@ import org.openxmlformats.schemas.drawingml.x2006.chart.CTAxPos;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTBoolean;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTChartLines;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTCrosses;
+import org.openxmlformats.schemas.drawingml.x2006.chart.CTDouble;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTDateAx;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTNumFmt;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTPlotArea;
@@ -101,6 +102,13 @@ public class XDDFDateAxis extends XDDFChartAxis {
     /**
      * @since 4.0.1
      */
+    /**
+     * @return the title of the axis, or null if unset
+     */
+    public XDDFTitle getTitle() {
+        return ctDateAx.isSetTitle() ? new XDDFTitle(null, ctDateAx.getTitle()) : null;
+    }
+
     @Override
     public void setTitle(String text) {
         if (!ctDateAx.isSetTitle()) {
@@ -189,6 +197,69 @@ public class XDDFDateAxis extends XDDFChartAxis {
         return ctDateAx.isSetNumFmt();
     }
 
+    /**
+     * @return the base time unit, or null if unset
+     */
+    public TimeUnit getBaseTimeUnit() {
+        return ctDateAx.isSetBaseTimeUnit() ? TimeUnit.valueOf(ctDateAx.getBaseTimeUnit().getVal()) : null;
+    }
+
+    /**
+     * @param unit the base time unit, or null to unset
+     */
+    public void setBaseTimeUnit(TimeUnit unit) {
+        if (unit == null) {
+            if (ctDateAx.isSetBaseTimeUnit()) {
+                ctDateAx.unsetBaseTimeUnit();
+            }
+        } else {
+            (ctDateAx.isSetBaseTimeUnit() ? ctDateAx.getBaseTimeUnit() : ctDateAx.addNewBaseTimeUnit())
+                .setVal(unit.underlying);
+        }
+    }
+
+    /**
+     * @return the major time unit, or null if unset
+     */
+    public TimeUnit getMajorTimeUnit() {
+        return ctDateAx.isSetMajorTimeUnit() ? TimeUnit.valueOf(ctDateAx.getMajorTimeUnit().getVal()) : null;
+    }
+
+    /**
+     * @param unit the major time unit, or null to unset
+     */
+    public void setMajorTimeUnit(TimeUnit unit) {
+        if (unit == null) {
+            if (ctDateAx.isSetMajorTimeUnit()) {
+                ctDateAx.unsetMajorTimeUnit();
+            }
+        } else {
+            (ctDateAx.isSetMajorTimeUnit() ? ctDateAx.getMajorTimeUnit() : ctDateAx.addNewMajorTimeUnit())
+                .setVal(unit.underlying);
+        }
+    }
+
+    /**
+     * @return the minor time unit, or null if unset
+     */
+    public TimeUnit getMinorTimeUnit() {
+        return ctDateAx.isSetMinorTimeUnit() ? TimeUnit.valueOf(ctDateAx.getMinorTimeUnit().getVal()) : null;
+    }
+
+    /**
+     * @param unit the minor time unit, or null to unset
+     */
+    public void setMinorTimeUnit(TimeUnit unit) {
+        if (unit == null) {
+            if (ctDateAx.isSetMinorTimeUnit()) {
+                ctDateAx.unsetMinorTimeUnit();
+            }
+        } else {
+            (ctDateAx.isSetMinorTimeUnit() ? ctDateAx.getMinorTimeUnit() : ctDateAx.addNewMinorTimeUnit())
+                .setVal(unit.underlying);
+        }
+    }
+
     @Override
     protected CTNumFmt getCTNumFmt() {
         if (ctDateAx.isSetNumFmt()) {
@@ -209,6 +280,28 @@ public class XDDFDateAxis extends XDDFChartAxis {
             return ctDateAx.addNewCrosses();
         } else {
             return crosses;
+        }
+    }
+
+    @Override
+    protected CTDouble getCTCrossesAt(boolean create) {
+        if (ctDateAx.isSetCrossesAt()) {
+            return ctDateAx.getCrossesAt();
+        }
+        return create ? ctDateAx.addNewCrossesAt() : null;
+    }
+
+    @Override
+    protected void unsetCrossesAt() {
+        if (ctDateAx.isSetCrossesAt()) {
+            ctDateAx.unsetCrossesAt();
+        }
+    }
+
+    @Override
+    protected void unsetCrosses() {
+        if (ctDateAx.isSetCrosses()) {
+            ctDateAx.unsetCrosses();
         }
     }
 

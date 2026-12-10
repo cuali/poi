@@ -17,6 +17,7 @@
 
 package org.apache.poi.xddf.usermodel.chart;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -24,6 +25,7 @@ import org.apache.poi.util.Beta;
 import org.apache.poi.util.Internal;
 import org.apache.poi.xddf.usermodel.XDDFShapeProperties;
 import org.openxmlformats.schemas.drawingml.x2006.chart.*;
+import org.openxmlformats.schemas.drawingml.x2006.chart.CTChartLines;
 
 @Beta
 public class XDDFAreaChartData extends XDDFChartData {
@@ -61,6 +63,19 @@ public class XDDFAreaChartData extends XDDFChartData {
         chart.removeSer(n);
     }
 
+    /**
+     * @return the shape properties of the drop lines, creating them if necessary
+     */
+    public XDDFShapeProperties getOrAddDropLines() {
+        return getOrAddLinesProperties(chart.isSetDropLines() ? chart.getDropLines() : chart.addNewDropLines());
+    }
+
+    public void removeDropLines() {
+        if (chart.isSetDropLines()) {
+            chart.unsetDropLines();
+        }
+    }
+
     @Override
     public void setVaryColors(Boolean varyColors) {
         if (varyColors == null) {
@@ -75,6 +90,14 @@ public class XDDFAreaChartData extends XDDFChartData {
             }
         }
     }
+
+    /**
+     * @return the chart level data labels, creating them if necessary
+     */
+    public XDDFDataLabels getOrCreateDataLabels() {
+        return XDDFDataLabels.of(chart.isSetDLbls() ? chart.getDLbls() : chart.addNewDLbls());
+    }
+
 
     public Grouping getGrouping() {
         if (chart.isSetGrouping()) {
@@ -141,17 +164,74 @@ public class XDDFAreaChartData extends XDDFChartData {
                 return series.addNewTx();
             }
         }
-
         @Override
         public void setShowLeaderLines(boolean showLeaderLines) {
-            if (!series.isSetDLbls()) {
-                series.addNewDLbls();
-            }
-            if (series.getDLbls().isSetShowLeaderLines()) {
-                series.getDLbls().getShowLeaderLines().setVal(showLeaderLines);
-            } else {
-                series.getDLbls().addNewShowLeaderLines().setVal(showLeaderLines);
-            }
+            getOrCreateDataLabels().setShowLeaderLines(showLeaderLines);
+        }
+
+        /**
+         * @return the data labels of this series, creating them if necessary
+         */
+        public XDDFDataLabels getOrCreateDataLabels() {
+            return XDDFDataLabels.of(series.isSetDLbls() ? series.getDLbls() : series.addNewDLbls());
+        }
+
+        /**
+         * @return the trendlines of this series
+         */
+        public List<XDDFTrendline> getTrendlines() {
+            return Arrays.stream(series.getTrendlineArray()).map(XDDFTrendline::of).toList();
+        }
+
+        /**
+         * @return a new trendline added to this series
+         */
+        public XDDFTrendline addNewTrendline() {
+            return XDDFTrendline.of(series.addNewTrendline());
+        }
+
+        /**
+         * @param index the index of the trendline to remove
+         */
+        public void removeTrendline(int index) {
+            series.removeTrendline(index);
+        }
+
+        /**
+         * @return the error bars of this series
+         */
+        public List<XDDFErrorBars> getErrorBars() {
+            return Arrays.stream(series.getErrBarsArray()).map(XDDFErrorBars::new).toList();
+        }
+
+        /**
+         * @return a new set of error bars added to this series
+         */
+        public XDDFErrorBars addNewErrorBars() {
+            return new XDDFErrorBars(series.addNewErrBars());
+        }
+
+        /**
+         * @param index the index of the error bars to remove
+         */
+        public void removeErrorBars(int index) {
+            series.removeErrBars(index);
+        }
+
+        /**
+         * @return the picture options, or null if unset
+         */
+        public XDDFPictureOptions getPictureOptions() {
+            return XDDFPictureOptions.of(series.getPictureOptions());
+        }
+
+        /**
+         * @return the picture options, creating them if necessary
+         */
+        public XDDFPictureOptions getOrCreatePictureOptions() {
+            return XDDFPictureOptions.of(series.isSetPictureOptions()
+                ? series.getPictureOptions()
+                : series.addNewPictureOptions());
         }
 
         @Override

@@ -17,6 +17,7 @@
 
 package org.apache.poi.xddf.usermodel.chart;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -26,6 +27,7 @@ import org.apache.poi.util.Internal;
 import org.apache.poi.util.MathUtil;
 import org.apache.poi.xddf.usermodel.XDDFShapeProperties;
 import org.openxmlformats.schemas.drawingml.x2006.chart.*;
+import org.openxmlformats.schemas.drawingml.x2006.chart.CTChartLines;
 
 @Beta
 public class XDDFBarChartData extends XDDFChartData {
@@ -66,6 +68,30 @@ public class XDDFBarChartData extends XDDFChartData {
         chart.removeSer(n);
     }
 
+    /**
+     * @return the shape properties of the series lines, creating them if necessary
+     */
+    public XDDFShapeProperties getOrAddSeriesLines() {
+        CTChartLines lines = chart.sizeOfSerLinesArray() == 0
+            ? chart.addNewSerLines()
+            : chart.getSerLinesArray(0);
+        return getOrAddLinesProperties(lines);
+    }
+
+    /**
+     * @return the number of series lines elements
+     */
+    public int getSeriesLinesCount() {
+        return chart.sizeOfSerLinesArray();
+    }
+
+    /**
+     * @param index the index of the series lines to remove
+     */
+    public void removeSeriesLines(int index) {
+        chart.removeSerLines(index);
+    }
+
     @Override
     public void setVaryColors(Boolean varyColors) {
         if (varyColors == null) {
@@ -80,6 +106,14 @@ public class XDDFBarChartData extends XDDFChartData {
             }
         }
     }
+
+    /**
+     * @return the chart level data labels, creating them if necessary
+     */
+    public XDDFDataLabels getOrCreateDataLabels() {
+        return XDDFDataLabels.of(chart.isSetDLbls() ? chart.getDLbls() : chart.addNewDLbls());
+    }
+
 
     public BarDirection getBarDirection() {
         return BarDirection.valueOf(chart.getBarDir().getVal());
@@ -240,6 +274,22 @@ public class XDDFBarChartData extends XDDFChartData {
         }
 
         /**
+         * @return the picture options, or null if unset
+         */
+        public XDDFPictureOptions getPictureOptions() {
+            return XDDFPictureOptions.of(series.getPictureOptions());
+        }
+
+        /**
+         * @return the picture options, creating them if necessary
+         */
+        public XDDFPictureOptions getOrCreatePictureOptions() {
+            return XDDFPictureOptions.of(series.isSetPictureOptions()
+                ? series.getPictureOptions()
+                : series.addNewPictureOptions());
+        }
+
+        /**
          * @since 4.1.2
          */
         public boolean getInvertIfNegative() {
@@ -259,17 +309,37 @@ public class XDDFBarChartData extends XDDFChartData {
                 series.addNewInvertIfNegative().setVal(invertIfNegative);
             }
         }
-
         @Override
         public void setShowLeaderLines(boolean showLeaderLines) {
-            if (!series.isSetDLbls()) {
-                series.addNewDLbls();
-            }
-            if (series.getDLbls().isSetShowLeaderLines()) {
-                series.getDLbls().getShowLeaderLines().setVal(showLeaderLines);
-            } else {
-                series.getDLbls().addNewShowLeaderLines().setVal(showLeaderLines);
-            }
+            getOrCreateDataLabels().setShowLeaderLines(showLeaderLines);
+        }
+
+        /**
+         * @return the data labels of this series, creating them if necessary
+         */
+        public XDDFDataLabels getOrCreateDataLabels() {
+            return XDDFDataLabels.of(series.isSetDLbls() ? series.getDLbls() : series.addNewDLbls());
+        }
+
+        /**
+         * @return the trendlines of this series
+         */
+        public List<XDDFTrendline> getTrendlines() {
+            return Arrays.stream(series.getTrendlineArray()).map(XDDFTrendline::of).toList();
+        }
+
+        /**
+         * @return a new trendline added to this series
+         */
+        public XDDFTrendline addNewTrendline() {
+            return XDDFTrendline.of(series.addNewTrendline());
+        }
+
+        /**
+         * @param index the index of the trendline to remove
+         */
+        public void removeTrendline(int index) {
+            series.removeTrendline(index);
         }
 
         @Override

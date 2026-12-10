@@ -25,6 +25,7 @@ import org.openxmlformats.schemas.drawingml.x2006.chart.CTAxPos;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTBoolean;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTChartLines;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTCrosses;
+import org.openxmlformats.schemas.drawingml.x2006.chart.CTDouble;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTNumFmt;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTPlotArea;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTScaling;
@@ -51,6 +52,16 @@ public abstract class XDDFChartAxis implements HasShapeProperties {
     protected abstract CTScaling getCTScaling();
 
     protected abstract CTCrosses getCTCrosses();
+
+    /**
+     * @param create whether to create the element if it doesn't exist
+     * @return the crossesAt element or null
+     */
+    protected abstract CTDouble getCTCrossesAt(boolean create);
+
+    protected abstract void unsetCrossesAt();
+
+    protected abstract void unsetCrosses();
 
     protected abstract CTBoolean getDelete();
 
@@ -299,7 +310,34 @@ public abstract class XDDFChartAxis implements HasShapeProperties {
      *            axis cross type
      */
     public void setCrosses(AxisCrosses crosses) {
-        getCTCrosses().setVal(crosses.underlying);
+        if (crosses == null) {
+            unsetCrosses();
+        } else {
+            unsetCrossesAt();
+            getCTCrosses().setVal(crosses.underlying);
+        }
+    }
+
+    /**
+     * @return the axis crossing point in the unit of the crossing axis, or null if unset
+     */
+    public Double getCrossesAt() {
+        CTDouble crossesAt = getCTCrossesAt(false);
+        return crossesAt == null ? null : crossesAt.getVal();
+    }
+
+    /**
+     * @param crossesAt
+     *            the axis crossing point in the unit of the crossing axis, or null to unset.
+     *            The crossing point and the {@link AxisCrosses} type are alternatives.
+     */
+    public void setCrossesAt(Double crossesAt) {
+        if (crossesAt == null) {
+            unsetCrossesAt();
+        } else {
+            unsetCrosses();
+            getCTCrossesAt(true).setVal(crossesAt);
+        }
     }
 
     /**

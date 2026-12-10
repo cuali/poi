@@ -24,6 +24,8 @@ import org.openxmlformats.schemas.drawingml.x2006.chart.CTAxPos;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTBoolean;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTChartLines;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTCrosses;
+import org.openxmlformats.schemas.drawingml.x2006.chart.CTDispUnits;
+import org.openxmlformats.schemas.drawingml.x2006.chart.CTDouble;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTNumFmt;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTPlotArea;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTScaling;
@@ -97,6 +99,13 @@ public class XDDFValueAxis extends XDDFChartAxis {
     /**
      * @since 4.0.1
      */
+    /**
+     * @return the title of the axis, or null if unset
+     */
+    public XDDFTitle getTitle() {
+        return ctValAx.isSetTitle() ? new XDDFTitle(null, ctValAx.getTitle()) : null;
+    }
+
     @Override
     public void setTitle(String text) {
         if (!ctValAx.isSetTitle()) {
@@ -185,6 +194,60 @@ public class XDDFValueAxis extends XDDFChartAxis {
         return ctValAx.isSetNumFmt();
     }
 
+    /**
+     * @return the built-in display unit, or null if unset
+     */
+    public BuiltInUnit getDisplayUnits() {
+        return ctValAx.isSetDispUnits() && ctValAx.getDispUnits().isSetBuiltInUnit()
+            && ctValAx.getDispUnits().getBuiltInUnit().xgetVal() != null
+            ? BuiltInUnit.valueOf(ctValAx.getDispUnits().getBuiltInUnit().getVal())
+            : null;
+    }
+
+    /**
+     * @param unit the built-in display unit, or null to unset
+     */
+    public void setDisplayUnits(BuiltInUnit unit) {
+        if (unit == null) {
+            if (ctValAx.isSetDispUnits() && ctValAx.getDispUnits().isSetBuiltInUnit()) {
+                ctValAx.getDispUnits().unsetBuiltInUnit();
+            }
+        } else {
+            CTDispUnits dispUnits = ctValAx.isSetDispUnits() ? ctValAx.getDispUnits() : ctValAx.addNewDispUnits();
+            if (dispUnits.isSetCustUnit()) {
+                dispUnits.unsetCustUnit();
+            }
+            (dispUnits.isSetBuiltInUnit() ? dispUnits.getBuiltInUnit() : dispUnits.addNewBuiltInUnit())
+                .setVal(unit.underlying);
+        }
+    }
+
+    /**
+     * @return the custom display unit, or null if unset
+     */
+    public Double getDisplayUnitsCustom() {
+        return ctValAx.isSetDispUnits() && ctValAx.getDispUnits().isSetCustUnit()
+            ? ctValAx.getDispUnits().getCustUnit().getVal()
+            : null;
+    }
+
+    /**
+     * @param unit the custom display unit, or null to unset
+     */
+    public void setDisplayUnitsCustom(Double unit) {
+        if (unit == null) {
+            if (ctValAx.isSetDispUnits() && ctValAx.getDispUnits().isSetCustUnit()) {
+                ctValAx.getDispUnits().unsetCustUnit();
+            }
+        } else {
+            CTDispUnits dispUnits = ctValAx.isSetDispUnits() ? ctValAx.getDispUnits() : ctValAx.addNewDispUnits();
+            if (dispUnits.isSetBuiltInUnit()) {
+                dispUnits.unsetBuiltInUnit();
+            }
+            (dispUnits.isSetCustUnit() ? dispUnits.getCustUnit() : dispUnits.addNewCustUnit()).setVal(unit);
+        }
+    }
+
     @Override
     protected CTNumFmt getCTNumFmt() {
         if (ctValAx.isSetNumFmt()) {
@@ -205,6 +268,28 @@ public class XDDFValueAxis extends XDDFChartAxis {
             return ctValAx.addNewCrosses();
         } else {
             return crosses;
+        }
+    }
+
+    @Override
+    protected CTDouble getCTCrossesAt(boolean create) {
+        if (ctValAx.isSetCrossesAt()) {
+            return ctValAx.getCrossesAt();
+        }
+        return create ? ctValAx.addNewCrossesAt() : null;
+    }
+
+    @Override
+    protected void unsetCrossesAt() {
+        if (ctValAx.isSetCrossesAt()) {
+            ctValAx.unsetCrossesAt();
+        }
+    }
+
+    @Override
+    protected void unsetCrosses() {
+        if (ctValAx.isSetCrosses()) {
+            ctValAx.unsetCrosses();
         }
     }
 

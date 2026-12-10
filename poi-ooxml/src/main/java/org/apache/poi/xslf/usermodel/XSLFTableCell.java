@@ -54,6 +54,11 @@ import org.apache.poi.xddf.usermodel.XDDFPositiveSize2D;
 import org.apache.poi.xddf.usermodel.XDDFPresetLineDash;
 import org.apache.poi.xddf.usermodel.XDDFSolidFillProperties;
 import org.apache.poi.xddf.usermodel.XDDFTableCell;
+import org.apache.poi.xddf.usermodel.XDDFTableCellBorderStyle;
+import org.apache.poi.xddf.usermodel.XDDFLineStyleList;
+import org.apache.poi.xddf.usermodel.XDDFStyleMatrix;
+import org.apache.poi.xddf.usermodel.XDDFStyleMatrixReference;
+import org.apache.poi.xddf.usermodel.XDDFThemeableLineStyle;
 import org.apache.poi.xddf.usermodel.XDDFTableCellProperties;
 import org.apache.poi.xddf.usermodel.XDDFTablePartStyle;
 import org.apache.poi.xddf.usermodel.XDDFTableProperties;
@@ -209,13 +214,84 @@ public class XSLFTableCell extends XSLFTextShape implements TableCell<XSLFShape,
             return null;
         }
 
-        XDDFTableCellProperties.Edge xEdge = switch (edge) {
+        XDDFTableCellProperties.Edge xEdge = toEdge(edge);
+        return create ? pr.getOrCreateLineProperties(xEdge) : pr.getLineProperties(xEdge);
+    }
+
+    /**
+     * Returns the effective border line: the direct line of this cell or, if unset
+     * or an explicit noFill (the default of new cells), the line defined by the table style.
+     */
+    private XDDFLineProperties getEffectiveLine(BorderEdge edge) {
+        XDDFLineProperties own = getLine(edge, false);
+        if (own != null && !(own.getFillProperties() instanceof XDDFNoFillProperties)) {
+            return own;
+        }
+        XDDFLineProperties style = getStyleLine(edge);
+        return style != null ? style : own;
+    }
+
+    /**
+     * Resolves the border line of this cell from the table style, applying the
+     * theme's line style referenced by the table style.
+     */
+    private XDDFLineProperties getStyleLine(BorderEdge edge) {
+        XDDFTablePartStyle tps = getTablePartStyle(null);
+        XDDFTableStyleCellStyle tcStyle = tps == null ? null : tps.getCellStyle();
+        XDDFTableCellBorderStyle tcBdr = tcStyle == null ? null : tcStyle.getCellBorders();
+        if (tcBdr == null) {
+            return null;
+        }
+
+        final int rowCount = table.getNumberOfRows();
+        final int colCount = table.getNumberOfColumns();
+        XDDFTableCellBorderStyle.Edge xEdge = switch (edge) {
+            case left -> col > 0 ? XDDFTableCellBorderStyle.Edge.insideV : XDDFTableCellBorderStyle.Edge.left;
+            case right -> col < colCount - 1 ? XDDFTableCellBorderStyle.Edge.insideV : XDDFTableCellBorderStyle.Edge.right;
+            case top -> row > 0 ? XDDFTableCellBorderStyle.Edge.insideH : XDDFTableCellBorderStyle.Edge.top;
+            case bottom -> row < rowCount - 1 ? XDDFTableCellBorderStyle.Edge.insideH : XDDFTableCellBorderStyle.Edge.bottom;
+        };
+
+        XDDFThemeableLineStyle tls = tcBdr.getEdge(xEdge);
+        if (tls == null) {
+            return null;
+        }
+        XDDFLineProperties line = tls.getLineProperties();
+        if (line != null) {
+            return line;
+        }
+        XDDFStyleMatrixReference ref = tls.getLineReference();
+        if (ref == null) {
+            return null;
+        }
+
+        XDDFStyleMatrix formatScheme = getSheet().getTheme().getDrawingTheme()
+            .getThemeElements().getFormatScheme();
+        XDDFLineStyleList lineStyles = formatScheme == null ? null : formatScheme.getLineStyleList();
+        int idx = (int) ref.getIndex() - 1;
+        XDDFLineProperties themeLine = lineStyles == null || idx < 0 || lineStyles.size() <= idx
+            ? null
+            : lineStyles.getLine(idx);
+        if (themeLine == null) {
+            return null;
+        }
+
+        // the theme line is shared, operate on a copy
+        XDDFLineProperties resolved = themeLine.copy();
+        XDDFColor refColor = ref.getColor();
+        if (refColor != null) {
+            resolved.setFillProperties(new XDDFSolidFillProperties(refColor));
+        }
+        return resolved;
+    }
+
+    private static XDDFTableCellProperties.Edge toEdge(BorderEdge edge) {
+        return switch (edge) {
             case bottom -> XDDFTableCellProperties.Edge.BOTTOM;
             case left -> XDDFTableCellProperties.Edge.LEFT;
             case top -> XDDFTableCellProperties.Edge.TOP;
             case right -> XDDFTableCellProperties.Edge.RIGHT;
         };
-        return create ? pr.getOrCreateLineProperties(xEdge) : pr.getLineProperties(xEdge);
     }
 
     public XDDFLineProperties getBorderProperties(BorderEdge edge) {
@@ -235,15 +311,6 @@ public class XSLFTableCell extends XSLFTextShape implements TableCell<XSLFShape,
      */
     private void syncBorder(BorderEdge edge) {
         table.getDrawingTable().syncBorder(row, col, toEdge(edge));
-    }
-
-    private static XDDFTableCellProperties.Edge toEdge(BorderEdge edge) {
-        return switch (edge) {
-            case bottom -> XDDFTableCellProperties.Edge.BOTTOM;
-            case left -> XDDFTableCellProperties.Edge.LEFT;
-            case top -> XDDFTableCellProperties.Edge.TOP;
-            case right -> XDDFTableCellProperties.Edge.RIGHT;
-        };
     }
 
     @Override
@@ -309,7 +376,7 @@ public class XSLFTableCell extends XSLFTextShape implements TableCell<XSLFShape,
 
     @SuppressWarnings("WeakerAccess")
     public Double getBorderWidth(BorderEdge edge) {
-        XDDFLineProperties ln = getLine(edge, false);
+        XDDFLineProperties ln = getEffectiveLine(edge);
         return ln == null ? null : ln.getWidth();
     }
 
@@ -351,7 +418,7 @@ public class XSLFTableCell extends XSLFTextShape implements TableCell<XSLFShape,
 
     @SuppressWarnings("WeakerAccess")
     public Color getBorderColor(BorderEdge edge) {
-        XDDFLineProperties ln = getLine(edge, false);
+        XDDFLineProperties ln = getEffectiveLine(edge);
         if (ln == null || !(ln.getFillProperties() instanceof XDDFSolidFillProperties fill)) {
             return null;
         }
@@ -364,7 +431,7 @@ public class XSLFTableCell extends XSLFTextShape implements TableCell<XSLFShape,
 
     @SuppressWarnings("WeakerAccess")
     public LineCompound getBorderCompound(BorderEdge edge) {
-        XDDFLineProperties ln = getLine(edge, false);
+        XDDFLineProperties ln = getEffectiveLine(edge);
         if (ln == null || !(ln.getFillProperties() instanceof XDDFSolidFillProperties)
                 || ln.getCompoundLine() == null) {
             return null;
@@ -386,7 +453,7 @@ public class XSLFTableCell extends XSLFTextShape implements TableCell<XSLFShape,
 
     @SuppressWarnings("WeakerAccess")
     public LineDash getBorderDash(BorderEdge edge) {
-        XDDFLineProperties ln = getLine(edge, false);
+        XDDFLineProperties ln = getEffectiveLine(edge);
         if (ln == null || !(ln.getFillProperties() instanceof XDDFSolidFillProperties)
                 || ln.getPresetDash() == null) {
             return null;
@@ -408,7 +475,7 @@ public class XSLFTableCell extends XSLFTextShape implements TableCell<XSLFShape,
 
     @SuppressWarnings("WeakerAccess")
     public LineCap getBorderCap(BorderEdge edge) {
-        XDDFLineProperties ln = getLine(edge, false);
+        XDDFLineProperties ln = getEffectiveLine(edge);
         if (ln == null || !(ln.getFillProperties() instanceof XDDFSolidFillProperties)
                 || ln.getLineCap() == null) {
             return null;

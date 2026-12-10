@@ -49,6 +49,7 @@ import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.ss.util.CellReference;
 import org.apache.poi.util.Beta;
 import org.apache.poi.util.Internal;
+import org.apache.poi.xddf.usermodel.XDDFColorMapping;
 import org.apache.poi.xddf.usermodel.XDDFShapeProperties;
 import org.apache.poi.xddf.usermodel.text.TextContainer;
 import org.apache.poi.xddf.usermodel.text.XDDFTextBody;
@@ -72,12 +73,16 @@ import org.openxmlformats.schemas.drawingml.x2006.chart.CTDoughnutChart;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTExternalData;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTLine3DChart;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTLineChart;
+import org.openxmlformats.schemas.drawingml.x2006.chart.CTOfPieChart;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTPie3DChart;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTPieChart;
+import org.openxmlformats.schemas.drawingml.x2006.chart.CTPivotFmt;
+import org.openxmlformats.schemas.drawingml.x2006.chart.CTPivotFmts;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTPlotArea;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTRadarChart;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTScatterChart;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTSerAx;
+import org.openxmlformats.schemas.drawingml.x2006.chart.CTStockChart;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTSurface;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTSurface3DChart;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTSurfaceChart;
@@ -277,6 +282,73 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
         CTPlotArea plotArea = getCTPlotArea();
         if (plotArea.isSetDTable()) {
             plotArea.unsetDTable();
+        }
+    }
+
+    /**
+     * @return the pivot source of the chart, or null if unset
+     */
+    public XDDFPivotSource getPivotSource() {
+        return XDDFPivotSource.of(getCTChartSpace().getPivotSource());
+    }
+
+    /**
+     * @return the pivot source of the chart, creating it if necessary
+     */
+    public XDDFPivotSource getOrCreatePivotSource() {
+        CTChartSpace ctChartSpace = getCTChartSpace();
+        return XDDFPivotSource.of(ctChartSpace.isSetPivotSource()
+            ? ctChartSpace.getPivotSource()
+            : ctChartSpace.addNewPivotSource());
+    }
+
+    /**
+     * Removes the pivot source from the chart.
+     */
+    public void removePivotSource() {
+        CTChartSpace ctChartSpace = getCTChartSpace();
+        if (ctChartSpace.isSetPivotSource()) {
+            ctChartSpace.unsetPivotSource();
+        }
+    }
+
+    /**
+     * @return the number of pivot formats
+     */
+    public int getPivotFormatCount() {
+        return getCTChart().isSetPivotFmts() ? getCTChart().getPivotFmts().sizeOfPivotFmtArray() : 0;
+    }
+
+    /**
+     * @param index the index of the pivot format
+     * @return the pivot format, or null if out of bounds
+     */
+    public XDDFPivotFormat getPivotFormat(int index) {
+        if (!getCTChart().isSetPivotFmts() || index < 0 || getCTChart().getPivotFmts().sizeOfPivotFmtArray() <= index) {
+            return null;
+        }
+        return new XDDFPivotFormat(getCTChart().getPivotFmts().getPivotFmtArray(index));
+    }
+
+    /**
+     * @param index the index of the data point to format
+     * @return the new pivot format
+     */
+    public XDDFPivotFormat addPivotFormat(long index) {
+        CTPivotFmts fmts = getCTChart().isSetPivotFmts()
+            ? getCTChart().getPivotFmts()
+            : getCTChart().addNewPivotFmts();
+        CTPivotFmt format = fmts.addNewPivotFmt();
+        format.addNewIdx().setVal(index);
+        return new XDDFPivotFormat(format);
+    }
+
+    /**
+     * @param index the index of the pivot format to remove
+     */
+    public void removePivotFormat(int index) {
+        if (getCTChart().isSetPivotFmts()) {
+            getCTChart().getPivotFmts().removePivotFmt(index);
         }
     }
 
@@ -486,6 +558,10 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
             series.add(new XDDFLine3DChartData(this, lineChart, categories, values));
         }
 
+        for (CTOfPieChart ofPieChart : plotArea.getOfPieChartArray()) {
+            series.add(new XDDFOfPieChartData(this, ofPieChart));
+        }
+
         for (CTPieChart pieChart : plotArea.getPieChartArray()) {
             series.add(new XDDFPieChartData(this, pieChart));
         }
@@ -502,6 +578,10 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
             series.add(new XDDFScatterChartData(this, scatterChart, categories, values));
         }
 
+        for (CTStockChart stockChart : plotArea.getStockChartArray()) {
+            series.add(new XDDFStockChartData(this, stockChart, categories, values));
+        }
+
         for (CTSurfaceChart surfaceChart : plotArea.getSurfaceChartArray()) {
             series.add(new XDDFSurfaceChartData(this, surfaceChart, categories, values));
         }
@@ -509,8 +589,7 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
         for (CTSurface3DChart surfaceChart : plotArea.getSurface3DChartArray()) {
             series.add(new XDDFSurface3DChartData(this, surfaceChart, categories, values));
         }
-        // TODO repeat above code for missing charts: OfPie and Stock
-
+        
         seriesCount = series.size();
         return series;
     }
@@ -660,7 +739,8 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
         Map<Long, XDDFChartAxis> categories = null;
         Map<Long, XDDFValueAxis> mapValues = null;
 
-        if (ChartTypes.PIE != type && ChartTypes.PIE3D != type && ChartTypes.DOUGHNUT != type) {
+        if (ChartTypes.PIE != type && ChartTypes.PIE3D != type && ChartTypes.DOUGHNUT != type
+                && ChartTypes.OF_PIE != type) {
             categories = Collections.singletonMap(category.getId(), category);
             mapValues = Collections.singletonMap(values.getId(), values);
         }
@@ -675,14 +755,15 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
             case DOUGHNUT -> new XDDFDoughnutChartData(this, plotArea.addNewDoughnutChart());
             case LINE -> new XDDFLineChartData(this, plotArea.addNewLineChart(), categories, mapValues);
             case LINE3D -> new XDDFLine3DChartData(this, plotArea.addNewLine3DChart(), categories, mapValues);
+            case OF_PIE -> new XDDFOfPieChartData(this, plotArea.addNewOfPieChart());
             case PIE -> new XDDFPieChartData(this, plotArea.addNewPieChart());
             case PIE3D -> new XDDFPie3DChartData(this, plotArea.addNewPie3DChart());
             case RADAR -> new XDDFRadarChartData(this, plotArea.addNewRadarChart(), categories, mapValues);
             case SCATTER -> new XDDFScatterChartData(this, plotArea.addNewScatterChart(), categories, mapValues);
+            case STOCK -> new XDDFStockChartData(this, plotArea.addNewStockChart(), categories, mapValues);
             case SURFACE -> new XDDFSurfaceChartData(this, plotArea.addNewSurfaceChart(), categories, mapValues);
             case SURFACE3D -> new XDDFSurface3DChartData(this, plotArea.addNewSurface3DChart(), categories, mapValues);
-            // TODO repeat above code for missing charts: OfPie and Stock
-            default -> null;
+                        default -> null;
         };
     }
 
@@ -1123,6 +1204,48 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
     public Boolean isDate1904() {
         CTChartSpace ctChartSpace = getCTChartSpace();
         return ctChartSpace.isSetDate1904() ? ctChartSpace.getDate1904().getVal() : null;
+    }
+
+    /**
+     * @return the language of the chart text, or null if unset
+     */
+    public String getLanguage() {
+        CTChartSpace ctChartSpace = getCTChartSpace();
+        return ctChartSpace.isSetLang() ? ctChartSpace.getLang().getVal() : null;
+    }
+
+    /**
+     * @param language the language of the chart text (e.g. "en-US"), or null to unset
+     */
+    public void setLanguage(String language) {
+        CTChartSpace ctChartSpace = getCTChartSpace();
+        if (language == null) {
+            if (ctChartSpace.isSetLang()) {
+                ctChartSpace.unsetLang();
+            }
+        } else if (ctChartSpace.isSetLang()) {
+            ctChartSpace.getLang().setVal(language);
+        } else {
+            ctChartSpace.addNewLang().setVal(language);
+        }
+    }
+
+    /**
+     * @return the color mapping override of the chart, or null if unset
+     */
+    public XDDFColorMapping getColorMappingOverride() {
+        CTChartSpace ctChartSpace = getCTChartSpace();
+        return ctChartSpace.isSetClrMapOvr() ? new XDDFColorMapping(ctChartSpace.getClrMapOvr()) : null;
+    }
+
+    /**
+     * @return the color mapping override of the chart, creating it if necessary
+     */
+    public XDDFColorMapping getOrCreateColorMappingOverride() {
+        CTChartSpace ctChartSpace = getCTChartSpace();
+        return new XDDFColorMapping(ctChartSpace.isSetClrMapOvr()
+            ? ctChartSpace.getClrMapOvr()
+            : ctChartSpace.addNewClrMapOvr());
     }
 
     /**

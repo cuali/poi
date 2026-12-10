@@ -64,6 +64,48 @@ public class XDDFSurface3DChartData extends XDDFChartData {
     /**
      * Surface chart is not supporting vary color property.
      */
+
+    /**
+     * @return the number of band formats
+     */
+    public int getBandFormatCount() {
+        return chart.isSetBandFmts() ? chart.getBandFmts().sizeOfBandFmtArray() : 0;
+    }
+
+    /**
+     * @param index the index of the band format
+     * @return the shape properties of the band format, or null if out of bounds
+     */
+    public XDDFShapeProperties getBandFormat(int index) {
+        if (!chart.isSetBandFmts() || index < 0 || chart.getBandFmts().sizeOfBandFmtArray() <= index) {
+            return null;
+        }
+        CTBandFmt bandFmt = chart.getBandFmts().getBandFmtArray(index);
+        return bandFmt.isSetSpPr() ? new XDDFShapeProperties(bandFmt.getSpPr()) : null;
+    }
+
+    /**
+     * Adds a band format.
+     *
+     * @param index the band index
+     * @return the shape properties of the new band format
+     */
+    public XDDFShapeProperties addBandFormat(long index) {
+        CTBandFmts bandFmts = chart.isSetBandFmts() ? chart.getBandFmts() : chart.addNewBandFmts();
+        CTBandFmt bandFmt = bandFmts.addNewBandFmt();
+        bandFmt.addNewIdx().setVal(index);
+        return new XDDFShapeProperties(bandFmt.addNewSpPr());
+    }
+
+    /**
+     * @param index the index of the band format to remove
+     */
+    public void removeBandFormat(int index) {
+        if (chart.isSetBandFmts()) {
+            chart.getBandFmts().removeBandFmt(index);
+        }
+    }
+
     @Override
     public void setVaryColors(Boolean varyColors) {
         // nothing to do

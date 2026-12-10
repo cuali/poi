@@ -19,8 +19,10 @@
 package org.apache.poi.xddf.usermodel.chart;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -29,7 +31,10 @@ import org.apache.poi.ooxml.POIXMLFactory;
 import org.apache.poi.ooxml.POIXMLRelation;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.util.TempFile;
+import org.apache.poi.xddf.usermodel.ColorSchemeIndex;
 import org.apache.poi.xddf.usermodel.PresetColor;
+import org.apache.poi.xddf.usermodel.XDDFColorMapping;
+import org.apache.poi.xddf.usermodel.XDDFShapeProperties;
 import org.apache.poi.xddf.usermodel.XDDFColor;
 import org.apache.poi.xddf.usermodel.XDDFSolidFillProperties;
 import org.apache.poi.xssf.XSSFTestDataSamples;
@@ -238,6 +243,334 @@ class TestXDDFChart {
         assertNull(chart.getExternalId());
         chart.setExternalId("rid1");
         assertEquals("rid1", chart.getExternalId());
+    }
+
+    @Test
+    void testDataLabelsAndTrendline() {
+        XDDFChart chart = newXDDFChart();
+        XDDFCategoryAxis categoryAxis = chart.createCategoryAxis(AxisPosition.BOTTOM);
+        XDDFValueAxis valueAxis = chart.createValueAxis(AxisPosition.LEFT);
+        XDDFLineChartData data = (XDDFLineChartData) chart.createData(ChartTypes.LINE, categoryAxis, valueAxis);
+        XDDFLineChartData.Series series = (XDDFLineChartData.Series) data.addSeries(
+            XDDFDataSourcesFactory.fromArray(new String[]{"a"}),
+            XDDFDataSourcesFactory.fromArray(new Double[]{1.0}));
+
+        XDDFDataLabels labels = series.getOrCreateDataLabels();
+        labels.setShowValue(true);
+        labels.setPosition(DataLabelPosition.TOP);
+        labels.setSeparator(", ");
+        assertEquals(Boolean.TRUE, labels.getShowValue());
+        assertEquals(DataLabelPosition.TOP, labels.getPosition());
+        assertEquals(", ", labels.getSeparator());
+
+        XDDFDataLabel dataLabel = labels.addDataLabel();
+        dataLabel.setIndex(0);
+        dataLabel.setPosition(DataLabelPosition.OUTSIDE_END);
+        assertEquals(1, labels.countDataLabels());
+        assertEquals(0L, labels.getDataLabel(0).getIndex().longValue());
+        assertEquals(DataLabelPosition.OUTSIDE_END, labels.getDataLabel(0).getPosition());
+
+        XDDFDataLabels chartLabels = data.getOrCreateDataLabels();
+        chartLabels.setShowCategoryName(true);
+        assertEquals(Boolean.TRUE, data.getOrCreateDataLabels().getShowCategoryName());
+
+        XDDFTrendline trendline = series.addNewTrendline();
+        trendline.setType(TrendlineType.LINEAR);
+        trendline.setDisplayEquation(true);
+        trendline.setForward(0.5);
+        assertEquals(1, series.getTrendlines().size());
+        assertEquals(TrendlineType.LINEAR, series.getTrendlines().get(0).getType());
+        assertEquals(Boolean.TRUE, series.getTrendlines().get(0).getDisplayEquation());
+        assertEquals(0.5, series.getTrendlines().get(0).getForward(), 0);
+
+        series.removeTrendline(0);
+        assertTrue(series.getTrendlines().isEmpty());
+    }
+
+    @Test
+    void testAxisSpecificProperties() {
+        XDDFChart chart = newXDDFChart();
+        XDDFCategoryAxis categoryAxis = chart.createCategoryAxis(AxisPosition.BOTTOM);
+        XDDFValueAxis valueAxis = chart.createValueAxis(AxisPosition.LEFT);
+        XDDFDateAxis dateAxis = chart.createDateAxis(AxisPosition.TOP);
+
+        assertNull(categoryAxis.getCrossesAt());
+        categoryAxis.setCrossesAt(5.0);
+        assertEquals(5.0, categoryAxis.getCrossesAt(), 0);
+        // the crossing point and the crossing type are alternatives
+        categoryAxis.setCrosses(AxisCrosses.AUTO_ZERO);
+        assertNull(categoryAxis.getCrossesAt());
+        categoryAxis.setCrossesAt(7.0);
+        categoryAxis.setCrossesAt(null);
+        assertNull(categoryAxis.getCrossesAt());
+
+        assertNull(categoryAxis.getTickLabelSkip());
+        categoryAxis.setTickLabelSkip(2L);
+        assertEquals(2L, categoryAxis.getTickLabelSkip());
+        categoryAxis.setTickMarkSkip(3L);
+        assertEquals(3L, categoryAxis.getTickMarkSkip());
+        categoryAxis.setNoMultiLevelLabels(true);
+        assertEquals(Boolean.TRUE, categoryAxis.getNoMultiLevelLabels());
+        categoryAxis.setLabelOffset(150);
+        assertEquals(150, categoryAxis.getLabelOffset());
+        categoryAxis.setLabelOffset(null);
+        assertNull(categoryAxis.getLabelOffset());
+
+        assertNull(categoryAxis.getTitle());
+        categoryAxis.setTitle("Categories");
+        assertNotNull(categoryAxis.getTitle());
+
+        assertNull(dateAxis.getBaseTimeUnit());
+        dateAxis.setBaseTimeUnit(TimeUnit.DAYS);
+        assertEquals(TimeUnit.DAYS, dateAxis.getBaseTimeUnit());
+        dateAxis.setMajorTimeUnit(TimeUnit.MONTHS);
+        assertEquals(TimeUnit.MONTHS, dateAxis.getMajorTimeUnit());
+        dateAxis.setMinorTimeUnit(TimeUnit.YEARS);
+        assertEquals(TimeUnit.YEARS, dateAxis.getMinorTimeUnit());
+
+        assertNull(valueAxis.getDisplayUnits());
+        valueAxis.setDisplayUnits(BuiltInUnit.THOUSANDS);
+        assertEquals(BuiltInUnit.THOUSANDS, valueAxis.getDisplayUnits());
+        valueAxis.setDisplayUnitsCustom(1_000_000.0);
+        assertEquals(1_000_000.0, valueAxis.getDisplayUnitsCustom(), 0);
+        assertNull(valueAxis.getDisplayUnits());
+        valueAxis.setDisplayUnitsCustom(null);
+        assertNull(valueAxis.getDisplayUnitsCustom());
+    }
+
+    @Test
+    void testBubbleChartProperties() {
+        XDDFChart chart = newXDDFChart();
+        XDDFCategoryAxis categoryAxis = chart.createCategoryAxis(AxisPosition.BOTTOM);
+        XDDFValueAxis valueAxis = chart.createValueAxis(AxisPosition.LEFT);
+        XDDFBubbleChartData data = (XDDFBubbleChartData) chart.createData(ChartTypes.BUBBLE, categoryAxis, valueAxis);
+
+        assertNull(data.getBubble3D());
+        data.setBubble3D(true);
+        assertEquals(Boolean.TRUE, data.getBubble3D());
+
+        assertNull(data.getBubbleScale());
+        data.setBubbleScale(150);
+        assertEquals(150, data.getBubbleScale());
+        assertThrows(IllegalArgumentException.class, () -> data.setBubbleScale(301));
+
+        data.setShowNegativeBubbles(true);
+        assertEquals(Boolean.TRUE, data.getShowNegativeBubbles());
+
+        data.setSizeRepresents(SizeRepresents.WIDTH);
+        assertEquals(SizeRepresents.WIDTH, data.getSizeRepresents());
+    }
+
+    @Test
+    void testLineDecorations() {
+        XDDFChart chart = newXDDFChart();
+        XDDFCategoryAxis categoryAxis = chart.createCategoryAxis(AxisPosition.BOTTOM);
+        XDDFValueAxis valueAxis = chart.createValueAxis(AxisPosition.LEFT);
+        XDDFLineChartData data = (XDDFLineChartData) chart.createData(ChartTypes.LINE, categoryAxis, valueAxis);
+
+        assertNotNull(data.getOrAddDropLines());
+        assertNotNull(data.getOrAddHiLowLines());
+        assertNotNull(chart.getCTPlotArea().getLineChartArray(0).getDropLines());
+        assertNotNull(chart.getCTPlotArea().getLineChartArray(0).getHiLowLines());
+
+        data.removeDropLines();
+        data.removeHiLowLines();
+        assertNull(chart.getCTPlotArea().getLineChartArray(0).getDropLines());
+        assertNull(chart.getCTPlotArea().getLineChartArray(0).getHiLowLines());
+    }
+
+    @Test
+    void testAreaErrorBars() {
+        XDDFChart chart = newXDDFChart();
+        XDDFCategoryAxis categoryAxis = chart.createCategoryAxis(AxisPosition.BOTTOM);
+        XDDFValueAxis valueAxis = chart.createValueAxis(AxisPosition.LEFT);
+        XDDFAreaChartData data = (XDDFAreaChartData) chart.createData(ChartTypes.AREA, categoryAxis, valueAxis);
+        XDDFAreaChartData.Series series = (XDDFAreaChartData.Series) data.addSeries(
+            XDDFDataSourcesFactory.fromArray(new String[]{"a"}),
+            XDDFDataSourcesFactory.fromArray(new Double[]{1.0}));
+
+        assertTrue(series.getErrorBars().isEmpty());
+        XDDFErrorBars bars = series.addNewErrorBars();
+        bars.setErrorDirection(ErrorDirection.Y);
+        assertEquals(1, series.getErrorBars().size());
+        assertEquals(ErrorDirection.Y, series.getErrorBars().get(0).getErrorDirection());
+        series.removeErrorBars(0);
+        assertTrue(series.getErrorBars().isEmpty());
+    }
+
+    @Test
+    void testOfPieChart() {
+        XDDFChart chart = newXDDFChart();
+        XDDFOfPieChartData data = (XDDFOfPieChartData) chart.createData(ChartTypes.OF_PIE, null, null);
+        assertNotNull(data);
+
+        data.setOfPieType(OfPieType.BAR);
+        assertEquals(OfPieType.BAR, data.getOfPieType());
+        data.setGapWidth(150);
+        assertEquals(150, data.getGapWidth());
+        data.setSplitType(SplitType.PERCENT);
+        assertEquals(SplitType.PERCENT, data.getSplitType());
+        data.setSplitPosition(25.0);
+        assertEquals(25.0, data.getSplitPosition(), 0);
+        data.setSecondPieSize(75);
+        assertEquals(75, data.getSecondPieSize());
+        assertNotNull(data.getOrAddSeriesLines());
+
+        assertEquals(1, chart.getChartSeries().size());
+        assertInstanceOf(XDDFOfPieChartData.class, chart.getChartSeries().get(0));
+    }
+
+    @Test
+    void testStockChart() {
+        XDDFChart chart = newXDDFChart();
+        XDDFCategoryAxis categoryAxis = chart.createCategoryAxis(AxisPosition.BOTTOM);
+        XDDFValueAxis valueAxis = chart.createValueAxis(AxisPosition.LEFT);
+        XDDFStockChartData data = (XDDFStockChartData) chart.createData(ChartTypes.STOCK, categoryAxis, valueAxis);
+        assertNotNull(data);
+
+        assertNotNull(data.getOrAddDropLines());
+        assertNotNull(data.getOrAddHiLowLines());
+        XDDFUpDownBars bars = data.getOrAddUpDownBars();
+        bars.setGapWidth(50);
+        assertEquals(50, bars.getGapWidth());
+        assertNotNull(bars.getOrCreateUpBarsShapeProperties());
+        assertNotNull(bars.getOrCreateDownBarsShapeProperties());
+
+        assertEquals(1, chart.getChartSeries().size());
+        assertInstanceOf(XDDFStockChartData.class, chart.getChartSeries().get(0));
+    }
+
+    @Test
+    void testMultiLevelCategories() {
+        XDDFChart chart = newXDDFChart();
+        XDDFCategoryAxis categoryAxis = chart.createCategoryAxis(AxisPosition.BOTTOM);
+        XDDFValueAxis valueAxis = chart.createValueAxis(AxisPosition.LEFT);
+        XDDFBarChartData data = (XDDFBarChartData) chart.createData(ChartTypes.BAR, categoryAxis, valueAxis);
+        XDDFBarChartData.Series series = (XDDFBarChartData.Series) data.addSeries(
+            XDDFDataSourcesFactory.fromArray(new String[]{"a", "b"}),
+            XDDFDataSourcesFactory.fromArray(new Double[]{1.0, 2.0}));
+
+        assertNull(series.getMultiLevelStringReference());
+        XDDFMultiLevelStringReference ref = series.getOrCreateMultiLevelStringReference();
+        ref.setFormula("Sheet1!$A$1:$B$2");
+        // the levels are stored from the innermost to the outermost level
+        ref.addLevel(java.util.Arrays.asList("Q1", "Q2"));
+        ref.addLevel(java.util.Arrays.asList("2020", "2020"));
+
+        assertEquals("Sheet1!$A$1:$B$2", ref.getFormula());
+        assertEquals(2, ref.getLevelCount());
+        assertEquals(java.util.Arrays.asList("Q1", "Q2"), ref.getLevel(0));
+        assertEquals(java.util.Arrays.asList("2020", "2020"), ref.getLevel(1));
+
+        ref.setLevel(0, java.util.Arrays.asList("Q3"));
+        assertEquals(java.util.Arrays.asList("Q3"), ref.getLevel(0));
+        ref.removeLevel(1);
+        assertEquals(1, ref.getLevelCount());
+
+        // the multi level reference is an alternative to the other category data
+        assertFalse(series.getCTBarSer().getCat().isSetStrLit());
+    }
+
+    @Test
+    void testSurfaceBandFormats() {
+        XDDFChart chart = newXDDFChart();
+        XDDFCategoryAxis categoryAxis = chart.createCategoryAxis(AxisPosition.BOTTOM);
+        XDDFValueAxis valueAxis = chart.createValueAxis(AxisPosition.LEFT);
+        XDDFSurfaceChartData data = (XDDFSurfaceChartData) chart.createData(ChartTypes.SURFACE, categoryAxis, valueAxis);
+
+        assertEquals(0, data.getBandFormatCount());
+        XDDFShapeProperties band = data.addBandFormat(1);
+        band.setFillProperties(new XDDFSolidFillProperties(XDDFColor.from(PresetColor.GREEN)));
+        assertEquals(1, data.getBandFormatCount());
+        assertNotNull(data.getBandFormat(0));
+        data.removeBandFormat(0);
+        assertEquals(0, data.getBandFormatCount());
+    }
+
+    @Test
+    void testPictureOptions() {
+        XDDFChart chart = newXDDFChart();
+        XDDFCategoryAxis categoryAxis = chart.createCategoryAxis(AxisPosition.BOTTOM);
+        XDDFValueAxis valueAxis = chart.createValueAxis(AxisPosition.LEFT);
+        XDDFBarChartData data = (XDDFBarChartData) chart.createData(ChartTypes.BAR, categoryAxis, valueAxis);
+        XDDFBarChartData.Series series = (XDDFBarChartData.Series) data.addSeries(
+            XDDFDataSourcesFactory.fromArray(new String[]{"a"}),
+            XDDFDataSourcesFactory.fromArray(new Double[]{1.0}));
+
+        assertNull(series.getPictureOptions());
+        XDDFPictureOptions options = series.getOrCreatePictureOptions();
+        options.setApplyToFront(true);
+        options.setPictureFormat(PictureFormat.STACK);
+        options.setPictureStackUnit(2.0);
+
+        assertEquals(Boolean.TRUE, series.getPictureOptions().getApplyToFront());
+        assertEquals(PictureFormat.STACK, series.getPictureOptions().getPictureFormat());
+        assertEquals(2.0, series.getPictureOptions().getPictureStackUnit(), 0);
+    }
+
+    @Test
+    void testPivotSourceAndFormats() {
+        XDDFChart chart = newXDDFChart();
+        assertNull(chart.getPivotSource());
+        XDDFPivotSource source = chart.getOrCreatePivotSource();
+        source.setName("PivotTable1");
+        source.setFormatId(5L);
+        assertEquals("PivotTable1", chart.getPivotSource().getName());
+        assertEquals(5L, chart.getPivotSource().getFormatId());
+        chart.removePivotSource();
+        assertNull(chart.getPivotSource());
+
+        assertEquals(0, chart.getPivotFormatCount());
+        XDDFPivotFormat format = chart.addPivotFormat(2);
+        assertEquals(2, format.getIndex());
+        assertNotNull(format.getOrCreateShapeProperties());
+        assertNotNull(format.getOrCreateTextProperties());
+        assertNotNull(format.getOrCreateDataLabel());
+        assertEquals(1, chart.getPivotFormatCount());
+        chart.removePivotFormat(0);
+        assertEquals(0, chart.getPivotFormatCount());
+    }
+
+    @Test
+    void testChartSpaceLanguageAndColorMapping() {
+        XDDFChart chart = newXDDFChart();
+        assertNull(chart.getLanguage());
+        chart.setLanguage("en-US");
+        assertEquals("en-US", chart.getLanguage());
+        chart.setLanguage(null);
+        assertNull(chart.getLanguage());
+
+        assertNull(chart.getColorMappingOverride());
+        XDDFColorMapping mapping = chart.getOrCreateColorMappingOverride();
+        mapping.setAccent1(ColorSchemeIndex.ACCENT_3);
+        assertEquals(ColorSchemeIndex.ACCENT_3, chart.getColorMappingOverride().getAccent1());
+    }
+
+    @Test
+    void testExtensionList() {
+        XDDFChartExtensionList extensions = new XDDFChartExtensionList();
+        assertEquals(0, extensions.getExtensions().size());
+        extensions.addExtension("http://example.com/ext");
+        assertEquals(1, extensions.getExtensions().size());
+        assertEquals("http://example.com/ext", extensions.getExtensions().get(0).getUri());
+    }
+
+    @Test
+    void testSecondaryAxes() {
+        XDDFChart chart = newXDDFChart();
+        XDDFCategoryAxis categoryAxis1 = chart.createCategoryAxis(AxisPosition.BOTTOM);
+        XDDFValueAxis valueAxis1 = chart.createValueAxis(AxisPosition.LEFT);
+        chart.createData(ChartTypes.BAR, categoryAxis1, valueAxis1);
+
+        XDDFCategoryAxis categoryAxis2 = chart.createCategoryAxis(AxisPosition.BOTTOM);
+        XDDFValueAxis valueAxis2 = chart.createValueAxis(AxisPosition.RIGHT);
+        valueAxis2.setCrosses(AxisCrosses.MAX);
+        chart.createData(ChartTypes.LINE, categoryAxis2, valueAxis2);
+
+        XDDFChartData bar = chart.getChartSeries().get(0);
+        XDDFChartData line = chart.getChartSeries().get(1);
+        assertNotEquals(bar.getCategoryAxis().getId(), line.getCategoryAxis().getId());
+        assertNotEquals(bar.getValueAxes().get(0).getId(), line.getValueAxes().get(0).getId());
     }
 
     private XDDFChart newXDDFChart() {

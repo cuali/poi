@@ -17,8 +17,15 @@
 
 package org.apache.poi.xddf.usermodel.chart;
 
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
 import org.apache.poi.util.Beta;
 import org.apache.poi.util.Internal;
+import org.apache.xmlbeans.XmlCursor;
+import org.apache.xmlbeans.XmlObject;
+import org.openxmlformats.schemas.drawingml.x2006.chart.CTExtension;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTExtensionList;
 
 @Beta
@@ -37,5 +44,42 @@ public class XDDFChartExtensionList {
     @Internal
     public CTExtensionList getXmlObject() {
         return list;
+    }
+
+    /**
+     * @return the extensions of this list
+     */
+    public List<CTExtension> getExtensions() {
+        return Collections.unmodifiableList(Arrays.asList(list.getExtArray()));
+    }
+
+    /**
+     * Adds an extension with the given uri and no content.
+     *
+     * @param uri the extension uri
+     * @return the new extension
+     */
+    public CTExtension addExtension(String uri) {
+        CTExtension ext = list.addNewExt();
+        ext.setUri(uri);
+        return ext;
+    }
+
+    /**
+     * Adds an extension with the given uri and content.
+     *
+     * @param uri the extension uri
+     * @param content the content element to insert, which must be attached to a document
+     * @return the new extension
+     */
+    public CTExtension addExtension(String uri, XmlObject content) {
+        CTExtension ext = addExtension(uri);
+        if (content != null) {
+            try (XmlCursor src = content.newCursor(); XmlCursor dst = ext.newCursor()) {
+                dst.toEndToken();
+                src.copyXml(dst);
+            }
+        }
+        return ext;
     }
 }

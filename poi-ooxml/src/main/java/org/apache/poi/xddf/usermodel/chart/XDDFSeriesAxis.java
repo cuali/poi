@@ -24,6 +24,7 @@ import org.openxmlformats.schemas.drawingml.x2006.chart.CTAxPos;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTBoolean;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTChartLines;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTCrosses;
+import org.openxmlformats.schemas.drawingml.x2006.chart.CTDouble;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTNumFmt;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTPlotArea;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTScaling;
@@ -97,6 +98,13 @@ public class XDDFSeriesAxis extends XDDFChartAxis {
     /**
      * @since 4.0.1
      */
+    /**
+     * @return the title of the axis, or null if unset
+     */
+    public XDDFTitle getTitle() {
+        return ctSerAx.isSetTitle() ? new XDDFTitle(null, ctSerAx.getTitle()) : null;
+    }
+
     @Override
     public void setTitle(String text) {
         if (!ctSerAx.isSetTitle()) {
@@ -177,6 +185,28 @@ public class XDDFSeriesAxis extends XDDFChartAxis {
             return ctSerAx.addNewCrosses();
         } else {
             return crosses;
+        }
+    }
+
+    @Override
+    protected CTDouble getCTCrossesAt(boolean create) {
+        if (ctSerAx.isSetCrossesAt()) {
+            return ctSerAx.getCrossesAt();
+        }
+        return create ? ctSerAx.addNewCrossesAt() : null;
+    }
+
+    @Override
+    protected void unsetCrossesAt() {
+        if (ctSerAx.isSetCrossesAt()) {
+            ctSerAx.unsetCrossesAt();
+        }
+    }
+
+    @Override
+    protected void unsetCrosses() {
+        if (ctSerAx.isSetCrosses()) {
+            ctSerAx.unsetCrosses();
         }
     }
 

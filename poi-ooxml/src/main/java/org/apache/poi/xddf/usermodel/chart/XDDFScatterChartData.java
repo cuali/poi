@@ -17,6 +17,7 @@
 
 package org.apache.poi.xddf.usermodel.chart;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -75,6 +76,14 @@ public class XDDFScatterChartData extends XDDFChartData {
             }
         }
     }
+
+    /**
+     * @return the chart level data labels, creating them if necessary
+     */
+    public XDDFDataLabels getOrCreateDataLabels() {
+        return XDDFDataLabels.of(chart.isSetDLbls() ? chart.getDLbls() : chart.addNewDLbls());
+    }
+
 
     public ScatterStyle getStyle() {
         CTScatterStyle scatterStyle = chart.getScatterStyle();
@@ -270,17 +279,37 @@ public class XDDFScatterChartData extends XDDFChartData {
         public void removeErrorBars(int index) {
             series.removeErrBars(index);
         }
-
         @Override
         public void setShowLeaderLines(boolean showLeaderLines) {
-            if (!series.isSetDLbls()) {
-                series.addNewDLbls();
-            }
-            if (series.getDLbls().isSetShowLeaderLines()) {
-                series.getDLbls().getShowLeaderLines().setVal(showLeaderLines);
-            } else {
-                series.getDLbls().addNewShowLeaderLines().setVal(showLeaderLines);
-            }
+            getOrCreateDataLabels().setShowLeaderLines(showLeaderLines);
+        }
+
+        /**
+         * @return the data labels of this series, creating them if necessary
+         */
+        public XDDFDataLabels getOrCreateDataLabels() {
+            return XDDFDataLabels.of(series.isSetDLbls() ? series.getDLbls() : series.addNewDLbls());
+        }
+
+        /**
+         * @return the trendlines of this series
+         */
+        public List<XDDFTrendline> getTrendlines() {
+            return Arrays.stream(series.getTrendlineArray()).map(XDDFTrendline::of).toList();
+        }
+
+        /**
+         * @return a new trendline added to this series
+         */
+        public XDDFTrendline addNewTrendline() {
+            return XDDFTrendline.of(series.addNewTrendline());
+        }
+
+        /**
+         * @param index the index of the trendline to remove
+         */
+        public void removeTrendline(int index) {
+            series.removeTrendline(index);
         }
 
         @Override

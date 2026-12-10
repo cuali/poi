@@ -82,6 +82,14 @@ public class XDDFArea3DChartData extends XDDFChartData {
         }
     }
 
+    /**
+     * @return the chart level data labels, creating them if necessary
+     */
+    public XDDFDataLabels getOrCreateDataLabels() {
+        return XDDFDataLabels.of(chart.isSetDLbls() ? chart.getDLbls() : chart.addNewDLbls());
+    }
+
+
     public Grouping getGrouping() {
         if (chart.isSetGrouping()) {
             return Grouping.valueOf(chart.getGrouping().getVal());
@@ -165,17 +173,16 @@ public class XDDFArea3DChartData extends XDDFChartData {
                 return series.addNewTx();
             }
         }
-
         @Override
         public void setShowLeaderLines(boolean showLeaderLines) {
-            if (!series.isSetDLbls()) {
-                series.addNewDLbls();
-            }
-            if (series.getDLbls().isSetShowLeaderLines()) {
-                series.getDLbls().getShowLeaderLines().setVal(showLeaderLines);
-            } else {
-                series.getDLbls().addNewShowLeaderLines().setVal(showLeaderLines);
-            }
+            getOrCreateDataLabels().setShowLeaderLines(showLeaderLines);
+        }
+
+        /**
+         * @return the data labels of this series, creating them if necessary
+         */
+        public XDDFDataLabels getOrCreateDataLabels() {
+            return XDDFDataLabels.of(series.isSetDLbls() ? series.getDLbls() : series.addNewDLbls());
         }
 
         @Override

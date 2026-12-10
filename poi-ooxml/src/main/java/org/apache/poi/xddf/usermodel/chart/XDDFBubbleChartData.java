@@ -16,6 +16,7 @@
 ==================================================================== */
 package org.apache.poi.xddf.usermodel.chart;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Collections;
@@ -102,6 +103,104 @@ public class XDDFBubbleChartData extends XDDFChartData {
         }
     }
 
+    /**
+     * @return the chart level data labels, creating them if necessary
+     */
+    public XDDFDataLabels getOrCreateDataLabels() {
+        return XDDFDataLabels.of(chart.isSetDLbls() ? chart.getDLbls() : chart.addNewDLbls());
+    }
+
+
+    /**
+     * @return whether the bubbles are drawn with a 3D effect, or null if unset
+     */
+    public Boolean getBubble3D() {
+        return chart.isSetBubble3D() ? chart.getBubble3D().getVal() : null;
+    }
+
+    /**
+     * @param bubble3D whether the bubbles are drawn with a 3D effect, or null to unset
+     */
+    public void setBubble3D(Boolean bubble3D) {
+        if (bubble3D == null) {
+            if (chart.isSetBubble3D()) {
+                chart.unsetBubble3D();
+            }
+        } else {
+            (chart.isSetBubble3D() ? chart.getBubble3D() : chart.addNewBubble3D()).setVal(bubble3D);
+        }
+    }
+
+    /**
+     * @return the scale of the bubble sizes as percentage (0-300), or null if unset
+     */
+    public Integer getBubbleScale() {
+        if (!chart.isSetBubbleScale() || chart.getBubbleScale().xgetVal() == null) {
+            return null;
+        }
+        String value = chart.getBubbleScale().xgetVal().getStringValue();
+        return Integer.valueOf(value.endsWith("%") ? value.substring(0, value.length() - 1) : value);
+    }
+
+    /**
+     * @param percent the scale of the bubble sizes as percentage (0-300), or null to unset
+     */
+    public void setBubbleScale(Integer percent) {
+        if (percent == null) {
+            if (chart.isSetBubbleScale()) {
+                chart.unsetBubbleScale();
+            }
+        } else if (percent < 0 || 300 < percent) {
+            throw new IllegalArgumentException("Minimum inclusive: 0. Maximum inclusive: 300.");
+        } else {
+            (chart.isSetBubbleScale() ? chart.getBubbleScale() : chart.addNewBubbleScale())
+                .setVal(percent + "%");
+        }
+    }
+
+    /**
+     * @return whether negative bubbles are shown, or null if unset
+     */
+    public Boolean getShowNegativeBubbles() {
+        return chart.isSetShowNegBubbles() ? chart.getShowNegBubbles().getVal() : null;
+    }
+
+    /**
+     * @param show whether negative bubbles are shown, or null to unset
+     */
+    public void setShowNegativeBubbles(Boolean show) {
+        if (show == null) {
+            if (chart.isSetShowNegBubbles()) {
+                chart.unsetShowNegBubbles();
+            }
+        } else {
+            (chart.isSetShowNegBubbles() ? chart.getShowNegBubbles() : chart.addNewShowNegBubbles()).setVal(show);
+        }
+    }
+
+    /**
+     * @return whether the bubble size represents the area or the width, or null if unset
+     */
+    public SizeRepresents getSizeRepresents() {
+        return chart.isSetSizeRepresents() && chart.getSizeRepresents().xgetVal() != null
+            ? SizeRepresents.valueOf(chart.getSizeRepresents().getVal())
+            : null;
+    }
+
+    /**
+     * @param represents whether the bubble size represents the area or the width, or null to unset
+     */
+    public void setSizeRepresents(SizeRepresents represents) {
+        if (represents == null) {
+            if (chart.isSetSizeRepresents()) {
+                chart.unsetSizeRepresents();
+            }
+        } else {
+            (chart.isSetSizeRepresents() ? chart.getSizeRepresents() : chart.addNewSizeRepresents())
+                .setVal(represents.underlying);
+        }
+    }
+
     @Override
     public XDDFChartData.Series addSeries(XDDFDataSource<?> category,
                                           XDDFNumericalDataSource<? extends Number> values) {
@@ -151,16 +250,77 @@ public class XDDFBubbleChartData extends XDDFChartData {
                 return series.addNewTx();
             }
         }
-
         @Override
         public void setShowLeaderLines(boolean showLeaderLines) {
-            if (!series.isSetDLbls()) {
-                series.addNewDLbls();
-            }
-            if (series.getDLbls().isSetShowLeaderLines()) {
-                series.getDLbls().getShowLeaderLines().setVal(showLeaderLines);
+            getOrCreateDataLabels().setShowLeaderLines(showLeaderLines);
+        }
+
+        /**
+         * @return the data labels of this series, creating them if necessary
+         */
+        public XDDFDataLabels getOrCreateDataLabels() {
+            return XDDFDataLabels.of(series.isSetDLbls() ? series.getDLbls() : series.addNewDLbls());
+        }
+
+        /**
+         * @return the trendlines of this series
+         */
+        public List<XDDFTrendline> getTrendlines() {
+            return Arrays.stream(series.getTrendlineArray()).map(XDDFTrendline::of).toList();
+        }
+
+        /**
+         * @return a new trendline added to this series
+         */
+        public XDDFTrendline addNewTrendline() {
+            return XDDFTrendline.of(series.addNewTrendline());
+        }
+
+        /**
+         * @param index the index of the trendline to remove
+         */
+        public void removeTrendline(int index) {
+            series.removeTrendline(index);
+        }
+
+        /**
+         * @return the error bars of this series
+         */
+        public List<XDDFErrorBars> getErrorBars() {
+            return Arrays.stream(series.getErrBarsArray()).map(XDDFErrorBars::new).toList();
+        }
+
+        /**
+         * @return a new set of error bars added to this series
+         */
+        public XDDFErrorBars addNewErrorBars() {
+            return new XDDFErrorBars(series.addNewErrBars());
+        }
+
+        /**
+         * @param index the index of the error bars to remove
+         */
+        public void removeErrorBars(int index) {
+            series.removeErrBars(index);
+        }
+
+        /**
+         * @return whether this series is drawn with a 3D effect, or null if unset
+         */
+        public Boolean getBubble3D() {
+            return series.isSetBubble3D() ? series.getBubble3D().getVal() : null;
+        }
+
+        /**
+         * @param bubble3D whether this series is drawn with a 3D effect, or null to unset
+         */
+        public void setBubble3D(Boolean bubble3D) {
+            if (bubble3D == null) {
+                if (series.isSetBubble3D()) {
+                    series.unsetBubble3D();
+                }
             } else {
-                series.getDLbls().addNewShowLeaderLines().setVal(showLeaderLines);
+                (series.isSetBubble3D() ? series.getBubble3D() : series.addNewBubble3D()).setVal(bubble3D);
             }
         }
 

@@ -32,6 +32,7 @@ import org.apache.poi.xddf.usermodel.XDDFFillProperties;
 import org.apache.poi.xddf.usermodel.XDDFLineProperties;
 import org.apache.poi.xddf.usermodel.XDDFShapeProperties;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTAxDataSource;
+import org.openxmlformats.schemas.drawingml.x2006.chart.CTChartLines;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTDPt;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTNumData;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTNumDataSource;
@@ -119,6 +120,15 @@ public abstract class XDDFChartData {
 
     public abstract XDDFChartData.Series addSeries(XDDFDataSource<?> category,
             XDDFNumericalDataSource<? extends Number> values);
+
+    /**
+     * @param lines the chart lines element
+     * @return the shape properties of the lines, creating them if necessary
+     */
+    @Internal
+    protected static XDDFShapeProperties getOrAddLinesProperties(CTChartLines lines) {
+        return new XDDFShapeProperties(lines.isSetSpPr() ? lines.getSpPr() : lines.addNewSpPr());
+    }
 
     public abstract static class Series {
         protected abstract CTSerTx getSeriesText();
@@ -222,6 +232,45 @@ public abstract class XDDFChartData {
         }
 
         /**
+         * @return the multi-level category reference, or null if none is set
+         */
+        public XDDFMultiLevelStringReference getMultiLevelStringReference() {
+            CTAxDataSource axDataSource = getAxDS();
+            return axDataSource != null && axDataSource.isSetMultiLvlStrRef()
+                ? XDDFMultiLevelStringReference.of(axDataSource.getMultiLvlStrRef())
+                : null;
+        }
+
+        /**
+         * @return the multi-level category reference, creating it if necessary.
+         *     The other category data sources are removed, because they are alternatives.
+         */
+        public XDDFMultiLevelStringReference getOrCreateMultiLevelStringReference() {
+            CTAxDataSource axDataSource = getAxDS();
+            if (axDataSource == null) {
+                throw new IllegalStateException("This series has no category data source");
+            }
+            if (!axDataSource.isSetMultiLvlStrRef()) {
+                if (axDataSource.isSetNumRef()) {
+                    axDataSource.unsetNumRef();
+                }
+                if (axDataSource.isSetNumLit()) {
+                    axDataSource.unsetNumLit();
+                }
+                if (axDataSource.isSetStrRef()) {
+                    axDataSource.unsetStrRef();
+                }
+                if (axDataSource.isSetStrLit()) {
+                    axDataSource.unsetStrLit();
+                }
+                axDataSource.addNewMultiLvlStrRef();
+                // the multi level reference replaces the single level category data
+                categoryData = null;
+            }
+            return XDDFMultiLevelStringReference.of(axDataSource.getMultiLvlStrRef());
+        }
+
+        /**
          * @param fill
          *      fill property for the shape representing the series.
          * @since 4.1.1
@@ -314,6 +363,15 @@ public abstract class XDDFChartData {
                 if (axDataSource.isSetNumLit()) {
                     axDataSource.unsetNumLit();
                 }
+                if (axDataSource.isSetStrRef()) {
+                    axDataSource.unsetStrRef();
+                }
+                if (axDataSource.isSetStrLit()) {
+                    axDataSource.unsetStrLit();
+                }
+                if (axDataSource.isSetMultiLvlStrRef()) {
+                    axDataSource.unsetMultiLvlStrRef();
+                }
             } else {
                 if (axDataSource.isSetNumLit()) {
                     numCache = axDataSource.getNumLit();
@@ -322,6 +380,15 @@ public abstract class XDDFChartData {
                 }
                 if (axDataSource.isSetNumRef()) {
                     axDataSource.unsetNumRef();
+                }
+                if (axDataSource.isSetStrRef()) {
+                    axDataSource.unsetStrRef();
+                }
+                if (axDataSource.isSetStrLit()) {
+                    axDataSource.unsetStrLit();
+                }
+                if (axDataSource.isSetMultiLvlStrRef()) {
+                    axDataSource.unsetMultiLvlStrRef();
                 }
             }
             return numCache;
@@ -345,6 +412,15 @@ public abstract class XDDFChartData {
                 if (axDataSource.isSetStrLit()) {
                     axDataSource.unsetStrLit();
                 }
+                if (axDataSource.isSetNumRef()) {
+                    axDataSource.unsetNumRef();
+                }
+                if (axDataSource.isSetNumLit()) {
+                    axDataSource.unsetNumLit();
+                }
+                if (axDataSource.isSetMultiLvlStrRef()) {
+                    axDataSource.unsetMultiLvlStrRef();
+                }
             } else {
                 if (axDataSource.isSetStrLit()) {
                     strCache = axDataSource.getStrLit();
@@ -353,6 +429,15 @@ public abstract class XDDFChartData {
                 }
                 if (axDataSource.isSetStrRef()) {
                     axDataSource.unsetStrRef();
+                }
+                if (axDataSource.isSetNumRef()) {
+                    axDataSource.unsetNumRef();
+                }
+                if (axDataSource.isSetNumLit()) {
+                    axDataSource.unsetNumLit();
+                }
+                if (axDataSource.isSetMultiLvlStrRef()) {
+                    axDataSource.unsetMultiLvlStrRef();
                 }
             }
             return strCache;
