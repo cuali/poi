@@ -20,6 +20,7 @@
 package org.apache.poi.xddf.usermodel.chart;
 
 import org.apache.poi.util.Beta;
+import org.apache.poi.xddf.usermodel.XDDFShapeProperties;
 import org.apache.poi.xddf.usermodel.text.TextContainer;
 import org.apache.poi.xddf.usermodel.text.XDDFRunProperties;
 import org.apache.poi.xddf.usermodel.text.XDDFTextBody;
@@ -82,6 +83,88 @@ public class XDDFTitle {
                 title.addNewOverlay().setVal(overlay);
             }
         }
+    }
+
+    /**
+     * @return whether the title overlays the chart, or null if unset
+     */
+    public Boolean getOverlay() {
+        return title.isSetOverlay() ? title.getOverlay().getVal() : null;
+    }
+
+    /**
+     * @return the layout of the title, or null if none is set
+     */
+    public XDDFLayout getLayout() {
+        return title.isSetLayout() ? new XDDFLayout(title.getLayout()) : null;
+    }
+
+    /**
+     * @return the layout of the title, creating it if necessary
+     */
+    public XDDFLayout getOrAddLayout() {
+        return new XDDFLayout(title.isSetLayout() ? title.getLayout() : title.addNewLayout());
+    }
+
+    /**
+     * Removes the layout from the title.
+     */
+    public void removeLayout() {
+        if (title.isSetLayout()) {
+            title.unsetLayout();
+        }
+    }
+
+    /**
+     * @return the shape properties of the title, or null if none are set
+     */
+    public XDDFShapeProperties getShapeProperties() {
+        return title.isSetSpPr() ? new XDDFShapeProperties(title.getSpPr()) : null;
+    }
+
+    /**
+     * @return the shape properties of the title, creating them if necessary
+     */
+    public XDDFShapeProperties getOrCreateShapeProperties() {
+        return new XDDFShapeProperties(title.isSetSpPr() ? title.getSpPr() : title.addNewSpPr());
+    }
+
+    /**
+     * Removes the shape properties from the title.
+     */
+    public void removeShapeProperties() {
+        if (title.isSetSpPr()) {
+            title.unsetSpPr();
+        }
+    }
+
+    /**
+     * @return the extension list of the title, or null if none is set
+     */
+    public XDDFChartExtensionList getExtensionList() {
+        return XDDFChartExtensionList.get(title.isSetExtLst(), title::getExtLst);
+    }
+
+    /**
+     * @return the extension list of the title, creating it if necessary
+     */
+    public XDDFChartExtensionList getOrCreateExtensionList() {
+        return XDDFChartExtensionList.getOrCreate(title.isSetExtLst(), title::getExtLst, title::addNewExtLst);
+    }
+
+    /**
+     * @param list the new extension list, or null to remove it
+     */
+    public void setExtensionList(XDDFChartExtensionList list) {
+        XDDFChartExtensionList.set(list, title.isSetExtLst(), title::getExtLst, title::addNewExtLst,
+            title::unsetExtLst);
+    }
+
+    /**
+     * Removes the extension list from the title.
+     */
+    public void removeExtensionList() {
+        XDDFChartExtensionList.remove(title.isSetExtLst(), title::unsetExtLst);
     }
 
     /**

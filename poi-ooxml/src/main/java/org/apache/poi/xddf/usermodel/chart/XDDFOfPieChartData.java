@@ -284,6 +284,34 @@ public class XDDFOfPieChartData extends XDDFChartData {
             return series;
         }
 
+        /**
+         * @return the extension list of this series, or null if none is set
+         */
+        public XDDFChartExtensionList getExtensionList() {
+            return getExtLst(series.isSetExtLst(), series::getExtLst);
+        }
+
+        /**
+         * @return the extension list of this series, creating it if necessary
+         */
+        public XDDFChartExtensionList getOrCreateExtensionList() {
+            return getOrCreateExtLst(series.isSetExtLst(), series::getExtLst, series::addNewExtLst);
+        }
+
+        /**
+         * @param list the new extension list, or null to remove it
+         */
+        public void setExtensionList(XDDFChartExtensionList list) {
+            setExtLst(list, series.isSetExtLst(), series::getExtLst, series::addNewExtLst, series::unsetExtLst);
+        }
+
+        /**
+         * Removes the extension list from this series.
+         */
+        public void removeExtensionList() {
+            removeExtLst(series.isSetExtLst(), series::unsetExtLst);
+        }
+
         @Override
         protected CTSerTx getSeriesText() {
             return series.isSetTx() ? series.getTx() : series.addNewTx();
@@ -303,20 +331,12 @@ public class XDDFOfPieChartData extends XDDFChartData {
 
         @Override
         public XDDFShapeProperties getShapeProperties() {
-            return series.isSetSpPr() ? new XDDFShapeProperties(series.getSpPr()) : null;
+            return getSpPr(series.isSetSpPr(), series::getSpPr);
         }
 
         @Override
         public void setShapeProperties(XDDFShapeProperties properties) {
-            if (properties == null) {
-                if (series.isSetSpPr()) {
-                    series.unsetSpPr();
-                }
-            } else if (series.isSetSpPr()) {
-                series.setSpPr(properties.getXmlObject());
-            } else {
-                series.addNewSpPr().set(properties.getXmlObject());
-            }
+            setSpPr(properties, series.isSetSpPr(), series::getSpPr, series::addNewSpPr, series::unsetSpPr);
         }
 
         public Long getExplosion() {

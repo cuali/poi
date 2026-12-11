@@ -24,6 +24,7 @@ import org.openxmlformats.schemas.drawingml.x2006.chart.CTAxPos;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTBoolean;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTChartLines;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTCrosses;
+import org.openxmlformats.schemas.drawingml.x2006.chart.CTExtensionList;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTDispUnits;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTDouble;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTNumFmt;
@@ -347,6 +348,27 @@ public class XDDFValueAxis extends XDDFChartAxis {
 
     public void setCrossBetween(AxisCrossBetween crossBetween) {
         ctValAx.getCrossBetween().setVal(crossBetween.underlying);
+    }
+
+
+    @Override
+    protected CTUnsignedInt getCTCrossAx() {
+        return ctValAx.getCrossAx();
+    }
+
+    @Override
+    protected CTExtensionList getCTExtLst(boolean create) {
+        if (ctValAx.isSetExtLst()) {
+            return ctValAx.getExtLst();
+        }
+        return create ? ctValAx.addNewExtLst() : null;
+    }
+
+    @Override
+    protected void unsetExtLst() {
+        if (ctValAx.isSetExtLst()) {
+            ctValAx.unsetExtLst();
+        }
     }
 
     private void initializeAxis(CTPlotArea plotArea, AxisPosition position) {

@@ -159,6 +159,34 @@ public class XDDFLineChartData extends XDDFChartData {
             return series;
         }
 
+        /**
+         * @return the extension list of this series, or null if none is set
+         */
+        public XDDFChartExtensionList getExtensionList() {
+            return getExtLst(series.isSetExtLst(), series::getExtLst);
+        }
+
+        /**
+         * @return the extension list of this series, creating it if necessary
+         */
+        public XDDFChartExtensionList getOrCreateExtensionList() {
+            return getOrCreateExtLst(series.isSetExtLst(), series::getExtLst, series::addNewExtLst);
+        }
+
+        /**
+         * @param list the new extension list, or null to remove it
+         */
+        public void setExtensionList(XDDFChartExtensionList list) {
+            setExtLst(list, series.isSetExtLst(), series::getExtLst, series::addNewExtLst, series::unsetExtLst);
+        }
+
+        /**
+         * Removes the extension list from this series.
+         */
+        public void removeExtensionList() {
+            removeExtLst(series.isSetExtLst(), series::unsetExtLst);
+        }
+
         @Override
         protected CTSerTx getSeriesText() {
             if (series.isSetTx()) {
@@ -202,26 +230,12 @@ public class XDDFLineChartData extends XDDFChartData {
 
         @Override
         public XDDFShapeProperties getShapeProperties() {
-            if (series.isSetSpPr()) {
-                return new XDDFShapeProperties(series.getSpPr());
-            } else {
-                return null;
-            }
+            return getSpPr(series.isSetSpPr(), series::getSpPr);
         }
 
         @Override
         public void setShapeProperties(XDDFShapeProperties properties) {
-            if (properties == null) {
-                if (series.isSetSpPr()) {
-                    series.unsetSpPr();
-                }
-            } else {
-                if (series.isSetSpPr()) {
-                    series.setSpPr(properties.getXmlObject());
-                } else {
-                    series.addNewSpPr().set(properties.getXmlObject());
-                }
-            }
+            setSpPr(properties, series.isSetSpPr(), series::getSpPr, series::addNewSpPr, series::unsetSpPr);
         }
 
         /**
@@ -352,6 +366,56 @@ public class XDDFLineChartData extends XDDFChartData {
                     series.addNewErrBars().set(bars.getXmlObject());
                 }
             }
+        }
+
+        /**
+         * @return the number of error bar definitions (0 or 1)
+         */
+        public int getErrorBarsCount() {
+            return series.isSetErrBars() ? 1 : 0;
+        }
+
+        /**
+         * @param index must be 0
+         * @return the error bars
+         */
+        public XDDFErrorBars getErrorBars(int index) {
+            if (index != 0 || !series.isSetErrBars()) {
+                throw new IndexOutOfBoundsException("Only one error bar definition is supported");
+            }
+            return new XDDFErrorBars(series.getErrBars());
+        }
+
+        /**
+         * @return the error bars as a list of at most one element
+         */
+        public List<XDDFErrorBars> getErrorBarsList() {
+            return series.isSetErrBars()
+                ? Arrays.asList(new XDDFErrorBars(series.getErrBars()))
+                : Arrays.asList();
+        }
+
+        /**
+         * Adds error bars, replacing an existing definition because this chart
+         * type supports only one.
+         *
+         * @return the new error bars
+         */
+        public XDDFErrorBars addNewErrorBars() {
+            if (series.isSetErrBars()) {
+                series.unsetErrBars();
+            }
+            return new XDDFErrorBars(series.addNewErrBars());
+        }
+
+        /**
+         * @param index must be 0
+         */
+        public void removeErrorBars(int index) {
+            if (index != 0 || !series.isSetErrBars()) {
+                throw new IndexOutOfBoundsException("Only one error bar definition is supported");
+            }
+            series.unsetErrBars();
         }
 
         @Override

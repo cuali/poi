@@ -2817,3 +2817,10 @@ org/openxmlformats/schemas/drawingml/x2006/main/impl/CTGvmlGroupShapeImpl
 org/openxmlformats/schemas/drawingml/x2006/main/impl/CTPositiveFixedAngleImpl
 org/openxmlformats/schemas/drawingml/x2006/main/impl/CTAngleImpl
 org/openxmlformats/schemas/drawingml/x2006/main/CTAngle
+com/microsoft/schemas/office/drawing/x2012/chart/DatalabelsRangeDocument
+com/microsoft/schemas/office/drawing/x2012/chart/impl/DatalabelsRangeDocumentImpl
+com/microsoft/schemas/office/drawing/x2012/chart/impl/CTSeriesDataLabelsRangeImpl
+com/microsoft/schemas/office/drawing/x2012/chart/CTSeriesDataLabelsRange
+com/microsoft/schemas/office/drawing/x2012/chart/ShowDataLabelsRangeDocument
+com/microsoft/schemas/office/drawing/x2012/chart/impl/ShowDataLabelsRangeDocumentImpl
+org/openxmlformats/schemas/drawingml/x2006/chart/impl/CTSerAxImpl

@@ -25,10 +25,15 @@ import org.apache.poi.util.Beta;
 import org.apache.poi.util.Internal;
 import org.apache.poi.xddf.usermodel.XDDFShapeProperties;
 import org.apache.poi.xddf.usermodel.text.XDDFTextBody;
+import javax.xml.namespace.QName;
+
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTBoolean;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTDLbl;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTDLbls;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTDLblPos;
+
+import com.microsoft.schemas.office.drawing.x2012.chart.DatalabelsRangeDocument;
+import com.microsoft.schemas.office.drawing.x2012.chart.ShowDataLabelsRangeDocument;
 
 /**
  * The data labels of a chart series.
@@ -214,6 +219,90 @@ public class XDDFDataLabels {
         return new XDDFShapeProperties(labels.getLeaderLines().isSetSpPr()
             ? labels.getLeaderLines().getSpPr()
             : labels.getLeaderLines().addNewSpPr());
+    }
+
+    public XDDFChartExtensionList getExtensionList() {
+        return XDDFChartExtensionList.get(labels.isSetExtLst(), labels::getExtLst);
+    }
+
+    public XDDFChartExtensionList getOrCreateExtensionList() {
+        return XDDFChartExtensionList.getOrCreate(labels.isSetExtLst(), labels::getExtLst, labels::addNewExtLst);
+    }
+
+    public void setExtensionList(XDDFChartExtensionList list) {
+        XDDFChartExtensionList.set(list, labels.isSetExtLst(), labels::getExtLst, labels::addNewExtLst,
+            labels::unsetExtLst);
+    }
+
+    public void removeExtensionList() {
+        XDDFChartExtensionList.remove(labels.isSetExtLst(), labels::unsetExtLst);
+    }
+
+    private static final QName SHOW_DATA_LABELS_RANGE_QNAME = new QName(
+        "http://schemas.microsoft.com/office/drawing/2012/chart", "showDataLabelsRange");
+
+    /**
+     * @return the range whose values are used as data labels, or null if not set
+     */
+    public XDDFDataLabelsRange getDataLabelsRange() {
+        XDDFChartExtensionList extensions = getExtensionList();
+        return extensions == null ? null
+            : extensions.findExtensionContent(XDDFDataLabelsRange.ELEMENT_QNAME)
+                .map(XDDFDataLabelsRange::of).orElse(null);
+    }
+
+    /**
+     * Returns the data labels range, creating the extension if there is none yet.
+     *
+     * @param extensionUri the uri of a newly created extension
+     * @return the data labels range
+     */
+    public XDDFDataLabelsRange getOrCreateDataLabelsRange(String extensionUri) {
+        XDDFDataLabelsRange range = getDataLabelsRange();
+        if (range != null) {
+            return range;
+        }
+        var prototype = DatalabelsRangeDocument.Factory.newInstance().addNewDatalabelsRange();
+        return XDDFDataLabelsRange.of(getOrCreateExtensionList()
+            .getOrCreateExtensionContent(XDDFDataLabelsRange.ELEMENT_QNAME, extensionUri, prototype));
+    }
+
+    public boolean removeDataLabelsRange() {
+        XDDFChartExtensionList extensions = getExtensionList();
+        return extensions != null && extensions.removeExtension(XDDFDataLabelsRange.ELEMENT_QNAME);
+    }
+
+    /**
+     * @return whether the data labels range is shown, or null if not set
+     */
+    public Boolean getShowDataLabelsRange() {
+        XDDFChartExtensionList extensions = getExtensionList();
+        return extensions == null ? null
+            : extensions.findExtensionContent(SHOW_DATA_LABELS_RANGE_QNAME)
+                .filter(CTBoolean.class::isInstance).map(CTBoolean.class::cast)
+                .map(CTBoolean::getVal).orElse(null);
+    }
+
+    /**
+     * Sets whether the data labels range is shown.
+     *
+     * @param show the value, or null to unset it
+     * @param extensionUri the uri of a newly created extension, ignored if the
+     *     extension already exists
+     */
+    public void setShowDataLabelsRange(Boolean show, String extensionUri) {
+        XDDFChartExtensionList extensions = getExtensionList();
+        if (show == null) {
+            if (extensions != null) {
+                extensions.removeExtensionContent(SHOW_DATA_LABELS_RANGE_QNAME);
+            }
+            return;
+        }
+        var prototype = ShowDataLabelsRangeDocument.Factory.newInstance().addNewShowDataLabelsRange();
+        prototype.setVal(show);
+        CTBoolean content = (CTBoolean) getOrCreateExtensionList()
+            .getOrCreateExtensionContent(SHOW_DATA_LABELS_RANGE_QNAME, extensionUri, prototype);
+        content.setVal(show);
     }
 
     private static Boolean getBoolean(CTBoolean value) {

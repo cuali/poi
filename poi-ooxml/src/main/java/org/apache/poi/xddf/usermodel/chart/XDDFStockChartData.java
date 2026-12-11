@@ -16,6 +16,7 @@
 ==================================================================== */
 package org.apache.poi.xddf.usermodel.chart;
 
+import java.util.Arrays;
 import java.util.List;
 
 import org.apache.poi.util.Beta;
@@ -45,6 +46,19 @@ public class XDDFStockChartData extends XDDFChartData {
         this.chart = chart;
         for (CTLineSer series : chart.getSerArray()) {
             this.series.add(new Series(series, series.getCat(), series.getVal()));
+        }
+        defineAxes(categories, values);
+    }
+
+    private void defineAxes(java.util.Map<Long, XDDFChartAxis> categories,
+            java.util.Map<Long, XDDFValueAxis> values) {
+        if (chart.sizeOfAxIdArray() == 0) {
+            for (Long id : categories.keySet()) {
+                chart.addNewAxId().setVal(id);
+            }
+            for (Long id : values.keySet()) {
+                chart.addNewAxId().setVal(id);
+            }
         }
         defineAxes(chart.getAxIdArray(), categories, values);
     }
@@ -130,6 +144,34 @@ public class XDDFStockChartData extends XDDFChartData {
             return series;
         }
 
+        /**
+         * @return the extension list of this series, or null if none is set
+         */
+        public XDDFChartExtensionList getExtensionList() {
+            return getExtLst(series.isSetExtLst(), series::getExtLst);
+        }
+
+        /**
+         * @return the extension list of this series, creating it if necessary
+         */
+        public XDDFChartExtensionList getOrCreateExtensionList() {
+            return getOrCreateExtLst(series.isSetExtLst(), series::getExtLst, series::addNewExtLst);
+        }
+
+        /**
+         * @param list the new extension list, or null to remove it
+         */
+        public void setExtensionList(XDDFChartExtensionList list) {
+            setExtLst(list, series.isSetExtLst(), series::getExtLst, series::addNewExtLst, series::unsetExtLst);
+        }
+
+        /**
+         * Removes the extension list from this series.
+         */
+        public void removeExtensionList() {
+            removeExtLst(series.isSetExtLst(), series::unsetExtLst);
+        }
+
         @Override
         protected CTSerTx getSeriesText() {
             return series.isSetTx() ? series.getTx() : series.addNewTx();
@@ -147,22 +189,114 @@ public class XDDFStockChartData extends XDDFChartData {
             return XDDFDataLabels.of(series.isSetDLbls() ? series.getDLbls() : series.addNewDLbls());
         }
 
+        /**
+         * @return the trendlines of this series
+         */
+        public List<XDDFTrendline> getTrendlines() {
+            return Arrays.stream(series.getTrendlineArray()).map(t -> XDDFTrendline.of(t, XDDFStockChartData.this.parent)).toList();
+        }
+
+        /**
+         * @return a new trendline added to this series
+         */
+        public XDDFTrendline addNewTrendline() {
+            return XDDFTrendline.of(series.addNewTrendline(), XDDFStockChartData.this.parent);
+        }
+
+        /**
+         * @param index the index of the trendline to remove
+         */
+        public void removeTrendline(int index) {
+            series.removeTrendline(index);
+        }
+
+        /**
+         * @return the number of error bar definitions (0 or 1)
+         */
+        public int getErrorBarsCount() {
+            return series.isSetErrBars() ? 1 : 0;
+        }
+
+        /**
+         * @param index must be 0
+         * @return the error bars
+         */
+        public XDDFErrorBars getErrorBars(int index) {
+            if (index != 0 || !series.isSetErrBars()) {
+                throw new IndexOutOfBoundsException("Only one error bar definition is supported");
+            }
+            return new XDDFErrorBars(series.getErrBars());
+        }
+
+        /**
+         * @return the error bars as a list of at most one element
+         */
+        public List<XDDFErrorBars> getErrorBarsList() {
+            return series.isSetErrBars()
+                ? Arrays.asList(new XDDFErrorBars(series.getErrBars()))
+                : Arrays.asList();
+        }
+
+        /**
+         * Adds error bars, replacing an existing definition because this chart
+         * type supports only one.
+         *
+         * @return the new error bars
+         */
+        public XDDFErrorBars addNewErrorBars() {
+            if (series.isSetErrBars()) {
+                series.unsetErrBars();
+            }
+            return new XDDFErrorBars(series.addNewErrBars());
+        }
+
+        /**
+         * @param index must be 0
+         */
+        public void removeErrorBars(int index) {
+            if (index != 0 || !series.isSetErrBars()) {
+                throw new IndexOutOfBoundsException("Only one error bar definition is supported");
+            }
+            series.unsetErrBars();
+        }
+
+        /**
+         * @return true if error bars are defined
+         */
+        public boolean hasErrorBars() {
+            return series.isSetErrBars();
+        }
+
+        /**
+         * @return the error bars, or null if unset
+         */
+        public XDDFErrorBars getErrorBars() {
+            return series.isSetErrBars() ? new XDDFErrorBars(series.getErrBars()) : null;
+        }
+
+        /**
+         * @param bars the error bars, or null to remove them
+         */
+        public void setErrorBars(XDDFErrorBars bars) {
+            if (bars == null) {
+                if (series.isSetErrBars()) {
+                    series.unsetErrBars();
+                }
+            } else if (series.isSetErrBars()) {
+                series.getErrBars().set(bars.getXmlObject());
+            } else {
+                series.addNewErrBars().set(bars.getXmlObject());
+            }
+        }
+
         @Override
         public XDDFShapeProperties getShapeProperties() {
-            return series.isSetSpPr() ? new XDDFShapeProperties(series.getSpPr()) : null;
+            return getSpPr(series.isSetSpPr(), series::getSpPr);
         }
 
         @Override
         public void setShapeProperties(XDDFShapeProperties properties) {
-            if (properties == null) {
-                if (series.isSetSpPr()) {
-                    series.unsetSpPr();
-                }
-            } else if (series.isSetSpPr()) {
-                series.setSpPr(properties.getXmlObject());
-            } else {
-                series.addNewSpPr().set(properties.getXmlObject());
-            }
+            setSpPr(properties, series.isSetSpPr(), series::getSpPr, series::addNewSpPr, series::unsetSpPr);
         }
 
         public Boolean isSmooth() {

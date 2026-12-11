@@ -156,6 +156,34 @@ public class XDDFAreaChartData extends XDDFChartData {
             return series;
         }
 
+        /**
+         * @return the extension list of this series, or null if none is set
+         */
+        public XDDFChartExtensionList getExtensionList() {
+            return getExtLst(series.isSetExtLst(), series::getExtLst);
+        }
+
+        /**
+         * @return the extension list of this series, creating it if necessary
+         */
+        public XDDFChartExtensionList getOrCreateExtensionList() {
+            return getOrCreateExtLst(series.isSetExtLst(), series::getExtLst, series::addNewExtLst);
+        }
+
+        /**
+         * @param list the new extension list, or null to remove it
+         */
+        public void setExtensionList(XDDFChartExtensionList list) {
+            setExtLst(list, series.isSetExtLst(), series::getExtLst, series::addNewExtLst, series::unsetExtLst);
+        }
+
+        /**
+         * Removes the extension list from this series.
+         */
+        public void removeExtensionList() {
+            removeExtLst(series.isSetExtLst(), series::unsetExtLst);
+        }
+
         @Override
         protected CTSerTx getSeriesText() {
             if (series.isSetTx()) {
@@ -205,10 +233,40 @@ public class XDDFAreaChartData extends XDDFChartData {
         }
 
         /**
+         * @return the number of error bar definitions
+         */
+        public int getErrorBarsCount() {
+            return series.sizeOfErrBarsArray();
+        }
+
+        /**
+         * @param index the index of the error bars
+         * @return the error bars
+         */
+        public XDDFErrorBars getErrorBars(int index) {
+            return new XDDFErrorBars(series.getErrBarsArray(index));
+        }
+
+        /**
+         * @return the error bars as a list
+         */
+        public List<XDDFErrorBars> getErrorBarsList() {
+            return getErrorBars();
+        }
+
+        /**
          * @return a new set of error bars added to this series
          */
         public XDDFErrorBars addNewErrorBars() {
             return new XDDFErrorBars(series.addNewErrBars());
+        }
+
+        /**
+         * @param index the position at which to insert the error bars
+         * @return the inserted error bars
+         */
+        public XDDFErrorBars insertNewErrorBars(int index) {
+            return new XDDFErrorBars(series.insertNewErrBars(index));
         }
 
         /**
@@ -236,26 +294,12 @@ public class XDDFAreaChartData extends XDDFChartData {
 
         @Override
         public XDDFShapeProperties getShapeProperties() {
-            if (series.isSetSpPr()) {
-                return new XDDFShapeProperties(series.getSpPr());
-            } else {
-                return null;
-            }
+            return getSpPr(series.isSetSpPr(), series::getSpPr);
         }
 
         @Override
         public void setShapeProperties(XDDFShapeProperties properties) {
-            if (properties == null) {
-                if (series.isSetSpPr()) {
-                    series.unsetSpPr();
-                }
-            } else {
-                if (series.isSetSpPr()) {
-                    series.setSpPr(properties.getXmlObject());
-                } else {
-                    series.addNewSpPr().set(properties.getXmlObject());
-                }
-            }
+            setSpPr(properties, series.isSetSpPr(), series::getSpPr, series::addNewSpPr, series::unsetSpPr);
         }
 
         @Override

@@ -24,6 +24,7 @@ import org.openxmlformats.schemas.drawingml.x2006.chart.CTAxPos;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTBoolean;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTChartLines;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTCrosses;
+import org.openxmlformats.schemas.drawingml.x2006.chart.CTExtensionList;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTDouble;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTNumFmt;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTPlotArea;
@@ -228,6 +229,67 @@ public class XDDFSeriesAxis extends XDDFChartAxis {
     @Override
     protected CTTickLblPos getCTTickLblPos() {
         return ctSerAx.getTickLblPos();
+    }
+
+
+    @Override
+    protected CTUnsignedInt getCTCrossAx() {
+        return ctSerAx.getCrossAx();
+    }
+
+    @Override
+    protected CTExtensionList getCTExtLst(boolean create) {
+        if (ctSerAx.isSetExtLst()) {
+            return ctSerAx.getExtLst();
+        }
+        return create ? ctSerAx.addNewExtLst() : null;
+    }
+
+    @Override
+    protected void unsetExtLst() {
+        if (ctSerAx.isSetExtLst()) {
+            ctSerAx.unsetExtLst();
+        }
+    }
+
+    /**
+     * @return the tick label skip, or null if unset
+     */
+    public Long getTickLabelSkip() {
+        return ctSerAx.isSetTickLblSkip() ? ctSerAx.getTickLblSkip().getVal() : null;
+    }
+
+    /**
+     * @param skip the tick label skip, or null to unset
+     */
+    public void setTickLabelSkip(Long skip) {
+        if (skip == null) {
+            if (ctSerAx.isSetTickLblSkip()) {
+                ctSerAx.unsetTickLblSkip();
+            }
+        } else {
+            (ctSerAx.isSetTickLblSkip() ? ctSerAx.getTickLblSkip() : ctSerAx.addNewTickLblSkip()).setVal(skip);
+        }
+    }
+
+    /**
+     * @return the tick mark skip, or null if unset
+     */
+    public Long getTickMarkSkip() {
+        return ctSerAx.isSetTickMarkSkip() ? ctSerAx.getTickMarkSkip().getVal() : null;
+    }
+
+    /**
+     * @param skip the tick mark skip, or null to unset
+     */
+    public void setTickMarkSkip(Long skip) {
+        if (skip == null) {
+            if (ctSerAx.isSetTickMarkSkip()) {
+                ctSerAx.unsetTickMarkSkip();
+            }
+        } else {
+            (ctSerAx.isSetTickMarkSkip() ? ctSerAx.getTickMarkSkip() : ctSerAx.addNewTickMarkSkip()).setVal(skip);
+        }
     }
 
     private void initializeAxis(CTPlotArea plotArea, AxisPosition position) {

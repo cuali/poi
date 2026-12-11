@@ -25,6 +25,7 @@ import org.openxmlformats.schemas.drawingml.x2006.chart.CTBoolean;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTCatAx;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTChartLines;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTCrosses;
+import org.openxmlformats.schemas.drawingml.x2006.chart.CTExtensionList;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTDouble;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTNumFmt;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTPlotArea;
@@ -231,11 +232,34 @@ public class XDDFCategoryAxis extends XDDFChartAxis {
     }
 
     public AxisLabelAlignment getLabelAlignment() {
-        return AxisLabelAlignment.valueOf(ctCatAx.getLblAlgn().getVal());
+        return ctCatAx.isSetLblAlgn()
+            ? AxisLabelAlignment.valueOf(ctCatAx.getLblAlgn().getVal())
+            : AxisLabelAlignment.CENTER;
     }
 
     public void setLabelAlignment(AxisLabelAlignment labelAlignment) {
-        ctCatAx.getLblAlgn().setVal(labelAlignment.underlying);
+        (ctCatAx.isSetLblAlgn() ? ctCatAx.getLblAlgn() : ctCatAx.addNewLblAlgn())
+            .setVal(labelAlignment.underlying);
+    }
+
+    /**
+     * @return whether the axis is automatically scaled, or null if unset
+     */
+    public Boolean getAuto() {
+        return ctCatAx.isSetAuto() ? ctCatAx.getAuto().getVal() : null;
+    }
+
+    /**
+     * @param auto whether the axis is automatically scaled, or null to unset
+     */
+    public void setAuto(Boolean auto) {
+        if (auto == null) {
+            if (ctCatAx.isSetAuto()) {
+                ctCatAx.unsetAuto();
+            }
+        } else {
+            (ctCatAx.isSetAuto() ? ctCatAx.getAuto() : ctCatAx.addNewAuto()).setVal(auto);
+        }
     }
 
     /**
@@ -322,6 +346,27 @@ public class XDDFCategoryAxis extends XDDFChartAxis {
             }
         } else {
             (ctCatAx.isSetNoMultiLvlLbl() ? ctCatAx.getNoMultiLvlLbl() : ctCatAx.addNewNoMultiLvlLbl()).setVal(value);
+        }
+    }
+
+
+    @Override
+    protected CTUnsignedInt getCTCrossAx() {
+        return ctCatAx.getCrossAx();
+    }
+
+    @Override
+    protected CTExtensionList getCTExtLst(boolean create) {
+        if (ctCatAx.isSetExtLst()) {
+            return ctCatAx.getExtLst();
+        }
+        return create ? ctCatAx.addNewExtLst() : null;
+    }
+
+    @Override
+    protected void unsetExtLst() {
+        if (ctCatAx.isSetExtLst()) {
+            ctCatAx.unsetExtLst();
         }
     }
 

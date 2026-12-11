@@ -74,4 +74,8 @@ public class XDDFLayout {
             return null;
         }
     }
+
+    public XDDFManualLayout getOrAddManualLayout() {
+        return new XDDFManualLayout(layout);
+    }
 }

@@ -24,6 +24,7 @@ import org.openxmlformats.schemas.drawingml.x2006.chart.CTAxPos;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTBoolean;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTChartLines;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTCrosses;
+import org.openxmlformats.schemas.drawingml.x2006.chart.CTExtensionList;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTDouble;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTDateAx;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTNumFmt;
@@ -260,6 +261,53 @@ public class XDDFDateAxis extends XDDFChartAxis {
         }
     }
 
+    /**
+     * @return whether the axis is automatically scaled, or null if unset
+     */
+    public Boolean getAuto() {
+        return ctDateAx.isSetAuto() ? ctDateAx.getAuto().getVal() : null;
+    }
+
+    /**
+     * @param auto whether the axis is automatically scaled, or null to unset
+     */
+    public void setAuto(Boolean auto) {
+        if (auto == null) {
+            if (ctDateAx.isSetAuto()) {
+                ctDateAx.unsetAuto();
+            }
+        } else {
+            (ctDateAx.isSetAuto() ? ctDateAx.getAuto() : ctDateAx.addNewAuto()).setVal(auto);
+        }
+    }
+
+    /**
+     * @return the label offset as percentage, or null if unset
+     */
+    public Integer getLabelOffset() {
+        if (!ctDateAx.isSetLblOffset() || ctDateAx.getLblOffset().xgetVal() == null) {
+            return null;
+        }
+        String value = ctDateAx.getLblOffset().xgetVal().getStringValue();
+        return Integer.valueOf(value.endsWith("%") ? value.substring(0, value.length() - 1) : value);
+    }
+
+    /**
+     * @param percent the label offset as percentage (0-1000), or null to unset
+     */
+    public void setLabelOffset(Integer percent) {
+        if (percent == null) {
+            if (ctDateAx.isSetLblOffset()) {
+                ctDateAx.unsetLblOffset();
+            }
+        } else if (percent < 0 || 1000 < percent) {
+            throw new IllegalArgumentException("Minimum inclusive: 0. Maximum inclusive: 1000.");
+        } else {
+            (ctDateAx.isSetLblOffset() ? ctDateAx.getLblOffset() : ctDateAx.addNewLblOffset())
+                .setVal(percent + "%");
+        }
+    }
+
     @Override
     protected CTNumFmt getCTNumFmt() {
         if (ctDateAx.isSetNumFmt()) {
@@ -323,6 +371,27 @@ public class XDDFDateAxis extends XDDFChartAxis {
     @Override
     protected CTTickLblPos getCTTickLblPos() {
         return ctDateAx.getTickLblPos();
+    }
+
+
+    @Override
+    protected CTUnsignedInt getCTCrossAx() {
+        return ctDateAx.getCrossAx();
+    }
+
+    @Override
+    protected CTExtensionList getCTExtLst(boolean create) {
+        if (ctDateAx.isSetExtLst()) {
+            return ctDateAx.getExtLst();
+        }
+        return create ? ctDateAx.addNewExtLst() : null;
+    }
+
+    @Override
+    protected void unsetExtLst() {
+        if (ctDateAx.isSetExtLst()) {
+            ctDateAx.unsetExtLst();
+        }
     }
 
     private void initializeAxis(CTPlotArea plotArea, AxisPosition position) {

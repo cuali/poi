@@ -21,8 +21,10 @@ import org.apache.poi.util.Beta;
 import org.apache.poi.util.Internal;
 import org.apache.poi.xddf.usermodel.XDDFShapeProperties;
 import org.apache.poi.xddf.usermodel.text.XDDFTextBody;
+import org.openxmlformats.schemas.drawingml.x2006.chart.CTBoolean;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTDLbl;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTDLblPos;
+import org.openxmlformats.schemas.drawingml.x2006.chart.CTNumFmt;
 
 /**
  * The data label of a single data point.
@@ -100,5 +102,139 @@ public class XDDFDataLabel {
 
     public XDDFTextBody getOrCreateTextProperties() {
         return new XDDFTextBody(null, label.isSetTxPr() ? label.getTxPr() : label.addNewTxPr());
+    }
+
+    /**
+     * @return the layout of this label, or null if none is set
+     */
+    public XDDFLayout getLayout() {
+        return label.isSetLayout() ? new XDDFLayout(label.getLayout()) : null;
+    }
+
+    /**
+     * @return the layout of this label, creating it if necessary
+     */
+    public XDDFLayout getOrAddLayout() {
+        return new XDDFLayout(label.isSetLayout() ? label.getLayout() : label.addNewLayout());
+    }
+
+    /**
+     * Removes the layout from this label.
+     */
+    public void removeLayout() {
+        if (label.isSetLayout()) {
+            label.unsetLayout();
+        }
+    }
+
+    /**
+     * @return the number format of this label, or null if unset
+     */
+    public String getNumberFormat() {
+        return label.isSetNumFmt() ? label.getNumFmt().getFormatCode() : null;
+    }
+
+    /**
+     * @param format the number format code, or null to unset it
+     */
+    public void setNumberFormat(String format) {
+        if (format == null) {
+            if (label.isSetNumFmt()) {
+                label.unsetNumFmt();
+            }
+        } else {
+            CTNumFmt fmt = label.isSetNumFmt() ? label.getNumFmt() : label.addNewNumFmt();
+            fmt.setFormatCode(format);
+            fmt.setSourceLinked(true);
+        }
+    }
+
+    public Boolean getShowLegendKey() {
+        return getBoolean(label.isSetShowLegendKey() ? label.getShowLegendKey() : null);
+    }
+
+    public void setShowLegendKey(Boolean show) {
+        setBoolean(show, label.isSetShowLegendKey(), label::getShowLegendKey,
+            label::addNewShowLegendKey, label::unsetShowLegendKey);
+    }
+
+    public Boolean getShowValue() {
+        return getBoolean(label.isSetShowVal() ? label.getShowVal() : null);
+    }
+
+    public void setShowValue(Boolean show) {
+        setBoolean(show, label.isSetShowVal(), label::getShowVal,
+            label::addNewShowVal, label::unsetShowVal);
+    }
+
+    public Boolean getShowCategoryName() {
+        return getBoolean(label.isSetShowCatName() ? label.getShowCatName() : null);
+    }
+
+    public void setShowCategoryName(Boolean show) {
+        setBoolean(show, label.isSetShowCatName(), label::getShowCatName,
+            label::addNewShowCatName, label::unsetShowCatName);
+    }
+
+    public Boolean getShowSeriesName() {
+        return getBoolean(label.isSetShowSerName() ? label.getShowSerName() : null);
+    }
+
+    public void setShowSeriesName(Boolean show) {
+        setBoolean(show, label.isSetShowSerName(), label::getShowSerName,
+            label::addNewShowSerName, label::unsetShowSerName);
+    }
+
+    public Boolean getShowPercent() {
+        return getBoolean(label.isSetShowPercent() ? label.getShowPercent() : null);
+    }
+
+    public void setShowPercent(Boolean show) {
+        setBoolean(show, label.isSetShowPercent(), label::getShowPercent,
+            label::addNewShowPercent, label::unsetShowPercent);
+    }
+
+    public Boolean getShowBubbleSize() {
+        return getBoolean(label.isSetShowBubbleSize() ? label.getShowBubbleSize() : null);
+    }
+
+    public void setShowBubbleSize(Boolean show) {
+        setBoolean(show, label.isSetShowBubbleSize(), label::getShowBubbleSize,
+            label::addNewShowBubbleSize, label::unsetShowBubbleSize);
+    }
+
+    /**
+     * @return the separator between the label parts, or null if unset
+     */
+    public String getSeparator() {
+        return label.isSetSeparator() ? label.getSeparator() : null;
+    }
+
+    /**
+     * @param separator the separator between the label parts, or null to unset it
+     */
+    public void setSeparator(String separator) {
+        if (separator == null) {
+            if (label.isSetSeparator()) {
+                label.unsetSeparator();
+            }
+        } else {
+            label.setSeparator(separator);
+        }
+    }
+
+    private static Boolean getBoolean(CTBoolean value) {
+        return value == null ? null : value.getVal();
+    }
+
+    private static void setBoolean(Boolean value, boolean isSet, java.util.function.Supplier<CTBoolean> getter,
+            java.util.function.Supplier<CTBoolean> creator, Runnable unsetter) {
+        if (value == null) {
+            if (isSet) {
+                unsetter.run();
+            }
+        } else {
+            (isSet ? getter.get() : creator.get()).setVal(value);
+        }
     }
 }

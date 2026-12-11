@@ -26,6 +26,7 @@ import org.openxmlformats.schemas.drawingml.x2006.chart.CTBoolean;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTChartLines;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTCrosses;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTDouble;
+import org.openxmlformats.schemas.drawingml.x2006.chart.CTExtensionList;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTNumFmt;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTPlotArea;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTScaling;
@@ -62,6 +63,16 @@ public abstract class XDDFChartAxis implements HasShapeProperties {
     protected abstract void unsetCrossesAt();
 
     protected abstract void unsetCrosses();
+
+    protected abstract CTUnsignedInt getCTCrossAx();
+
+    /**
+     * @param create whether to create the element if it doesn't exist
+     * @return the extension list element or null
+     */
+    protected abstract CTExtensionList getCTExtLst(boolean create);
+
+    protected abstract void unsetExtLst();
 
     protected abstract CTBoolean getDelete();
 
@@ -338,6 +349,44 @@ public abstract class XDDFChartAxis implements HasShapeProperties {
             unsetCrosses();
             getCTCrossesAt(true).setVal(crossesAt);
         }
+    }
+
+    /**
+     * @return the id of the axis this axis crosses, or -1 if unset
+     */
+    public long getCrossAxisId() {
+        CTUnsignedInt crossAx = getCTCrossAx();
+        return crossAx == null ? -1L : crossAx.getVal();
+    }
+
+    /**
+     * @return the extension list of the axis, or null if unset
+     */
+    public XDDFChartExtensionList getExtensionList() {
+        CTExtensionList extLst = getCTExtLst(false);
+        return extLst == null ? null : new XDDFChartExtensionList(extLst);
+    }
+
+    /**
+     * @return the extension list of the axis, creating it if necessary
+     */
+    public XDDFChartExtensionList getOrCreateExtensionList() {
+        return new XDDFChartExtensionList(getCTExtLst(true));
+    }
+
+    /**
+     * @param list the new extension list, or null to remove it
+     */
+    public void setExtensionList(XDDFChartExtensionList list) {
+        if (list == null) {
+            unsetExtLst();
+        } else {
+            getCTExtLst(true).set(list.getXmlObject());
+        }
+    }
+
+    public void removeExtensionList() {
+        unsetExtLst();
     }
 
     /**

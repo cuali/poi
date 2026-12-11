@@ -19,6 +19,7 @@
 package org.apache.poi.xddf.usermodel.chart;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -588,6 +589,61 @@ class TestXDDFChart {
     }
 
     @Test
+    void test2012ExtensionInDataLabels() throws IOException {
+        // Excel writes a c15:showLeaderLines extension in the data labels of this file
+        try (XSSFWorkbook wb = XSSFTestDataSamples.openSampleWorkbook("simple-monthly-budget.xlsx")) {
+            javax.xml.namespace.QName showLeaderLines = new javax.xml.namespace.QName(
+                "http://schemas.microsoft.com/office/drawing/2012/chart", "showLeaderLines");
+            boolean found = false;
+            for (int s = 0; s < wb.getNumberOfSheets() && !found; s++) {
+                for (var chart : wb.getSheetAt(s).createDrawingPatriarch().getCharts()) {
+                    for (XDDFChartData data : chart.getChartSeries()) {
+                        if (data instanceof XDDFBarChartData barData) {
+                            for (int i = 0; i < data.getSeriesCount(); i++) {
+                                XDDFDataLabels labels = ((XDDFBarChartData.Series) barData.getSeries(i)).getOrCreateDataLabels();
+                                XDDFChartExtensionList extensions = labels.getExtensionList();
+                                if (extensions != null) {
+                                    var content = extensions.findExtensionContent(showLeaderLines);
+                                    if (content.isPresent()) {
+                                        assertEquals(Boolean.FALSE,
+                                            ((org.openxmlformats.schemas.drawingml.x2006.chart.CTBoolean) content.get()).getVal());
+                                        assertEquals("{CE6537A1-D6FC-4f65-9D91-7224C49458BB}",
+                                            extensions.findExtension(showLeaderLines).orElseThrow().getUri());
+                                        found = true;
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            assertTrue(found, "c15:showLeaderLines extension not found");
+        }
+    }
+
+    @Test
+    void testChartExtensionList() {
+        XDDFChart chart = newXDDFChart();
+        assertNull(chart.getExtensionList());
+
+        XDDFChartExtensionList extensions = chart.getOrCreateExtensionList();
+        assertEquals(0, extensions.getExtensions().size());
+        assertNotNull(chart.getExtensionList());
+
+        // setting the currently attached list must not throw
+        chart.setExtensionList(chart.getExtensionList());
+        assertNotNull(chart.getExtensionList());
+
+        chart.setExtensionList(null);
+        assertNull(chart.getExtensionList());
+
+        chart.getOrCreateExtensionList();
+        chart.removeExtensionList();
+        assertNull(chart.getExtensionList());
+    }
+
+    @Test
     void testSecondaryAxes() {
         XDDFChart chart = newXDDFChart();
         XDDFCategoryAxis categoryAxis1 = chart.createCategoryAxis(AxisPosition.BOTTOM);
@@ -645,6 +701,232 @@ class TestXDDFChart {
 
         chart.removePrintSettings();
         assertNull(chart.getPrintSettings());
+    }
+
+    @Test
+    void testShowDataLabelsOverMaximumAndPlotAreaShapeProperties() {
+        XDDFChart chart = newXDDFChart();
+
+        assertNull(chart.getShowDataLabelsOverMaximum());
+        chart.setShowDataLabelsOverMaximum(true);
+        assertEquals(Boolean.TRUE, chart.getShowDataLabelsOverMaximum());
+        chart.setShowDataLabelsOverMaximum(false);
+        assertEquals(Boolean.FALSE, chart.getShowDataLabelsOverMaximum());
+        chart.setShowDataLabelsOverMaximum(null);
+        assertNull(chart.getShowDataLabelsOverMaximum());
+
+        assertNull(chart.getShapeProperties());
+        chart.getOrAddShapeProperties().setFillProperties(
+            new XDDFSolidFillProperties(XDDFColor.from(PresetColor.RED)));
+        assertNotNull(chart.getShapeProperties());
+        chart.deleteShapeProperties();
+        assertNull(chart.getShapeProperties());
+    }
+
+    @Test
+    void testTitleLayoutShapePropertiesAndExtensionList() {
+        XDDFChart chart = newXDDFChart();
+        chart.setTitleText("title");
+        XDDFTitle title = chart.getTitle();
+        assertNotNull(title);
+
+        assertNull(title.getOverlay());
+        title.setOverlay(true);
+        assertEquals(Boolean.TRUE, title.getOverlay());
+        title.setOverlay(null);
+        assertNull(title.getOverlay());
+
+        // setting the text creates a layout
+        assertNotNull(title.getLayout());
+        title.removeLayout();
+        assertNull(title.getLayout());
+        title.getOrAddLayout().getOrAddManualLayout().setX(0.25);
+        assertEquals(0.25, title.getLayout().getManualLayout().getX());
+
+        assertNull(title.getShapeProperties());
+        title.getOrCreateShapeProperties().setFillProperties(
+            new XDDFSolidFillProperties(XDDFColor.from(PresetColor.BLUE)));
+        assertNotNull(title.getShapeProperties());
+        title.removeShapeProperties();
+        assertNull(title.getShapeProperties());
+
+        assertNull(title.getExtensionList());
+        XDDFChartExtensionList list = title.getOrCreateExtensionList();
+        assertNotNull(title.getExtensionList());
+        title.setExtensionList(list);
+        assertNotNull(title.getExtensionList());
+        title.setExtensionList(null);
+        assertNull(title.getExtensionList());
+        title.removeExtensionList();
+        assertNull(title.getExtensionList());
+    }
+
+    @Test
+    void testDataLabelFields() {
+        XDDFChart chart = newXDDFChart();
+        XDDFCategoryAxis categoryAxis = chart.createCategoryAxis(AxisPosition.BOTTOM);
+        XDDFValueAxis valueAxis = chart.createValueAxis(AxisPosition.LEFT);
+        XDDFLineChartData data = (XDDFLineChartData) chart.createData(ChartTypes.LINE, categoryAxis, valueAxis);
+        XDDFLineChartData.Series series = (XDDFLineChartData.Series) data.addSeries(
+            XDDFDataSourcesFactory.fromArray(new String[]{"a"}),
+            XDDFDataSourcesFactory.fromArray(new Double[]{1.0}));
+        XDDFDataLabel label = series.getOrCreateDataLabels().addDataLabel();
+
+        assertNull(label.getShowValue());
+        label.setShowValue(true);
+        assertEquals(Boolean.TRUE, label.getShowValue());
+        label.setShowValue(null);
+        assertNull(label.getShowValue());
+
+        label.setShowLegendKey(true);
+        label.setShowCategoryName(true);
+        label.setShowSeriesName(false);
+        label.setShowPercent(true);
+        label.setShowBubbleSize(false);
+        assertEquals(Boolean.TRUE, label.getShowLegendKey());
+        assertEquals(Boolean.TRUE, label.getShowCategoryName());
+        assertEquals(Boolean.FALSE, label.getShowSeriesName());
+        assertEquals(Boolean.TRUE, label.getShowPercent());
+        assertEquals(Boolean.FALSE, label.getShowBubbleSize());
+
+        assertNull(label.getSeparator());
+        label.setSeparator("; ");
+        assertEquals("; ", label.getSeparator());
+        label.setSeparator(null);
+        assertNull(label.getSeparator());
+
+        assertNull(label.getLayout());
+        label.getOrAddLayout().getOrAddManualLayout().setX(0.5);
+        assertEquals(0.5, label.getLayout().getManualLayout().getX());
+        label.removeLayout();
+        assertNull(label.getLayout());
+
+        assertNull(label.getNumberFormat());
+        label.setNumberFormat("0.0%");
+        assertEquals("0.0%", label.getNumberFormat());
+        label.setNumberFormat(null);
+        assertNull(label.getNumberFormat());
+    }
+
+    @Test
+    void testSeriesShapeProperties() {
+        XDDFChart chart = newXDDFChart();
+        XDDFCategoryAxis categoryAxis = chart.createCategoryAxis(AxisPosition.BOTTOM);
+        XDDFValueAxis valueAxis = chart.createValueAxis(AxisPosition.LEFT);
+        XDDFBarChartData data = (XDDFBarChartData) chart.createData(ChartTypes.BAR, categoryAxis, valueAxis);
+        XDDFBarChartData.Series series = (XDDFBarChartData.Series) data.addSeries(
+            XDDFDataSourcesFactory.fromArray(new String[]{"a"}),
+            XDDFDataSourcesFactory.fromArray(new Double[]{1.0}));
+
+        assertNull(series.getShapeProperties());
+        series.setShapeProperties(new XDDFShapeProperties());
+        assertNotNull(series.getShapeProperties());
+
+        // setting the currently attached properties must not throw
+        assertDoesNotThrow(() -> series.setShapeProperties(series.getShapeProperties()));
+        assertNotNull(series.getShapeProperties());
+
+        series.setShapeProperties(null);
+        assertNull(series.getShapeProperties());
+    }
+
+    @Test
+    void testBarShapeAndBubbleInvertIfNegative() {
+        XDDFChart chart = newXDDFChart();
+        XDDFCategoryAxis categoryAxis = chart.createCategoryAxis(AxisPosition.BOTTOM);
+        XDDFValueAxis valueAxis = chart.createValueAxis(AxisPosition.LEFT);
+
+        XDDFBarChartData bar = (XDDFBarChartData) chart.createData(ChartTypes.BAR, categoryAxis, valueAxis);
+        XDDFBarChartData.Series barSeries = (XDDFBarChartData.Series) bar.addSeries(
+            XDDFDataSourcesFactory.fromArray(new String[]{"a"}),
+            XDDFDataSourcesFactory.fromArray(new Double[]{1.0}));
+        assertNull(barSeries.getShape());
+        barSeries.setShape(Shape.CYLINDER);
+        assertEquals(Shape.CYLINDER, barSeries.getShape());
+        barSeries.setShape(null);
+        assertNull(barSeries.getShape());
+
+        XDDFBubbleChartData bubble = (XDDFBubbleChartData) chart.createData(ChartTypes.BUBBLE, categoryAxis, valueAxis);
+        XDDFBubbleChartData.Series bubbleSeries = (XDDFBubbleChartData.Series) bubble.addSeries(
+            XDDFDataSourcesFactory.fromArray(new Double[]{1.0, 2.0}),
+            XDDFDataSourcesFactory.fromArray(new Double[]{1.0, 2.0}));
+        assertNull(bubbleSeries.getInvertIfNegative());
+        bubbleSeries.setInvertIfNegative(true);
+        assertEquals(Boolean.TRUE, bubbleSeries.getInvertIfNegative());
+        bubbleSeries.setInvertIfNegative(null);
+        assertNull(bubbleSeries.getInvertIfNegative());
+    }
+
+    @Test
+    void testSeriesExtensionLists() {
+        XDDFChart chart = newXDDFChart();
+        XDDFCategoryAxis categoryAxis = chart.createCategoryAxis(AxisPosition.BOTTOM);
+        XDDFValueAxis valueAxis = chart.createValueAxis(AxisPosition.LEFT);
+        String[] categories = {"a"};
+        Double[] values = {1.0};
+
+        XDDFAreaChartData area = (XDDFAreaChartData) chart.createData(ChartTypes.AREA, categoryAxis, valueAxis);
+        XDDFAreaChartData.Series areaSeries = (XDDFAreaChartData.Series) area.addSeries(
+            XDDFDataSourcesFactory.fromArray(categories), XDDFDataSourcesFactory.fromArray(values));
+        assertExtensionList(areaSeries::getExtensionList, areaSeries::getOrCreateExtensionList,
+            areaSeries::setExtensionList, areaSeries::removeExtensionList);
+
+        XDDFBarChartData bar = (XDDFBarChartData) chart.createData(ChartTypes.BAR, categoryAxis, valueAxis);
+        XDDFBarChartData.Series barSeries = (XDDFBarChartData.Series) bar.addSeries(
+            XDDFDataSourcesFactory.fromArray(categories), XDDFDataSourcesFactory.fromArray(values));
+        assertExtensionList(barSeries::getExtensionList, barSeries::getOrCreateExtensionList,
+            barSeries::setExtensionList, barSeries::removeExtensionList);
+
+        XDDFBubbleChartData bubble = (XDDFBubbleChartData) chart.createData(ChartTypes.BUBBLE, categoryAxis, valueAxis);
+        XDDFBubbleChartData.Series bubbleSeries = (XDDFBubbleChartData.Series) bubble.addSeries(
+            XDDFDataSourcesFactory.fromArray(values), XDDFDataSourcesFactory.fromArray(values));
+        assertExtensionList(bubbleSeries::getExtensionList, bubbleSeries::getOrCreateExtensionList,
+            bubbleSeries::setExtensionList, bubbleSeries::removeExtensionList);
+
+        XDDFLineChartData line = (XDDFLineChartData) chart.createData(ChartTypes.LINE, categoryAxis, valueAxis);
+        XDDFLineChartData.Series lineSeries = (XDDFLineChartData.Series) line.addSeries(
+            XDDFDataSourcesFactory.fromArray(categories), XDDFDataSourcesFactory.fromArray(values));
+        assertExtensionList(lineSeries::getExtensionList, lineSeries::getOrCreateExtensionList,
+            lineSeries::setExtensionList, lineSeries::removeExtensionList);
+
+        XDDFPieChartData pie = (XDDFPieChartData) chart.createData(ChartTypes.PIE, null, null);
+        XDDFPieChartData.Series pieSeries = (XDDFPieChartData.Series) pie.addSeries(
+            XDDFDataSourcesFactory.fromArray(categories), XDDFDataSourcesFactory.fromArray(values));
+        assertExtensionList(pieSeries::getExtensionList, pieSeries::getOrCreateExtensionList,
+            pieSeries::setExtensionList, pieSeries::removeExtensionList);
+
+        XDDFRadarChartData radar = (XDDFRadarChartData) chart.createData(ChartTypes.RADAR, categoryAxis, valueAxis);
+        XDDFRadarChartData.Series radarSeries = (XDDFRadarChartData.Series) radar.addSeries(
+            XDDFDataSourcesFactory.fromArray(categories), XDDFDataSourcesFactory.fromArray(values));
+        assertExtensionList(radarSeries::getExtensionList, radarSeries::getOrCreateExtensionList,
+            radarSeries::setExtensionList, radarSeries::removeExtensionList);
+
+        XDDFScatterChartData scatter = (XDDFScatterChartData) chart.createData(ChartTypes.SCATTER, valueAxis, valueAxis);
+        XDDFScatterChartData.Series scatterSeries = (XDDFScatterChartData.Series) scatter.addSeries(
+            XDDFDataSourcesFactory.fromArray(values), XDDFDataSourcesFactory.fromArray(values));
+        assertExtensionList(scatterSeries::getExtensionList, scatterSeries::getOrCreateExtensionList,
+            scatterSeries::setExtensionList, scatterSeries::removeExtensionList);
+
+        XDDFSurfaceChartData surface = (XDDFSurfaceChartData) chart.createData(ChartTypes.SURFACE, categoryAxis, valueAxis);
+        XDDFSurfaceChartData.Series surfaceSeries = (XDDFSurfaceChartData.Series) surface.addSeries(
+            XDDFDataSourcesFactory.fromArray(categories), XDDFDataSourcesFactory.fromArray(values));
+        assertExtensionList(surfaceSeries::getExtensionList, surfaceSeries::getOrCreateExtensionList,
+            surfaceSeries::setExtensionList, surfaceSeries::removeExtensionList);
+    }
+
+    private void assertExtensionList(
+            java.util.function.Supplier<XDDFChartExtensionList> getter,
+            java.util.function.Supplier<XDDFChartExtensionList> creator,
+            java.util.function.Consumer<XDDFChartExtensionList> setter,
+            Runnable remover) {
+        assertNull(getter.get());
+        assertNotNull(creator.get());
+        assertNotNull(getter.get());
+        setter.accept(null);
+        assertNull(getter.get());
+        creator.get();
+        remover.run();
+        assertNull(getter.get());
     }
 
     private XDDFChart newXDDFChart() {

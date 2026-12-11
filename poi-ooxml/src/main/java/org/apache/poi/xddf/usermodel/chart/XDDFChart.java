@@ -191,6 +191,24 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
         return getCTChart().getPlotArea();
     }
 
+    public XDDFChartExtensionList getExtensionList() {
+        return XDDFChartExtensionList.get(chartSpace.isSetExtLst(), chartSpace::getExtLst);
+    }
+
+    public XDDFChartExtensionList getOrCreateExtensionList() {
+        return XDDFChartExtensionList.getOrCreate(chartSpace.isSetExtLst(), chartSpace::getExtLst,
+            chartSpace::addNewExtLst);
+    }
+
+    public void setExtensionList(XDDFChartExtensionList list) {
+        XDDFChartExtensionList.set(list, chartSpace.isSetExtLst(), chartSpace::getExtLst,
+            chartSpace::addNewExtLst, chartSpace::unsetExtLst);
+    }
+
+    public void removeExtensionList() {
+        XDDFChartExtensionList.remove(chartSpace.isSetExtLst(), chartSpace::unsetExtLst);
+    }
+
     /**
      * Clear all properties, as if a new instance had just been created.
      * @since 4.1.2
@@ -262,6 +280,30 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
     }
 
     /**
+     * @return whether data labels are shown for points above the maximum value,
+     *         or null if unset
+     */
+    public Boolean getShowDataLabelsOverMaximum() {
+        return getCTChart().isSetShowDLblsOverMax() ? getCTChart().getShowDLblsOverMax().getVal() : null;
+    }
+
+    /**
+     * @param show whether data labels are shown for points above the maximum
+     *            value, or null to unset it
+     */
+    public void setShowDataLabelsOverMaximum(Boolean show) {
+        if (show == null) {
+            if (getCTChart().isSetShowDLblsOverMax()) {
+                getCTChart().unsetShowDLblsOverMax();
+            }
+        } else {
+            (getCTChart().isSetShowDLblsOverMax()
+                ? getCTChart().getShowDLblsOverMax()
+                : getCTChart().addNewShowDLblsOverMax()).setVal(show);
+        }
+    }
+
+    /**
      * @return the data table of the plot area, or null if none is set
      */
     public XDDFDataTable getDataTable() {
@@ -284,6 +326,66 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
         if (plotArea.isSetDTable()) {
             plotArea.unsetDTable();
         }
+    }
+
+    /**
+     * @return the layout of the plot area, or null if none is set
+     */
+    public XDDFLayout getLayout() {
+        CTPlotArea plotArea = getCTPlotArea();
+        return plotArea.isSetLayout() ? new XDDFLayout(plotArea.getLayout()) : null;
+    }
+
+    /**
+     * @return the layout of the plot area, creating it if necessary
+     */
+    public XDDFLayout getOrCreateLayout() {
+        CTPlotArea plotArea = getCTPlotArea();
+        return new XDDFLayout(plotArea.isSetLayout() ? plotArea.getLayout() : plotArea.addNewLayout());
+    }
+
+    /**
+     * Removes the layout from the plot area.
+     */
+    public void removeLayout() {
+        CTPlotArea plotArea = getCTPlotArea();
+        if (plotArea.isSetLayout()) {
+            plotArea.unsetLayout();
+        }
+    }
+
+    /**
+     * @return the extension list of the plot area, or null if none is set
+     */
+    public XDDFChartExtensionList getPlotAreaExtensionList() {
+        CTPlotArea plotArea = getCTPlotArea();
+        return XDDFChartExtensionList.get(plotArea.isSetExtLst(), plotArea::getExtLst);
+    }
+
+    /**
+     * @return the extension list of the plot area, creating it if necessary
+     */
+    public XDDFChartExtensionList getOrCreatePlotAreaExtensionList() {
+        CTPlotArea plotArea = getCTPlotArea();
+        return XDDFChartExtensionList.getOrCreate(plotArea.isSetExtLst(), plotArea::getExtLst,
+            plotArea::addNewExtLst);
+    }
+
+    /**
+     * @param list the new extension list, or null to remove it
+     */
+    public void setPlotAreaExtensionList(XDDFChartExtensionList list) {
+        CTPlotArea plotArea = getCTPlotArea();
+        XDDFChartExtensionList.set(list, plotArea.isSetExtLst(), plotArea::getExtLst,
+            plotArea::addNewExtLst, plotArea::unsetExtLst);
+    }
+
+    /**
+     * Removes the extension list from the plot area.
+     */
+    public void removePlotAreaExtensionList() {
+        CTPlotArea plotArea = getCTPlotArea();
+        XDDFChartExtensionList.remove(plotArea.isSetExtLst(), plotArea::unsetExtLst);
     }
 
     /**
@@ -512,6 +614,14 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
             properties = plotArea.addNewSpPr();
         }
         return new XDDFShapeProperties(properties);
+    }
+
+    /**
+     * @return the shape properties of the plot area, or null if none are set
+     */
+    public XDDFShapeProperties getShapeProperties() {
+        CTPlotArea plotArea = getCTPlotArea();
+        return plotArea.isSetSpPr() ? new XDDFShapeProperties(plotArea.getSpPr()) : null;
     }
 
     public void deleteShapeProperties() {
