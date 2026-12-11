@@ -155,6 +155,7 @@ public class XDDFDataPoint {
 
     /**
      * @return the marker style, or null if unset
+     * @since 6.1.0
      */
     public MarkerStyle getMarkerStyle() {
         CTMarker marker = point.isSetMarker() ? point.getMarker() : null;
@@ -163,6 +164,7 @@ public class XDDFDataPoint {
 
     /**
      * @return the marker size, or null if unset
+     * @since 6.1.0
      */
     public Short getMarkerSize() {
         CTMarker marker = point.isSetMarker() ? point.getMarker() : null;
@@ -171,6 +173,7 @@ public class XDDFDataPoint {
 
     /**
      * @return the marker shape properties, or null if unset
+     * @since 6.1.0
      */
     public XDDFShapeProperties getMarkerShapeProperties() {
         CTMarker marker = point.isSetMarker() ? point.getMarker() : null;
@@ -179,6 +182,7 @@ public class XDDFDataPoint {
 
     /**
      * @return the marker shape properties, creating them if necessary
+     * @since 6.1.0
      */
     public XDDFShapeProperties getOrCreateMarkerShapeProperties() {
         CTMarker marker = getMarker();

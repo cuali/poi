@@ -317,6 +317,7 @@ public class XSLFTable extends XSLFGraphicFrame implements Iterable<XSLFTableRow
 
     /**
      * @return the table style id, or null if none is set
+     * @since 6.1.0
      */
     public String getTableStyleId() {
         XDDFTableProperties props = _table.getProperties();
@@ -328,6 +329,7 @@ public class XSLFTable extends XSLFGraphicFrame implements Iterable<XSLFTableRow
      * are alternatives.
      *
      * @param styleId the style id, or null to unset
+     * @since 6.1.0
      */
     public void setTableStyleId(String styleId) {
         if (styleId == null) {
@@ -342,6 +344,7 @@ public class XSLFTable extends XSLFGraphicFrame implements Iterable<XSLFTableRow
 
     /**
      * @return the table properties, or null if none are set
+     * @since 6.1.0
      */
     public XDDFTableProperties getTableProperties() {
         return _table.getProperties();
@@ -349,6 +352,7 @@ public class XSLFTable extends XSLFGraphicFrame implements Iterable<XSLFTableRow
 
     /**
      * @return the table properties, creating them if necessary
+     * @since 6.1.0
      */
     public XDDFTableProperties getOrCreateTableProperties() {
         return _table.getOrCreateProperties();

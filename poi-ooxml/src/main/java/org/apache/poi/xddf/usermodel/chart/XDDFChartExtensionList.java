@@ -82,6 +82,7 @@ public class XDDFChartExtensionList {
 
     /**
      * @return the extensions of this list
+     * @since 6.1.0
      */
     public List<CTExtension> getExtensions() {
         return Collections.unmodifiableList(Arrays.asList(list.getExtArray()));
@@ -92,6 +93,7 @@ public class XDDFChartExtensionList {
      *
      * @param uri the extension uri
      * @return the new extension
+     * @since 6.1.0
      */
     public CTExtension addExtension(String uri) {
         CTExtension ext = list.addNewExt();
@@ -105,6 +107,7 @@ public class XDDFChartExtensionList {
      * @param uri the extension uri
      * @param content the content element to insert, which must be attached to a document
      * @return the new extension
+     * @since 6.1.0
      */
     public CTExtension addExtension(String uri, XmlObject content) {
         CTExtension ext = addExtension(uri);
@@ -125,6 +128,7 @@ public class XDDFChartExtensionList {
      *
      * @param elementName the qualified name of the content element
      * @return the extension, or empty if there is none
+     * @since 6.1.0
      */
     public Optional<CTExtension> findExtension(QName elementName) {
         for (CTExtension ext : list.getExtArray()) {
@@ -140,6 +144,7 @@ public class XDDFChartExtensionList {
      *
      * @param elementName the qualified name of the content element
      * @return the live content element, or empty if there is none
+     * @since 6.1.0
      */
     public Optional<XmlObject> findExtensionContent(QName elementName) {
         for (CTExtension ext : list.getExtArray()) {
@@ -162,6 +167,7 @@ public class XDDFChartExtensionList {
      *     must be attached to a document and have the same name as elementName
      * @return the live content element
      * @throws IllegalStateException if the prototype doesn't contain the element
+     * @since 6.1.0
      */
     public XmlObject getOrCreateExtensionContent(QName elementName, String uri, XmlObject prototype) {
         Optional<XmlObject> existing = findExtensionContent(elementName);
@@ -179,6 +185,7 @@ public class XDDFChartExtensionList {
      *
      * @param elementName the qualified name of the content element
      * @return true if an element was removed
+     * @since 6.1.0
      */
     public boolean removeExtensionContent(QName elementName) {
         for (CTExtension ext : list.getExtArray()) {
@@ -197,6 +204,7 @@ public class XDDFChartExtensionList {
      *
      * @param elementName the qualified name of the content element
      * @return true if an extension was removed
+     * @since 6.1.0
      */
     public boolean removeExtension(QName elementName) {
         CTExtension[] exts = list.getExtArray();

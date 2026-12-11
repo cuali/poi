@@ -45,6 +45,9 @@ public enum LineCap {
         return reverse.get(LineEndWidth);
     }
 
+    /**
+     * @since 6.1.0
+     */
     @Internal
     public STLineCap.Enum toOoxml() {
         return underlying;

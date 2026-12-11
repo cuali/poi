@@ -100,6 +100,7 @@ public class XSLFTableStyle {
 
     /**
      * @return the wrapped table style
+     * @since 6.1.0
      */
     @Internal
     public XDDFTableStyle getDrawingTableStyle() {

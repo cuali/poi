@@ -191,20 +191,32 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
         return getCTChart().getPlotArea();
     }
 
+    /**
+     * @since 6.1.0
+     */
     public XDDFChartExtensionList getExtensionList() {
         return XDDFChartExtensionList.get(chartSpace.isSetExtLst(), chartSpace::getExtLst);
     }
 
+    /**
+     * @since 6.1.0
+     */
     public XDDFChartExtensionList getOrCreateExtensionList() {
         return XDDFChartExtensionList.getOrCreate(chartSpace.isSetExtLst(), chartSpace::getExtLst,
             chartSpace::addNewExtLst);
     }
 
+    /**
+     * @since 6.1.0
+     */
     public void setExtensionList(XDDFChartExtensionList list) {
         XDDFChartExtensionList.set(list, chartSpace.isSetExtLst(), chartSpace::getExtLst,
             chartSpace::addNewExtLst, chartSpace::unsetExtLst);
     }
 
+    /**
+     * @since 6.1.0
+     */
     public void removeExtensionList() {
         XDDFChartExtensionList.remove(chartSpace.isSetExtLst(), chartSpace::unsetExtLst);
     }
@@ -282,6 +294,7 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
     /**
      * @return whether data labels are shown for points above the maximum value,
      *         or null if unset
+     * @since 6.1.0
      */
     public Boolean getShowDataLabelsOverMaximum() {
         return getCTChart().isSetShowDLblsOverMax() ? getCTChart().getShowDLblsOverMax().getVal() : null;
@@ -290,6 +303,7 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
     /**
      * @param show whether data labels are shown for points above the maximum
      *            value, or null to unset it
+     * @since 6.1.0
      */
     public void setShowDataLabelsOverMaximum(Boolean show) {
         if (show == null) {
@@ -305,6 +319,7 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
 
     /**
      * @return the data table of the plot area, or null if none is set
+     * @since 6.1.0
      */
     public XDDFDataTable getDataTable() {
         return XDDFDataTable.of(getCTPlotArea().getDTable(), this);
@@ -312,6 +327,7 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
 
     /**
      * @return the data table of the plot area, creating it if necessary
+     * @since 6.1.0
      */
     public XDDFDataTable getOrCreateDataTable() {
         CTPlotArea plotArea = getCTPlotArea();
@@ -320,6 +336,8 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
 
     /**
      * Removes the data table from the plot area.
+     *
+     * @since 6.1.0
      */
     public void removeDataTable() {
         CTPlotArea plotArea = getCTPlotArea();
@@ -330,6 +348,7 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
 
     /**
      * @return the layout of the plot area, or null if none is set
+     * @since 6.1.0
      */
     public XDDFLayout getLayout() {
         CTPlotArea plotArea = getCTPlotArea();
@@ -338,6 +357,7 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
 
     /**
      * @return the layout of the plot area, creating it if necessary
+     * @since 6.1.0
      */
     public XDDFLayout getOrCreateLayout() {
         CTPlotArea plotArea = getCTPlotArea();
@@ -346,6 +366,8 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
 
     /**
      * Removes the layout from the plot area.
+     *
+     * @since 6.1.0
      */
     public void removeLayout() {
         CTPlotArea plotArea = getCTPlotArea();
@@ -356,6 +378,7 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
 
     /**
      * @return the extension list of the plot area, or null if none is set
+     * @since 6.1.0
      */
     public XDDFChartExtensionList getPlotAreaExtensionList() {
         CTPlotArea plotArea = getCTPlotArea();
@@ -364,6 +387,7 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
 
     /**
      * @return the extension list of the plot area, creating it if necessary
+     * @since 6.1.0
      */
     public XDDFChartExtensionList getOrCreatePlotAreaExtensionList() {
         CTPlotArea plotArea = getCTPlotArea();
@@ -373,6 +397,7 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
 
     /**
      * @param list the new extension list, or null to remove it
+     * @since 6.1.0
      */
     public void setPlotAreaExtensionList(XDDFChartExtensionList list) {
         CTPlotArea plotArea = getCTPlotArea();
@@ -382,6 +407,8 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
 
     /**
      * Removes the extension list from the plot area.
+     *
+     * @since 6.1.0
      */
     public void removePlotAreaExtensionList() {
         CTPlotArea plotArea = getCTPlotArea();
@@ -390,6 +417,7 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
 
     /**
      * @return the print settings of the chart, or null if unset
+     * @since 6.1.0
      */
     public XDDFPrintSettings getPrintSettings() {
         return XDDFPrintSettings.of(getCTChartSpace().getPrintSettings());
@@ -397,6 +425,7 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
 
     /**
      * @return the print settings of the chart, creating them if necessary
+     * @since 6.1.0
      */
     public XDDFPrintSettings getOrCreatePrintSettings() {
         CTChartSpace ctChartSpace = getCTChartSpace();
@@ -407,6 +436,8 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
 
     /**
      * Removes the print settings from the chart.
+     *
+     * @since 6.1.0
      */
     public void removePrintSettings() {
         CTChartSpace ctChartSpace = getCTChartSpace();
@@ -417,6 +448,7 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
 
     /**
      * @return the pivot source of the chart, or null if unset
+     * @since 6.1.0
      */
     public XDDFPivotSource getPivotSource() {
         return XDDFPivotSource.of(getCTChartSpace().getPivotSource());
@@ -424,6 +456,7 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
 
     /**
      * @return the pivot source of the chart, creating it if necessary
+     * @since 6.1.0
      */
     public XDDFPivotSource getOrCreatePivotSource() {
         CTChartSpace ctChartSpace = getCTChartSpace();
@@ -434,6 +467,8 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
 
     /**
      * Removes the pivot source from the chart.
+     *
+     * @since 6.1.0
      */
     public void removePivotSource() {
         CTChartSpace ctChartSpace = getCTChartSpace();
@@ -444,6 +479,7 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
 
     /**
      * @return the number of pivot formats
+     * @since 6.1.0
      */
     public int getPivotFormatCount() {
         return getCTChart().isSetPivotFmts() ? getCTChart().getPivotFmts().sizeOfPivotFmtArray() : 0;
@@ -452,6 +488,7 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
     /**
      * @param index the index of the pivot format
      * @return the pivot format, or null if out of bounds
+     * @since 6.1.0
      */
     public XDDFPivotFormat getPivotFormat(int index) {
         if (!getCTChart().isSetPivotFmts() || index < 0 || getCTChart().getPivotFmts().sizeOfPivotFmtArray() <= index) {
@@ -463,6 +500,7 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
     /**
      * @param index the index of the data point to format
      * @return the new pivot format
+     * @since 6.1.0
      */
     public XDDFPivotFormat addPivotFormat(long index) {
         CTPivotFmts fmts = getCTChart().isSetPivotFmts()
@@ -475,6 +513,7 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
 
     /**
      * @param index the index of the pivot format to remove
+     * @since 6.1.0
      */
     public void removePivotFormat(int index) {
         if (getCTChart().isSetPivotFmts()) {
@@ -643,6 +682,7 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
 
     /**
      * @return the shape properties of the plot area, or null if none are set
+     * @since 6.1.0
      */
     public XDDFShapeProperties getShapeProperties() {
         CTPlotArea plotArea = getCTPlotArea();
@@ -1320,6 +1360,7 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
 
     /**
      * @return the relation id of the embedded data, or null if unset
+     * @since 6.1.0
      */
     public String getExternalId() {
         CTChartSpace ctChartSpace = getCTChartSpace();
@@ -1330,6 +1371,7 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
 
     /**
      * @return whether the chart area has rounded corners, or null if unset
+     * @since 6.1.0
      */
     public Boolean getRoundedCorners() {
         CTChartSpace ctChartSpace = getCTChartSpace();
@@ -1338,6 +1380,7 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
 
     /**
      * @param rounded whether the chart area has rounded corners, or null to unset
+     * @since 6.1.0
      */
     public void setRoundedCorners(Boolean rounded) {
         CTChartSpace ctChartSpace = getCTChartSpace();
@@ -1354,6 +1397,7 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
 
     /**
      * @return the chart style index (1-48), or null if unset
+     * @since 6.1.0
      */
     public Short getStyle() {
         CTChartSpace ctChartSpace = getCTChartSpace();
@@ -1364,6 +1408,7 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
 
     /**
      * @param style the chart style index (1-48), or null to unset
+     * @since 6.1.0
      */
     public void setStyle(Short style) {
         CTChartSpace ctChartSpace = getCTChartSpace();
@@ -1382,6 +1427,7 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
 
     /**
      * @return whether the dates in this chart are 1904-based, or null if unset
+     * @since 6.1.0
      */
     public Boolean isDate1904() {
         CTChartSpace ctChartSpace = getCTChartSpace();
@@ -1390,6 +1436,7 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
 
     /**
      * @return the language of the chart text, or null if unset
+     * @since 6.1.0
      */
     public String getLanguage() {
         CTChartSpace ctChartSpace = getCTChartSpace();
@@ -1398,6 +1445,7 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
 
     /**
      * @param language the language of the chart text (e.g. "en-US"), or null to unset
+     * @since 6.1.0
      */
     public void setLanguage(String language) {
         CTChartSpace ctChartSpace = getCTChartSpace();
@@ -1414,6 +1462,7 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
 
     /**
      * @return the color mapping override of the chart, or null if unset
+     * @since 6.1.0
      */
     public XDDFColorMapping getColorMappingOverride() {
         CTChartSpace ctChartSpace = getCTChartSpace();
@@ -1422,6 +1471,7 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
 
     /**
      * @return the color mapping override of the chart, creating it if necessary
+     * @since 6.1.0
      */
     public XDDFColorMapping getOrCreateColorMappingOverride() {
         CTChartSpace ctChartSpace = getCTChartSpace();
@@ -1432,6 +1482,7 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
 
     /**
      * @param date1904 whether the dates in this chart are 1904-based, or null to unset
+     * @since 6.1.0
      */
     public void setDate1904(Boolean date1904) {
         CTChartSpace ctChartSpace = getCTChartSpace();

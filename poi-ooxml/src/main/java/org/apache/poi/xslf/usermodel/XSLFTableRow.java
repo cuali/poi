@@ -55,6 +55,9 @@ public class XSLFTableRow implements Iterable<XSLFTableCell> {
         return _row.getXmlObject();
     }
 
+    /**
+     * @since 6.1.0
+     */
     @Internal
     public XDDFTableRow getDrawingRow() {
         return _row;

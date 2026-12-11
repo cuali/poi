@@ -111,6 +111,7 @@ public class XDDFTableStyleCellStyle {
 
     /**
      * @return the cell borders of this style, or null if none are set
+     * @since 6.1.0
      */
     public XDDFTableCellBorderStyle getCellBorders() {
         return XDDFTableCellBorderStyle.of(style.getTcBdr());
@@ -118,11 +119,15 @@ public class XDDFTableStyleCellStyle {
 
     /**
      * @return the cell borders of this style, creating them if necessary
+     * @since 6.1.0
      */
     public XDDFTableCellBorderStyle getOrCreateCellBorders() {
         return XDDFTableCellBorderStyle.of(style.isSetTcBdr() ? style.getTcBdr() : style.addNewTcBdr());
     }
 
+    /**
+     * @since 6.1.0
+     */
     public void unsetCellBorders() {
         if (style.isSetTcBdr()) {
             style.unsetTcBdr();
@@ -131,6 +136,7 @@ public class XDDFTableStyleCellStyle {
 
     /**
      * @return the 3D properties of this style, or null if none are set
+     * @since 6.1.0
      */
     public XDDFCell3D getCell3D() {
         return XDDFCell3D.of(style.getCell3D());
@@ -138,11 +144,15 @@ public class XDDFTableStyleCellStyle {
 
     /**
      * @return the 3D properties of this style, creating them if necessary
+     * @since 6.1.0
      */
     public XDDFCell3D getOrCreateCell3D() {
         return XDDFCell3D.of(style.isSetCell3D() ? style.getCell3D() : style.addNewCell3D());
     }
 
+    /**
+     * @since 6.1.0
+     */
     public void unsetCell3D() {
         if (style.isSetCell3D()) {
             style.unsetCell3D();

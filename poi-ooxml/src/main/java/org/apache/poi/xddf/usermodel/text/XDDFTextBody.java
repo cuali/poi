@@ -872,6 +872,7 @@ public class XDDFTextBody {
     /**
      * @param level the 1-based level (1-9)
      * @return the paragraph properties of the given level, or null if unset
+     * @since 6.1.0
      */
     public XDDFParagraphProperties getLevelProperties(int level) {
         checkLevel(level);
@@ -885,6 +886,7 @@ public class XDDFTextBody {
     /**
      * @param level the 1-based level (1-9)
      * @param properties the paragraph properties, or null to unset
+     * @since 6.1.0
      */
     public void setLevelProperties(int level, XDDFParagraphProperties properties) {
         checkLevel(level);
@@ -901,6 +903,7 @@ public class XDDFTextBody {
     /**
      * @param level the 1-based level (1-9)
      * @return the paragraph properties of the given level, creating them if necessary
+     * @since 6.1.0
      */
     public XDDFParagraphProperties addNewLevelProperties(int level) {
         checkLevel(level);
@@ -975,6 +978,7 @@ public class XDDFTextBody {
      * @param getter reads the property
      * @param level the 1-based paragraph level
      * @return the property value, or empty if it isn't defined
+     * @since 6.1.0
      */
     @Internal
     public static <R> Optional<R> findDefinedParagraphProperty(CTTextBody body, TextContainer parent,
@@ -1011,6 +1015,7 @@ public class XDDFTextBody {
      * @param getter reads the property
      * @param level the 1-based paragraph level
      * @return the property value, or empty if it isn't defined
+     * @since 6.1.0
      */
     @Internal
     public static <R> Optional<R> findDefinedRunProperty(CTTextBody body, TextContainer parent,

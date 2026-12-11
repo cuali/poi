@@ -196,47 +196,77 @@ public class XDDFTableProperties {
         }
     }
 
+    /**
+     * @since 6.1.0
+     */
     public XDDFEffectList getEffectList() {
         return props.isSetEffectLst() ? new XDDFEffectList(props.getEffectLst()) : null;
     }
 
+    /**
+     * @since 6.1.0
+     */
     public XDDFEffectList getOrCreateEffectList() {
         return new XDDFEffectList(props.isSetEffectLst() ? props.getEffectLst() : props.addNewEffectLst());
     }
 
+    /**
+     * @since 6.1.0
+     */
     public void removeEffectList() {
         if (props.isSetEffectLst()) {
             props.unsetEffectLst();
         }
     }
 
+    /**
+     * @since 6.1.0
+     */
     public XDDFEffectContainer getEffectContainer() {
         return props.isSetEffectDag() ? new XDDFEffectContainer(props.getEffectDag()) : null;
     }
 
+    /**
+     * @since 6.1.0
+     */
     public XDDFEffectContainer getOrCreateEffectContainer() {
         return new XDDFEffectContainer(props.isSetEffectDag() ? props.getEffectDag() : props.addNewEffectDag());
     }
 
+    /**
+     * @since 6.1.0
+     */
     public void removeEffectContainer() {
         if (props.isSetEffectDag()) {
             props.unsetEffectDag();
         }
     }
 
+    /**
+     * @since 6.1.0
+     */
     public XDDFExtensionList getExtensionList() {
         return XDDFExtensionListSupport.get(props.isSetExtLst(), props::getExtLst);
     }
 
+    /**
+     * @since 6.1.0
+     */
     public XDDFExtensionList getOrCreateExtensionList() {
         return XDDFExtensionListSupport.getOrCreate(props.isSetExtLst(), props::getExtLst, props::addNewExtLst);
     }
 
+    /**
+     * @since 6.1.0
+     */
     public void setExtensionList(XDDFExtensionList list) {
         XDDFExtensionListSupport.set(list, props.isSetExtLst(), props::getExtLst, props::addNewExtLst,
             props::unsetExtLst);
     }
 
+    /**
+     * @since 6.1.0
+     */
     public void removeExtensionList() {
         XDDFExtensionListSupport.remove(props.isSetExtLst(), props::unsetExtLst);
     }

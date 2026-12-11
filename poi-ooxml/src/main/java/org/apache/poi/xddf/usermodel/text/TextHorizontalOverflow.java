@@ -44,10 +44,16 @@ public enum TextHorizontalOverflow {
         }
     }
 
+    /**
+     * @since 6.1.0
+     */
     public static TextHorizontalOverflow valueOf(STTextHorzOverflowType.Enum ooxml) {
         return reverse.get(ooxml);
     }
 
+    /**
+     * @since 6.1.0
+     */
     @Internal
     public STTextHorzOverflowType.Enum toOoxml() {
         return underlying;

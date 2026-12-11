@@ -73,9 +73,14 @@
     <release version="6.1.0" date="TBD">
         <summary>
             <summary-item>Harmonize XDDF, XSLF and XSSF text, shape, table and geometry handling on the XDDF usermodel</summary-item>
+            <summary-item>Complete and fix charts and tables support in XDDF</summary-item>
         </summary>
         <actions>
             <action type="update" breaks-compatibility="true" context="XDDF XSLF XSSF">Harmonize XSLF and XSSF handling of text, shapes, tables, themes/styles and geometry on the XDDF usermodel (XSLFText* and XSSFText* now extend XDDFText*, XSLF geometry drawing delegates to XDDF, and DrawingML types are increasingly hidden behind XDDF), adding XDDF support for colour mappings and overrides, effects, tables and table styles, themes, group transforms/properties and custom-geometry path commands</action>
+            <action type="add" context="XDDF XSLF">Complete the XDDF table model: iteration over rows and cells, column count and width access, cell merging, row/table/style extension lists and cell/table property extensions, with XSLFTable delegating its structural table operations to XDDF</action>
+            <action type="add" context="XDDF">Complete XDDF chart support: axis crossing point and crossed axis id, axis extension lists, category/date axis auto scaling and label offsets, series axis tick skips, plot-area layout and extension lists, and harmonized trendline, error bar and data-label access across all chart types</action>
+            <action type="fix" context="XDDF">Associate stock chart series with their category and value axes and expose the bubble sizes of a bubble series</action>
+            <action type="add" context="XDDF">Add support for 2012 chart extensions (c15): extension lists on the chart and on data labels, QName-based lookup/creation/removal of extension content, and data-labels-from-range (datalabelsRange/showDataLabelsRange)</action>
         </actions>
     </release>
 

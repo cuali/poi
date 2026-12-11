@@ -92,10 +92,16 @@ public class XDDFRunProperties {
         update(props::isSetKumimoji, props::unsetKumimoji, props::setKumimoji, kumimoji);
     }
 
+    /**
+     * @since 6.1.0
+     */
     public void setSmartTagClean(Boolean smtClean) {
         update(props::isSetSmtClean, props::unsetSmtClean, props::setSmtClean, smtClean);
     }
 
+    /**
+     * @since 6.1.0
+     */
     public void setSmartTagId(Long smtId) {
         update(props::isSetSmtId, props::unsetSmtId, props::setSmtId, smtId);
     }
@@ -104,6 +110,7 @@ public class XDDFRunProperties {
      * Sets the right-to-left element of the run properties.
      *
      * @param rightToLeft true to mark the run as right-to-left, or null to unset
+     * @since 6.1.0
      */
     public void setRightToLeft(Boolean rightToLeft) {
         if (rightToLeft == null) {
@@ -125,6 +132,7 @@ public class XDDFRunProperties {
 
     /**
      * @return whether the run is bold, or null if not set
+     * @since 6.1.0
      */
     public Boolean getBold() {
         return props.isSetB() ? props.getB() : null;
@@ -132,6 +140,7 @@ public class XDDFRunProperties {
 
     /**
      * @return whether the run is italic, or null if not set
+     * @since 6.1.0
      */
     public Boolean getItalic() {
         return props.isSetI() ? props.getI() : null;
@@ -186,6 +195,7 @@ public class XDDFRunProperties {
 
     /**
      * @return the fill properties of this run, or null if no fill is set
+     * @since 6.1.0
      */
     public XDDFFillProperties getFillProperties() {
         if (props.isSetGradFill()) {
@@ -294,6 +304,7 @@ public class XDDFRunProperties {
     /**
      * @return whether the underline line follows the text, false if an own
      *     underline line is set, or null if neither is set
+     * @since 6.1.0
      */
     public Boolean isUnderlineLineFollowText() {
         if (props.isSetULnTx()) {
@@ -308,6 +319,7 @@ public class XDDFRunProperties {
     /**
      * @param follow true to let the underline line follow the text, false to remove
      *     the follow-text element, or null to unset
+     * @since 6.1.0
      */
     public void setUnderlineLineFollowText(Boolean follow) {
         if (follow == null) {
@@ -328,6 +340,7 @@ public class XDDFRunProperties {
 
     /**
      * @return the underline line properties, or null if unset
+     * @since 6.1.0
      */
     public XDDFLineProperties getUnderlineLineProperties() {
         return props.isSetULn() ? new XDDFLineProperties(props.getULn()) : null;
@@ -335,6 +348,7 @@ public class XDDFRunProperties {
 
     /**
      * @param line the underline line properties, or null to unset
+     * @since 6.1.0
      */
     public void setUnderlineLineProperties(XDDFLineProperties line) {
         if (line == null) {
@@ -352,6 +366,7 @@ public class XDDFRunProperties {
     /**
      * @return whether the underline fill follows the text, false if an own
      *     underline fill is set, or null if neither is set
+     * @since 6.1.0
      */
     public Boolean isUnderlineFillFollowText() {
         if (props.isSetUFillTx()) {
@@ -366,6 +381,7 @@ public class XDDFRunProperties {
     /**
      * @param follow true to let the underline fill follow the text, false to remove
      *     the follow-text element, or null to unset
+     * @since 6.1.0
      */
     public void setUnderlineFillFollowText(Boolean follow) {
         if (follow == null) {
@@ -386,6 +402,7 @@ public class XDDFRunProperties {
 
     /**
      * @return the underline fill, or null if unset
+     * @since 6.1.0
      */
     public XDDFFillProperties getUnderlineFillProperties() {
         if (!props.isSetUFill()) {
@@ -411,6 +428,7 @@ public class XDDFRunProperties {
 
     /**
      * @param fill the underline fill, or null to unset
+     * @since 6.1.0
      */
     public void setUnderlineFillProperties(XDDFFillProperties fill) {
         if (fill == null) {

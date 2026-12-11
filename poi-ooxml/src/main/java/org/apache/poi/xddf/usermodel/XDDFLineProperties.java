@@ -284,6 +284,7 @@ public class XDDFLineProperties {
 
     /**
      * @return the head end, creating it if necessary
+     * @since 6.1.0
      */
     public XDDFLineEndProperties getOrCreateHeadEnd() {
         return new XDDFLineEndProperties(
@@ -310,6 +311,7 @@ public class XDDFLineProperties {
 
     /**
      * @return the tail end, creating it if necessary
+     * @since 6.1.0
      */
     public XDDFLineEndProperties getOrCreateTailEnd() {
         return new XDDFLineEndProperties(
@@ -331,6 +333,8 @@ public class XDDFLineProperties {
      * removes a noFill, and sets a solid preset dash, a single compound line, a center
      * pen alignment, a flat cap, a round join and no head/tail end decorations for the
      * properties which are not set yet.
+     *
+     * @since 6.1.0
      */
     public void setDefaults() {
         if (props.isSetNoFill()) {
@@ -395,6 +399,7 @@ public class XDDFLineProperties {
 
     /**
      * @return a detached copy of these line properties
+     * @since 6.1.0
      */
     public XDDFLineProperties copy() {
         return new XDDFLineProperties((CTLineProperties) props.copy());

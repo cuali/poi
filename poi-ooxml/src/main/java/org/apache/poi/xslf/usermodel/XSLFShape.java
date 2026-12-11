@@ -261,6 +261,7 @@ public abstract class XSLFShape implements Shape<XSLFShape,XSLFTextParagraph> {
 
     /**
      * @return the fill of the shape properties, or null if none is set
+     * @since 6.1.0
      */
     protected XDDFFillProperties getShapeFillProperties() {
         return XDDFFillProperties.forContainer(getShapeProperties());
@@ -268,6 +269,7 @@ public abstract class XSLFShape implements Shape<XSLFShape,XSLFTextParagraph> {
 
     /**
      * @return the effect list of the shape properties, or null if none is set
+     * @since 6.1.0
      */
     protected XDDFEffectList getShapeEffectList() {
         XmlObject props = getShapeProperties();
@@ -432,6 +434,7 @@ public abstract class XSLFShape implements Shape<XSLFShape,XSLFTextParagraph> {
      *
      * @param visitor the object that collects the desired property
      * @return true if the property was fetched
+     * @since 6.1.0
      */
     @SuppressWarnings("WeakerAccess")
     @Internal
@@ -484,6 +487,7 @@ public abstract class XSLFShape implements Shape<XSLFShape,XSLFTextParagraph> {
      * @param theme       the theme for the shape/sheet
      *
      * @return  the applied Paint or null if none was applied
+     * @since 6.1.0
      */
     @SuppressWarnings("WeakerAccess")
     protected PaintStyle selectPaint(XDDFFillProperties fill, final CTSchemeColor phClr, final PackagePart parentPart, final XSLFTheme theme, boolean hasPlaceholder) {

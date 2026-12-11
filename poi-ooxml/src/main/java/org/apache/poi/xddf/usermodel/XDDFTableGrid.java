@@ -99,6 +99,7 @@ public class XDDFTableGrid {
     /**
      * @param idx the column index (0-based)
      * @return the extension list of the column, or null if none is set
+     * @since 6.1.0
      */
     public XDDFExtensionList getExtensionList(int idx) {
         final CTTableCol col = grid.getGridColArray(idx);
@@ -108,6 +109,7 @@ public class XDDFTableGrid {
     /**
      * @param idx the column index (0-based)
      * @return the extension list of the column, creating it if necessary
+     * @since 6.1.0
      */
     public XDDFExtensionList getOrCreateExtensionList(int idx) {
         final CTTableCol col = grid.getGridColArray(idx);
@@ -117,6 +119,7 @@ public class XDDFTableGrid {
     /**
      * @param idx the column index (0-based)
      * @param list the extension list to set, or null to remove it
+     * @since 6.1.0
      */
     public void setExtensionList(int idx, XDDFExtensionList list) {
         final CTTableCol col = grid.getGridColArray(idx);
@@ -126,6 +129,7 @@ public class XDDFTableGrid {
 
     /**
      * @param idx the column index (0-based)
+     * @since 6.1.0
      */
     public void removeExtensionList(int idx) {
         final CTTableCol col = grid.getGridColArray(idx);

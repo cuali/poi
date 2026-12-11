@@ -105,6 +105,7 @@ public class XDDFBubbleChartData extends XDDFChartData {
 
     /**
      * @return the chart level data labels, creating them if necessary
+     * @since 6.1.0
      */
     public XDDFDataLabels getOrCreateDataLabels() {
         return XDDFDataLabels.getOrCreate(chart.isSetDLbls(), chart::getDLbls, chart::addNewDLbls, parent);
@@ -113,6 +114,7 @@ public class XDDFBubbleChartData extends XDDFChartData {
 
     /**
      * @return whether the bubbles are drawn with a 3D effect, or null if unset
+     * @since 6.1.0
      */
     public Boolean getBubble3D() {
         return chart.isSetBubble3D() ? chart.getBubble3D().getVal() : null;
@@ -120,6 +122,7 @@ public class XDDFBubbleChartData extends XDDFChartData {
 
     /**
      * @param bubble3D whether the bubbles are drawn with a 3D effect, or null to unset
+     * @since 6.1.0
      */
     public void setBubble3D(Boolean bubble3D) {
         if (bubble3D == null) {
@@ -133,6 +136,7 @@ public class XDDFBubbleChartData extends XDDFChartData {
 
     /**
      * @return the scale of the bubble sizes as percentage (0-300), or null if unset
+     * @since 6.1.0
      */
     public Integer getBubbleScale() {
         if (!chart.isSetBubbleScale() || chart.getBubbleScale().xgetVal() == null) {
@@ -144,6 +148,7 @@ public class XDDFBubbleChartData extends XDDFChartData {
 
     /**
      * @param percent the scale of the bubble sizes as percentage (0-300), or null to unset
+     * @since 6.1.0
      */
     public void setBubbleScale(Integer percent) {
         if (percent == null) {
@@ -160,6 +165,7 @@ public class XDDFBubbleChartData extends XDDFChartData {
 
     /**
      * @return whether negative bubbles are shown, or null if unset
+     * @since 6.1.0
      */
     public Boolean getShowNegativeBubbles() {
         return chart.isSetShowNegBubbles() ? chart.getShowNegBubbles().getVal() : null;
@@ -167,6 +173,7 @@ public class XDDFBubbleChartData extends XDDFChartData {
 
     /**
      * @param show whether negative bubbles are shown, or null to unset
+     * @since 6.1.0
      */
     public void setShowNegativeBubbles(Boolean show) {
         if (show == null) {
@@ -180,6 +187,7 @@ public class XDDFBubbleChartData extends XDDFChartData {
 
     /**
      * @return whether the bubble size represents the area or the width, or null if unset
+     * @since 6.1.0
      */
     public SizeRepresents getSizeRepresents() {
         return chart.isSetSizeRepresents() && chart.getSizeRepresents().xgetVal() != null
@@ -189,6 +197,7 @@ public class XDDFBubbleChartData extends XDDFChartData {
 
     /**
      * @param represents whether the bubble size represents the area or the width, or null to unset
+     * @since 6.1.0
      */
     public void setSizeRepresents(SizeRepresents represents) {
         if (represents == null) {
@@ -222,6 +231,7 @@ public class XDDFBubbleChartData extends XDDFChartData {
      * @param values the y values
      * @param bubbleSizes the bubble sizes
      * @return the added series
+     * @since 6.1.0
      */
     public Series addSeries(XDDFDataSource<?> category,
                             XDDFNumericalDataSource<? extends Number> values,
@@ -248,6 +258,7 @@ public class XDDFBubbleChartData extends XDDFChartData {
 
         /**
          * @return the extension list of this series, or null if none is set
+         * @since 6.1.0
          */
         public XDDFChartExtensionList getExtensionList() {
             return getExtLst(series.isSetExtLst(), series::getExtLst);
@@ -255,6 +266,7 @@ public class XDDFBubbleChartData extends XDDFChartData {
 
         /**
          * @return the extension list of this series, creating it if necessary
+         * @since 6.1.0
          */
         public XDDFChartExtensionList getOrCreateExtensionList() {
             return getOrCreateExtLst(series.isSetExtLst(), series::getExtLst, series::addNewExtLst);
@@ -262,6 +274,7 @@ public class XDDFBubbleChartData extends XDDFChartData {
 
         /**
          * @param list the new extension list, or null to remove it
+         * @since 6.1.0
          */
         public void setExtensionList(XDDFChartExtensionList list) {
             setExtLst(list, series.isSetExtLst(), series::getExtLst, series::addNewExtLst, series::unsetExtLst);
@@ -269,6 +282,8 @@ public class XDDFBubbleChartData extends XDDFChartData {
 
         /**
          * Removes the extension list from this series.
+         *
+         * @since 6.1.0
          */
         public void removeExtensionList() {
             removeExtLst(series.isSetExtLst(), series::unsetExtLst);
@@ -288,6 +303,7 @@ public class XDDFBubbleChartData extends XDDFChartData {
 
         /**
          * @return the bubble sizes of this series, or null if unset
+         * @since 6.1.0
          */
         public XDDFNumericalDataSource<? extends Number> getBubbleSizes() {
             return series.isSetBubbleSize() ? XDDFDataSourcesFactory.fromDataSource(series.getBubbleSize()) : null;
@@ -315,6 +331,7 @@ public class XDDFBubbleChartData extends XDDFChartData {
 
         /**
          * @return the trendlines of this series
+         * @since 6.1.0
          */
         public List<XDDFTrendline> getTrendlines() {
             return XDDFTrendline.list(series.getTrendlineArray(), XDDFBubbleChartData.this.parent);
@@ -322,6 +339,7 @@ public class XDDFBubbleChartData extends XDDFChartData {
 
         /**
          * @return a new trendline added to this series
+         * @since 6.1.0
          */
         public XDDFTrendline addNewTrendline() {
             return XDDFTrendline.of(series.addNewTrendline(), XDDFBubbleChartData.this.parent);
@@ -329,6 +347,7 @@ public class XDDFBubbleChartData extends XDDFChartData {
 
         /**
          * @param index the index of the trendline to remove
+         * @since 6.1.0
          */
         public void removeTrendline(int index) {
             series.removeTrendline(index);
@@ -336,6 +355,7 @@ public class XDDFBubbleChartData extends XDDFChartData {
 
         /**
          * @return the error bars of this series
+         * @since 6.1.0
          */
         public List<XDDFErrorBars> getErrorBars() {
             return Arrays.stream(series.getErrBarsArray()).map(XDDFErrorBars::new).toList();
@@ -343,6 +363,7 @@ public class XDDFBubbleChartData extends XDDFChartData {
 
         /**
          * @return the number of error bar definitions
+         * @since 6.1.0
          */
         public int getErrorBarsCount() {
             return series.sizeOfErrBarsArray();
@@ -351,6 +372,7 @@ public class XDDFBubbleChartData extends XDDFChartData {
         /**
          * @param index the index of the error bars
          * @return the error bars
+         * @since 6.1.0
          */
         public XDDFErrorBars getErrorBars(int index) {
             return new XDDFErrorBars(series.getErrBarsArray(index));
@@ -358,6 +380,7 @@ public class XDDFBubbleChartData extends XDDFChartData {
 
         /**
          * @return the error bars as a list
+         * @since 6.1.0
          */
         public List<XDDFErrorBars> getErrorBarsList() {
             return getErrorBars();
@@ -365,6 +388,7 @@ public class XDDFBubbleChartData extends XDDFChartData {
 
         /**
          * @return a new set of error bars added to this series
+         * @since 6.1.0
          */
         public XDDFErrorBars addNewErrorBars() {
             return new XDDFErrorBars(series.addNewErrBars());
@@ -373,6 +397,7 @@ public class XDDFBubbleChartData extends XDDFChartData {
         /**
          * @param index the position at which to insert the error bars
          * @return the inserted error bars
+         * @since 6.1.0
          */
         public XDDFErrorBars insertNewErrorBars(int index) {
             return new XDDFErrorBars(series.insertNewErrBars(index));
@@ -380,6 +405,7 @@ public class XDDFBubbleChartData extends XDDFChartData {
 
         /**
          * @param index the index of the error bars to remove
+         * @since 6.1.0
          */
         public void removeErrorBars(int index) {
             series.removeErrBars(index);
@@ -407,6 +433,7 @@ public class XDDFBubbleChartData extends XDDFChartData {
 
         /**
          * @return whether the bubbles are inverted for negative values, or null if unset
+         * @since 6.1.0
          */
         public Boolean getInvertIfNegative() {
             return series.isSetInvertIfNegative() ? series.getInvertIfNegative().getVal() : null;
@@ -415,6 +442,7 @@ public class XDDFBubbleChartData extends XDDFChartData {
         /**
          * @param invertIfNegative whether the bubbles are inverted for negative
          *            values, or null to unset
+         * @since 6.1.0
          */
         public void setInvertIfNegative(Boolean invertIfNegative) {
             if (invertIfNegative == null) {

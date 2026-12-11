@@ -133,6 +133,7 @@ public abstract class XDDFChartData {
     /**
      * @param lines the chart lines element
      * @return the shape properties of the lines, creating them if necessary
+     * @since 6.1.0
      */
     @Internal
     protected static XDDFShapeProperties getOrAddLinesProperties(CTChartLines lines) {
@@ -242,6 +243,7 @@ public abstract class XDDFChartData {
 
         /**
          * @return the multi-level category reference, or null if none is set
+         * @since 6.1.0
          */
         public XDDFMultiLevelStringReference getMultiLevelStringReference() {
             CTAxDataSource axDataSource = getAxDS();
@@ -253,6 +255,7 @@ public abstract class XDDFChartData {
         /**
          * @return the multi-level category reference, creating it if necessary.
          *     The other category data sources are removed, because they are alternatives.
+         * @since 6.1.0
          */
         public XDDFMultiLevelStringReference getOrCreateMultiLevelStringReference() {
             CTAxDataSource axDataSource = getAxDS();
@@ -456,6 +459,7 @@ public abstract class XDDFChartData {
          * @param isSet whether the shape properties are set
          * @param getter the getter of the shape properties
          * @return the wrapped shape properties, or null if they aren't set
+         * @since 6.1.0
          */
         protected static XDDFShapeProperties getSpPr(boolean isSet, Supplier<CTShapeProperties> getter) {
             return isSet ? new XDDFShapeProperties(getter.get()) : null;
@@ -467,6 +471,7 @@ public abstract class XDDFChartData {
          * @param getter the getter of the shape properties
          * @param creator the creator of the shape properties
          * @param unsetter the unsetter of the shape properties
+         * @since 6.1.0
          */
         protected static void setSpPr(XDDFShapeProperties properties, boolean isSet,
                 Supplier<CTShapeProperties> getter, Supplier<CTShapeProperties> creator, Runnable unsetter) {
@@ -487,6 +492,7 @@ public abstract class XDDFChartData {
          * @param isSet whether the extension list is set
          * @param getter the getter of the extension list
          * @return the wrapped extension list, or null if it isn't set
+         * @since 6.1.0
          */
         protected static XDDFChartExtensionList getExtLst(boolean isSet, Supplier<CTExtensionList> getter) {
             return XDDFChartExtensionList.get(isSet, getter);
@@ -497,6 +503,7 @@ public abstract class XDDFChartData {
          * @param getter the getter of the extension list
          * @param creator the creator of the extension list
          * @return the wrapped extension list
+         * @since 6.1.0
          */
         protected static XDDFChartExtensionList getOrCreateExtLst(boolean isSet,
                 Supplier<CTExtensionList> getter, Supplier<CTExtensionList> creator) {
@@ -509,6 +516,7 @@ public abstract class XDDFChartData {
          * @param getter the getter of the extension list
          * @param creator the creator of the extension list
          * @param unsetter the unsetter of the extension list
+         * @since 6.1.0
          */
         protected static void setExtLst(XDDFChartExtensionList list, boolean isSet,
                 Supplier<CTExtensionList> getter, Supplier<CTExtensionList> creator, Runnable unsetter) {
@@ -518,6 +526,7 @@ public abstract class XDDFChartData {
         /**
          * @param isSet whether the extension list is set
          * @param unsetter the unsetter of the extension list
+         * @since 6.1.0
          */
         protected static void removeExtLst(boolean isSet, Runnable unsetter) {
             XDDFChartExtensionList.remove(isSet, unsetter);

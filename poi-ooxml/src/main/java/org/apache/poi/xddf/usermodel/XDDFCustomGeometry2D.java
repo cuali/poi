@@ -39,6 +39,7 @@ public class XDDFCustomGeometry2D {
      * to empty lists and a default rectangle covering the whole shape.
      *
      * @return a new custom geometry
+     * @since 6.1.0
      */
     public static XDDFCustomGeometry2D newInstance() {
         CTCustomGeometry2D geometry = CTCustomGeometry2D.Factory.newInstance();

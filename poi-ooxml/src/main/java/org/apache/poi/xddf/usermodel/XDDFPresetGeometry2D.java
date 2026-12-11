@@ -67,6 +67,8 @@ public class XDDFPresetGeometry2D {
 
     /**
      * Adds an empty adjust value list to this geometry, if none is set.
+     *
+     * @since 6.1.0
      */
     public void addAdjustmentList() {
         if (!geometry.isSetAvLst()) {

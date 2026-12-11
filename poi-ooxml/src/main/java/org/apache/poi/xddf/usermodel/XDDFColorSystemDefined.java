@@ -81,6 +81,9 @@ public class XDDFColorSystemDefined extends XDDFColor {
         }
     }
 
+    /**
+     * @since 6.1.0
+     */
     public Color toAWTColor() {
         byte[] last = color.isSetLastClr() ? color.getLastClr() : null;
         if (last != null && last.length >= 3) {

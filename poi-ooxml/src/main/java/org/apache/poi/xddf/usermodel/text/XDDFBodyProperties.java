@@ -345,6 +345,7 @@ public class XDDFBodyProperties {
 
     /**
      * @return the preset text warp with its adjust values, or null if unset
+     * @since 6.1.0
      */
     public XDDFPresetTextShape getPresetTextShape() {
         return XDDFPresetTextShape.of(props.getPrstTxWarp());
@@ -352,6 +353,7 @@ public class XDDFBodyProperties {
 
     /**
      * @param presetTextShape the preset text warp, or null to unset
+     * @since 6.1.0
      */
     public void setPresetTextShape(XDDFPresetTextShape presetTextShape) {
         if (presetTextShape == null) {
@@ -365,6 +367,7 @@ public class XDDFBodyProperties {
 
     /**
      * @return the 3D scene of this text body, or null if unset
+     * @since 6.1.0
      */
     public XDDFScene3D getScene3D() {
         return XDDFScene3D.of(props.getScene3D());
@@ -372,6 +375,7 @@ public class XDDFBodyProperties {
 
     /**
      * @return the 3D scene of this text body, creating it if necessary
+     * @since 6.1.0
      */
     public XDDFScene3D getOrCreateScene3D() {
         return XDDFScene3D.of(props.isSetScene3D() ? props.getScene3D() : props.addNewScene3D());
@@ -379,6 +383,7 @@ public class XDDFBodyProperties {
 
     /**
      * @return the shape 3D properties of this text body, or null if unset
+     * @since 6.1.0
      */
     public XDDFShape3D getShape3D() {
         return XDDFShape3D.of(props.getSp3D());
@@ -387,6 +392,7 @@ public class XDDFBodyProperties {
     /**
      * @return the shape 3D properties of this text body, creating them if necessary.
      *     The {@code sp3d} element replaces a {@code flatTx} element.
+     * @since 6.1.0
      */
     public XDDFShape3D getOrCreateShape3D() {
         if (!props.isSetSp3D()) {
@@ -400,6 +406,7 @@ public class XDDFBodyProperties {
 
     /**
      * @return the flat text settings of this text body, or null if unset
+     * @since 6.1.0
      */
     public XDDFFlatText getFlatText() {
         return XDDFFlatText.of(props.getFlatTx());
@@ -408,6 +415,7 @@ public class XDDFBodyProperties {
     /**
      * @return the flat text settings of this text body, creating them if necessary.
      *     The {@code flatTx} element replaces a {@code sp3d} element.
+     * @since 6.1.0
      */
     public XDDFFlatText getOrCreateFlatText() {
         if (!props.isSetFlatTx()) {
@@ -445,6 +453,7 @@ public class XDDFBodyProperties {
 
     /**
      * @return the rotation of the text body in degrees, or null if unset
+     * @since 6.1.0
      */
     public Double getTextRotation() {
         return props.isSetRot() ? Angles.attributeToDegrees(props.getRot()) : null;
@@ -452,6 +461,7 @@ public class XDDFBodyProperties {
 
     /**
      * @param rotation the rotation in degrees, or null to unset
+     * @since 6.1.0
      */
     public void setTextRotation(Double rotation) {
         if (rotation == null) {
@@ -465,6 +475,7 @@ public class XDDFBodyProperties {
 
     /**
      * @return the number of text columns, or null if unset
+     * @since 6.1.0
      */
     public Integer getColumnCount() {
         return props.isSetNumCol() ? props.getNumCol() : null;
@@ -472,6 +483,7 @@ public class XDDFBodyProperties {
 
     /**
      * @param count the number of text columns (1-16), or null to unset
+     * @since 6.1.0
      */
     public void setColumnCount(Integer count) {
         if (count == null) {
@@ -487,6 +499,7 @@ public class XDDFBodyProperties {
 
     /**
      * @return the space between text columns in points, or null if unset
+     * @since 6.1.0
      */
     public Double getColumnSpacing() {
         return props.isSetSpcCol() ? Units.toPoints(props.getSpcCol()) : null;
@@ -494,6 +507,7 @@ public class XDDFBodyProperties {
 
     /**
      * @param points the space between text columns in points, or null to unset
+     * @since 6.1.0
      */
     public void setColumnSpacing(Double points) {
         if (points == null) {
@@ -505,10 +519,16 @@ public class XDDFBodyProperties {
         }
     }
 
+    /**
+     * @since 6.1.0
+     */
     public Boolean isFromWordArt() {
         return props.isSetFromWordArt() ? props.getFromWordArt() : null;
     }
 
+    /**
+     * @since 6.1.0
+     */
     public void setFromWordArt(Boolean fromWordArt) {
         if (fromWordArt == null) {
             if (props.isSetFromWordArt()) {
@@ -519,10 +539,16 @@ public class XDDFBodyProperties {
         }
     }
 
+    /**
+     * @since 6.1.0
+     */
     public Boolean isForceAntiAlias() {
         return props.isSetForceAA() ? props.getForceAA() : null;
     }
 
+    /**
+     * @since 6.1.0
+     */
     public void setForceAntiAlias(Boolean forceAA) {
         if (forceAA == null) {
             if (props.isSetForceAA()) {
@@ -533,10 +559,16 @@ public class XDDFBodyProperties {
         }
     }
 
+    /**
+     * @since 6.1.0
+     */
     public Boolean isUpright() {
         return props.isSetUpright() ? props.getUpright() : null;
     }
 
+    /**
+     * @since 6.1.0
+     */
     public void setUpright(Boolean upright) {
         if (upright == null) {
             if (props.isSetUpright()) {
@@ -547,10 +579,16 @@ public class XDDFBodyProperties {
         }
     }
 
+    /**
+     * @since 6.1.0
+     */
     public Boolean isCompatibleLineSpacing() {
         return props.isSetCompatLnSpc() ? props.getCompatLnSpc() : null;
     }
 
+    /**
+     * @since 6.1.0
+     */
     public void setCompatibleLineSpacing(Boolean compatLnSpc) {
         if (compatLnSpc == null) {
             if (props.isSetCompatLnSpc()) {

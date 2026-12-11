@@ -79,6 +79,7 @@ public class XDDFScatterChartData extends XDDFChartData {
 
     /**
      * @return the chart level data labels, creating them if necessary
+     * @since 6.1.0
      */
     public XDDFDataLabels getOrCreateDataLabels() {
         return XDDFDataLabels.getOrCreate(chart.isSetDLbls(), chart::getDLbls, chart::addNewDLbls, parent);
@@ -139,6 +140,7 @@ public class XDDFScatterChartData extends XDDFChartData {
 
         /**
          * @return the extension list of this series, or null if none is set
+         * @since 6.1.0
          */
         public XDDFChartExtensionList getExtensionList() {
             return getExtLst(series.isSetExtLst(), series::getExtLst);
@@ -146,6 +148,7 @@ public class XDDFScatterChartData extends XDDFChartData {
 
         /**
          * @return the extension list of this series, creating it if necessary
+         * @since 6.1.0
          */
         public XDDFChartExtensionList getOrCreateExtensionList() {
             return getOrCreateExtLst(series.isSetExtLst(), series::getExtLst, series::addNewExtLst);
@@ -153,6 +156,7 @@ public class XDDFScatterChartData extends XDDFChartData {
 
         /**
          * @param list the new extension list, or null to remove it
+         * @since 6.1.0
          */
         public void setExtensionList(XDDFChartExtensionList list) {
             setExtLst(list, series.isSetExtLst(), series::getExtLst, series::addNewExtLst, series::unsetExtLst);
@@ -160,6 +164,8 @@ public class XDDFScatterChartData extends XDDFChartData {
 
         /**
          * Removes the extension list from this series.
+         *
+         * @since 6.1.0
          */
         public void removeExtensionList() {
             removeExtLst(series.isSetExtLst(), series::unsetExtLst);
@@ -235,6 +241,7 @@ public class XDDFScatterChartData extends XDDFChartData {
 
         /**
          * @return the marker style, or null if unset
+         * @since 6.1.0
          */
         public MarkerStyle getMarkerStyle() {
             CTMarker marker = series.isSetMarker() ? series.getMarker() : null;
@@ -243,6 +250,7 @@ public class XDDFScatterChartData extends XDDFChartData {
 
         /**
          * @return the marker size, or null if unset
+         * @since 6.1.0
          */
         public Short getMarkerSize() {
             CTMarker marker = series.isSetMarker() ? series.getMarker() : null;
@@ -251,6 +259,7 @@ public class XDDFScatterChartData extends XDDFChartData {
 
         /**
          * @return the marker shape properties, or null if unset
+         * @since 6.1.0
          */
         public XDDFShapeProperties getMarkerShapeProperties() {
             CTMarker marker = series.isSetMarker() ? series.getMarker() : null;
@@ -259,6 +268,7 @@ public class XDDFScatterChartData extends XDDFChartData {
 
         /**
          * @return the marker shape properties, creating them if necessary
+         * @since 6.1.0
          */
         public XDDFShapeProperties getOrCreateMarkerShapeProperties() {
             CTMarker marker = getMarker();
@@ -289,7 +299,7 @@ public class XDDFScatterChartData extends XDDFChartData {
 
         /**
          * @return the error bars as a list
-         * @since 4.1.2
+         * @since 6.1.0
          */
         public List<XDDFErrorBars> getErrorBarsList() {
             return Arrays.stream(series.getErrBarsArray()).map(XDDFErrorBars::new).toList();
@@ -329,6 +339,7 @@ public class XDDFScatterChartData extends XDDFChartData {
 
         /**
          * @return the trendlines of this series
+         * @since 6.1.0
          */
         public List<XDDFTrendline> getTrendlines() {
             return XDDFTrendline.list(series.getTrendlineArray(), XDDFScatterChartData.this.parent);
@@ -336,6 +347,7 @@ public class XDDFScatterChartData extends XDDFChartData {
 
         /**
          * @return a new trendline added to this series
+         * @since 6.1.0
          */
         public XDDFTrendline addNewTrendline() {
             return XDDFTrendline.of(series.addNewTrendline(), XDDFScatterChartData.this.parent);
@@ -343,6 +355,7 @@ public class XDDFScatterChartData extends XDDFChartData {
 
         /**
          * @param index the index of the trendline to remove
+         * @since 6.1.0
          */
         public void removeTrendline(int index) {
             series.removeTrendline(index);

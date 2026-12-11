@@ -25,6 +25,8 @@ import org.openxmlformats.schemas.drawingml.x2006.main.CTOfficeArtExtensionList;
 /**
  * Shared implementation of the extension list accessors of the XDDF wrappers
  * around DrawingML types.
+ *
+ * @since 6.1.0
  */
 @Internal
 final class XDDFExtensionListSupport {

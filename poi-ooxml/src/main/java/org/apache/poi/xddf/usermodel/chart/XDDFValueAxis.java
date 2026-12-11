@@ -102,6 +102,7 @@ public class XDDFValueAxis extends XDDFChartAxis {
      */
     /**
      * @return the title of the axis, or null if unset
+     * @since 6.1.0
      */
     public XDDFTitle getTitle() {
         return ctValAx.isSetTitle() ? new XDDFTitle(parent, ctValAx.getTitle()) : null;
@@ -197,6 +198,7 @@ public class XDDFValueAxis extends XDDFChartAxis {
 
     /**
      * @return the built-in display unit, or null if unset
+     * @since 6.1.0
      */
     public BuiltInUnit getDisplayUnits() {
         return ctValAx.isSetDispUnits() && ctValAx.getDispUnits().isSetBuiltInUnit()
@@ -207,6 +209,7 @@ public class XDDFValueAxis extends XDDFChartAxis {
 
     /**
      * @param unit the built-in display unit, or null to unset
+     * @since 6.1.0
      */
     public void setDisplayUnits(BuiltInUnit unit) {
         if (unit == null) {
@@ -225,6 +228,7 @@ public class XDDFValueAxis extends XDDFChartAxis {
 
     /**
      * @return the custom display unit, or null if unset
+     * @since 6.1.0
      */
     public Double getDisplayUnitsCustom() {
         return ctValAx.isSetDispUnits() && ctValAx.getDispUnits().isSetCustUnit()
@@ -234,6 +238,7 @@ public class XDDFValueAxis extends XDDFChartAxis {
 
     /**
      * @param unit the custom display unit, or null to unset
+     * @since 6.1.0
      */
     public void setDisplayUnitsCustom(Double unit) {
         if (unit == null) {
@@ -251,6 +256,7 @@ public class XDDFValueAxis extends XDDFChartAxis {
 
     /**
      * @return the display units label, or null if unset
+     * @since 6.1.0
      */
     public XDDFDisplayUnitsLabel getDisplayUnitsLabel() {
         return ctValAx.isSetDispUnits() && ctValAx.getDispUnits().isSetDispUnitsLbl()
@@ -260,6 +266,7 @@ public class XDDFValueAxis extends XDDFChartAxis {
 
     /**
      * @return the display units label, creating it if necessary
+     * @since 6.1.0
      */
     public XDDFDisplayUnitsLabel getOrCreateDisplayUnitsLabel() {
         CTDispUnits dispUnits = ctValAx.isSetDispUnits() ? ctValAx.getDispUnits() : ctValAx.addNewDispUnits();
@@ -270,6 +277,8 @@ public class XDDFValueAxis extends XDDFChartAxis {
 
     /**
      * Removes the display units label.
+     *
+     * @since 6.1.0
      */
     public void removeDisplayUnitsLabel() {
         if (ctValAx.isSetDispUnits() && ctValAx.getDispUnits().isSetDispUnitsLbl()) {

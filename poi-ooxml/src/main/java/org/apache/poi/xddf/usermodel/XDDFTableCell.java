@@ -75,6 +75,7 @@ public class XDDFTableCell {
 
     /**
      * @return the text body of this cell, creating it if necessary
+     * @since 6.1.0
      */
     public XDDFTextBody getOrCreateTextBody() {
         return getOrCreateTextBody(null);
@@ -84,6 +85,7 @@ public class XDDFTableCell {
      * @param parent the text container used to resolve inherited text properties,
      *     or null to use only the properties of the text body
      * @return the text body of this cell, creating it if necessary
+     * @since 6.1.0
      */
     @Internal
     public XDDFTextBody getOrCreateTextBody(TextContainer parent) {
@@ -93,6 +95,7 @@ public class XDDFTableCell {
 
     /**
      * @param textBody the text body, or null to unset
+     * @since 6.1.0
      */
     public void setTextBody(XDDFTextBody textBody) {
         if (textBody == null) {

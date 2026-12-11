@@ -101,6 +101,7 @@ public class XDDFSeriesAxis extends XDDFChartAxis {
      */
     /**
      * @return the title of the axis, or null if unset
+     * @since 6.1.0
      */
     public XDDFTitle getTitle() {
         return ctSerAx.isSetTitle() ? new XDDFTitle(parent, ctSerAx.getTitle()) : null;
@@ -254,6 +255,7 @@ public class XDDFSeriesAxis extends XDDFChartAxis {
 
     /**
      * @return the tick label skip, or null if unset
+     * @since 6.1.0
      */
     public Long getTickLabelSkip() {
         return ctSerAx.isSetTickLblSkip() ? ctSerAx.getTickLblSkip().getVal() : null;
@@ -261,6 +263,7 @@ public class XDDFSeriesAxis extends XDDFChartAxis {
 
     /**
      * @param skip the tick label skip, or null to unset
+     * @since 6.1.0
      */
     public void setTickLabelSkip(Long skip) {
         if (skip == null) {
@@ -274,6 +277,7 @@ public class XDDFSeriesAxis extends XDDFChartAxis {
 
     /**
      * @return the tick mark skip, or null if unset
+     * @since 6.1.0
      */
     public Long getTickMarkSkip() {
         return ctSerAx.isSetTickMarkSkip() ? ctSerAx.getTickMarkSkip().getVal() : null;
@@ -281,6 +285,7 @@ public class XDDFSeriesAxis extends XDDFChartAxis {
 
     /**
      * @param skip the tick mark skip, or null to unset
+     * @since 6.1.0
      */
     public void setTickMarkSkip(Long skip) {
         if (skip == null) {

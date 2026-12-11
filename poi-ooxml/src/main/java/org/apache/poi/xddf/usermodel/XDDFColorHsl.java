@@ -82,6 +82,9 @@ public class XDDFColorHsl extends XDDFColor {
         color.setLum2(lightness);
     }
 
+    /**
+     * @since 6.1.0
+     */
     public Color toAWTColor() {
         return DrawPaint.HSL2RGB(getHue() / 60_000d, getSaturation(), getLuminance(), 1d);
     }

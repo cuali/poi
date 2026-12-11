@@ -53,6 +53,9 @@ public final class XDDFChartLegend implements TextContainer {
         this(null, ctChart);
     }
 
+    /**
+     * @since 6.1.0
+     */
     @Internal
     protected XDDFChartLegend(XDDFChart parent, CTChart ctChart) {
         this.parent = parent;

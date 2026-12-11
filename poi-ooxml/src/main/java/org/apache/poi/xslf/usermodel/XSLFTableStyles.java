@@ -85,6 +85,7 @@ public class XSLFTableStyles extends POIXMLDocumentPart implements Iterable<XSLF
      * Adds a new table style to the table style list.
      *
      * @return the new table style. Its style id and name need to be set before it can be referenced.
+     * @since 6.1.0
      */
     public XSLFTableStyle addStyle() {
         XSLFTableStyle style = new XSLFTableStyle(_tblStyleLst.addStyle());
@@ -95,6 +96,7 @@ public class XSLFTableStyles extends POIXMLDocumentPart implements Iterable<XSLF
     /**
      * @param styleId the style id
      * @return the table style with the given id, or null if not found
+     * @since 6.1.0
      */
     public XSLFTableStyle findStyle(String styleId) {
         if (styleId == null) {

@@ -73,6 +73,7 @@ public abstract class XDDFColor {
      *
      * @param color the AWT colour
      * @return the DrawingML colour, or null if the colour is null
+     * @since 6.1.0
      */
     public static XDDFColor from(Color color) {
         if (color == null) {
@@ -135,6 +136,7 @@ public abstract class XDDFColor {
      *
      * @param choice the colour choice element
      * @return the wrapped colour, or null if the element isn't a colour choice
+     * @since 6.1.0
      */
     @Internal
     public static XDDFColor forColorChoice(XmlObject choice) {
@@ -164,6 +166,7 @@ public abstract class XDDFColor {
 
     /**
      * @return the colour transforms of this colour, in document order
+     * @since 6.1.0
      */
     public List<XDDFColorTransform> getTransforms() {
         List<XDDFColorTransform> result = new ArrayList<>();
@@ -181,6 +184,7 @@ public abstract class XDDFColor {
     /**
      * @param type the transform type
      * @return the first transform of the given type, or null if unset
+     * @since 6.1.0
      */
     public XDDFColorTransform getTransform(ColorTransformType type) {
         for (XDDFColorTransform transform : getTransforms()) {
@@ -196,6 +200,7 @@ public abstract class XDDFColor {
      *
      * @param type the transform type
      * @return the new transform
+     * @since 6.1.0
      */
     public XDDFColorTransform addTransform(ColorTransformType type) {
         if (type == null) {
@@ -213,6 +218,7 @@ public abstract class XDDFColor {
      * Removes the first transform of the given type.
      *
      * @param type the transform type
+     * @since 6.1.0
      */
     public void removeTransform(ColorTransformType type) {
         XDDFColorTransform transform = getTransform(type);
@@ -225,6 +231,8 @@ public abstract class XDDFColor {
 
     /**
      * Removes all colour transforms.
+     *
+     * @since 6.1.0
      */
     public void clearTransforms() {
         for (XDDFColorTransform transform : getTransforms()) {
@@ -237,6 +245,7 @@ public abstract class XDDFColor {
     /**
      * @return the colour as AWT colour, or null if it can't be resolved
      *     (e.g. a scheme colour without a resolver)
+     * @since 6.1.0
      */
     public Color getAWTColor() {
         return getAWTColor(null);
@@ -251,6 +260,7 @@ public abstract class XDDFColor {
      * @param schemeResolver resolves a scheme colour to its theme colour,
      *     may be null if no scheme colours are expected
      * @return the AWT colour, or null if it can't be resolved
+     * @since 6.1.0
      */
     public Color getAWTColor(Function<SchemeColor, XDDFColor> schemeResolver) {
         if (this instanceof XDDFColorRgbBinary rgb) {

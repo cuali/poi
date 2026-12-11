@@ -67,6 +67,7 @@ public class XDDFSurface3DChartData extends XDDFChartData {
 
     /**
      * @return the number of band formats
+     * @since 6.1.0
      */
     public int getBandFormatCount() {
         return chart.isSetBandFmts() ? chart.getBandFmts().sizeOfBandFmtArray() : 0;
@@ -75,6 +76,7 @@ public class XDDFSurface3DChartData extends XDDFChartData {
     /**
      * @param index the index of the band format
      * @return the shape properties of the band format, or null if out of bounds
+     * @since 6.1.0
      */
     public XDDFShapeProperties getBandFormat(int index) {
         if (!chart.isSetBandFmts() || index < 0 || chart.getBandFmts().sizeOfBandFmtArray() <= index) {
@@ -89,6 +91,7 @@ public class XDDFSurface3DChartData extends XDDFChartData {
      *
      * @param index the band index
      * @return the shape properties of the new band format
+     * @since 6.1.0
      */
     public XDDFShapeProperties addBandFormat(long index) {
         CTBandFmts bandFmts = chart.isSetBandFmts() ? chart.getBandFmts() : chart.addNewBandFmts();
@@ -99,6 +102,7 @@ public class XDDFSurface3DChartData extends XDDFChartData {
 
     /**
      * @param index the index of the band format to remove
+     * @since 6.1.0
      */
     public void removeBandFormat(int index) {
         if (chart.isSetBandFmts()) {
@@ -174,6 +178,7 @@ public class XDDFSurface3DChartData extends XDDFChartData {
 
         /**
          * @return the extension list of this series, or null if none is set
+         * @since 6.1.0
          */
         public XDDFChartExtensionList getExtensionList() {
             return getExtLst(series.isSetExtLst(), series::getExtLst);
@@ -181,6 +186,7 @@ public class XDDFSurface3DChartData extends XDDFChartData {
 
         /**
          * @return the extension list of this series, creating it if necessary
+         * @since 6.1.0
          */
         public XDDFChartExtensionList getOrCreateExtensionList() {
             return getOrCreateExtLst(series.isSetExtLst(), series::getExtLst, series::addNewExtLst);
@@ -188,6 +194,7 @@ public class XDDFSurface3DChartData extends XDDFChartData {
 
         /**
          * @param list the new extension list, or null to remove it
+         * @since 6.1.0
          */
         public void setExtensionList(XDDFChartExtensionList list) {
             setExtLst(list, series.isSetExtLst(), series::getExtLst, series::addNewExtLst, series::unsetExtLst);
@@ -195,6 +202,8 @@ public class XDDFSurface3DChartData extends XDDFChartData {
 
         /**
          * Removes the extension list from this series.
+         *
+         * @since 6.1.0
          */
         public void removeExtensionList() {
             removeExtLst(series.isSetExtLst(), series::unsetExtLst);

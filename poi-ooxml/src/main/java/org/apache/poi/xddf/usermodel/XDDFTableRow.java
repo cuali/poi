@@ -105,6 +105,7 @@ public class XDDFTableRow implements Iterable<XDDFTableCell> {
      *
      * @param firstCol the first column index (0-based, inclusive)
      * @param lastCol the last column index (0-based, inclusive)
+     * @since 6.1.0
      */
     public void mergeCells(int firstCol, int lastCol) {
         if (firstCol >= lastCol) {
@@ -118,19 +119,31 @@ public class XDDFTableRow implements Iterable<XDDFTableCell> {
         }
     }
 
+    /**
+     * @since 6.1.0
+     */
     public XDDFExtensionList getExtensionList() {
         return XDDFExtensionListSupport.get(row.isSetExtLst(), row::getExtLst);
     }
 
+    /**
+     * @since 6.1.0
+     */
     public XDDFExtensionList getOrCreateExtensionList() {
         return XDDFExtensionListSupport.getOrCreate(row.isSetExtLst(), row::getExtLst, row::addNewExtLst);
     }
 
+    /**
+     * @since 6.1.0
+     */
     public void setExtensionList(XDDFExtensionList list) {
         XDDFExtensionListSupport.set(list, row.isSetExtLst(), row::getExtLst, row::addNewExtLst,
             row::unsetExtLst);
     }
 
+    /**
+     * @since 6.1.0
+     */
     public void removeExtensionList() {
         XDDFExtensionListSupport.remove(row.isSetExtLst(), row::unsetExtLst);
     }

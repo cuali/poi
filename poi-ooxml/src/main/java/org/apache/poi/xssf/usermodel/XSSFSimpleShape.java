@@ -189,6 +189,9 @@ public class XSSFSimpleShape extends XSSFShape implements Iterable<XSSFTextParag
         setXfrm(XDDFTransform2D.of(t2d));
     }
 
+    /**
+     * @since 6.1.0
+     */
     protected void setXfrm(XDDFTransform2D t2d) {
         XDDFShapeProperties props = getDrawingShapeProperties();
         if (props != null) {

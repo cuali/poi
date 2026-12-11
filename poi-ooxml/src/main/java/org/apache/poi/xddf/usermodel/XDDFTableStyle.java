@@ -48,6 +48,9 @@ public class XDDFTableStyle {
         return style == null ? null : new XDDFTableStyle(style);
     }
 
+    /**
+     * @since 6.1.0
+     */
     public static XDDFTableStyle newInstance() {
         return new XDDFTableStyle(CTTableStyle.Factory.newInstance());
     }
@@ -75,6 +78,7 @@ public class XDDFTableStyle {
 
     /**
      * @return the background style of the table, or null if none is set
+     * @since 6.1.0
      */
     public XDDFTableBackgroundStyle getBackgroundStyle() {
         return XDDFTableBackgroundStyle.of(style.getTblBg());
@@ -82,30 +86,46 @@ public class XDDFTableStyle {
 
     /**
      * @return the background style of the table, creating it if necessary
+     * @since 6.1.0
      */
     public XDDFTableBackgroundStyle getOrCreateBackgroundStyle() {
         return XDDFTableBackgroundStyle.of(style.isSetTblBg() ? style.getTblBg() : style.addNewTblBg());
     }
 
+    /**
+     * @since 6.1.0
+     */
     public void unsetBackgroundStyle() {
         if (style.isSetTblBg()) {
             style.unsetTblBg();
         }
     }
 
+    /**
+     * @since 6.1.0
+     */
     public XDDFExtensionList getExtensionList() {
         return XDDFExtensionListSupport.get(style.isSetExtLst(), style::getExtLst);
     }
 
+    /**
+     * @since 6.1.0
+     */
     public XDDFExtensionList getOrCreateExtensionList() {
         return XDDFExtensionListSupport.getOrCreate(style.isSetExtLst(), style::getExtLst, style::addNewExtLst);
     }
 
+    /**
+     * @since 6.1.0
+     */
     public void setExtensionList(XDDFExtensionList list) {
         XDDFExtensionListSupport.set(list, style.isSetExtLst(), style::getExtLst, style::addNewExtLst,
             style::unsetExtLst);
     }
 
+    /**
+     * @since 6.1.0
+     */
     public void removeExtensionList() {
         XDDFExtensionListSupport.remove(style.isSetExtLst(), style::unsetExtLst);
     }
@@ -136,6 +156,7 @@ public class XDDFTableStyle {
     /**
      * @param part the table part to read or create
      * @return the style of the given part, creating it if none is defined
+     * @since 6.1.0
      */
     public XDDFTablePartStyle getOrCreatePartStyle(TablePart part) {
         CTTablePartStyle partStyle = switch (part) {
@@ -158,6 +179,7 @@ public class XDDFTableStyle {
 
     /**
      * @param part the table part to remove
+     * @since 6.1.0
      */
     public void unsetPartStyle(TablePart part) {
         switch (part) {

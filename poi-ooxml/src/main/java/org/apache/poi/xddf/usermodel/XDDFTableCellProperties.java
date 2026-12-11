@@ -40,6 +40,8 @@ import org.openxmlformats.schemas.drawingml.x2006.main.CTTableCellProperties;
 public class XDDFTableCellProperties {
     /**
      * The edges of a cell with line properties.
+     *
+     * @since 6.1.0
      */
     public enum Edge {
         LEFT, RIGHT, TOP, BOTTOM, TOP_LEFT_TO_BOTTOM_RIGHT, BOTTOM_LEFT_TO_TOP_RIGHT
@@ -225,6 +227,7 @@ public class XDDFTableCellProperties {
     /**
      * @param edge the cell edge
      * @return the line properties of the edge, or null if unset
+     * @since 6.1.0
      */
     public XDDFLineProperties getLineProperties(Edge edge) {
         return switch (edge) {
@@ -240,6 +243,7 @@ public class XDDFTableCellProperties {
     /**
      * @param edge the cell edge
      * @return the line properties of the edge, creating them if necessary
+     * @since 6.1.0
      */
     public XDDFLineProperties getOrCreateLineProperties(Edge edge) {
         return switch (edge) {
@@ -254,6 +258,7 @@ public class XDDFTableCellProperties {
 
     /**
      * @param edge the cell edge
+     * @since 6.1.0
      */
     public void removeLineProperties(Edge edge) {
         switch (edge) {
@@ -268,6 +273,7 @@ public class XDDFTableCellProperties {
 
     /**
      * @return the 3D properties of this cell, or null if none are set
+     * @since 6.1.0
      */
     public XDDFCell3D getCell3D() {
         return XDDFCell3D.of(props.getCell3D());
@@ -275,39 +281,61 @@ public class XDDFTableCellProperties {
 
     /**
      * @return the 3D properties of this cell, creating them if necessary
+     * @since 6.1.0
      */
     public XDDFCell3D getOrCreateCell3D() {
         return XDDFCell3D.of(props.isSetCell3D() ? props.getCell3D() : props.addNewCell3D());
     }
 
+    /**
+     * @since 6.1.0
+     */
     public void unsetCell3D() {
         if (props.isSetCell3D()) {
             props.unsetCell3D();
         }
     }
 
+    /**
+     * @since 6.1.0
+     */
     public XDDFLineProperties getTopLeftToBottomRightLineProperties() {
         return props.isSetLnTlToBr() ? new XDDFLineProperties(props.getLnTlToBr()) : null;
     }
 
+    /**
+     * @since 6.1.0
+     */
     public XDDFLineProperties getOrCreateTopLeftToBottomRightLineProperties() {
         return new XDDFLineProperties(props.isSetLnTlToBr() ? props.getLnTlToBr() : props.addNewLnTlToBr());
     }
 
+    /**
+     * @since 6.1.0
+     */
     public void unsetTopLeftToBottomRightLineProperties() {
         if (props.isSetLnTlToBr()) {
             props.unsetLnTlToBr();
         }
     }
 
+    /**
+     * @since 6.1.0
+     */
     public XDDFLineProperties getBottomLeftToTopRightLineProperties() {
         return props.isSetLnBlToTr() ? new XDDFLineProperties(props.getLnBlToTr()) : null;
     }
 
+    /**
+     * @since 6.1.0
+     */
     public XDDFLineProperties getOrCreateBottomLeftToTopRightLineProperties() {
         return new XDDFLineProperties(props.isSetLnBlToTr() ? props.getLnBlToTr() : props.addNewLnBlToTr());
     }
 
+    /**
+     * @since 6.1.0
+     */
     public void unsetBottomLeftToTopRightLineProperties() {
         if (props.isSetLnBlToTr()) {
             props.unsetLnBlToTr();
@@ -316,11 +344,15 @@ public class XDDFTableCellProperties {
 
     /**
      * @return whether the text is centered horizontally in the cell, or null if unset
+     * @since 6.1.0
      */
     public Boolean isAnchorCentered() {
         return props.isSetAnchorCtr() ? props.getAnchorCtr() : null;
     }
 
+    /**
+     * @since 6.1.0
+     */
     public void setAnchorCentered(Boolean anchorCentered) {
         if (anchorCentered == null) {
             if (props.isSetAnchorCtr()) {
@@ -331,10 +363,16 @@ public class XDDFTableCellProperties {
         }
     }
 
+    /**
+     * @since 6.1.0
+     */
     public TextHorizontalOverflow getHorizontalOverflow() {
         return props.isSetHorzOverflow() ? TextHorizontalOverflow.valueOf(props.getHorzOverflow()) : null;
     }
 
+    /**
+     * @since 6.1.0
+     */
     public void setHorizontalOverflow(TextHorizontalOverflow overflow) {
         if (overflow == null) {
             if (props.isSetHorzOverflow()) {
@@ -347,6 +385,7 @@ public class XDDFTableCellProperties {
 
     /**
      * @return the header cells of this cell, never null
+     * @since 6.1.0
      */
     public List<String> getHeaders() {
         return props.isSetHeaders()
@@ -354,19 +393,31 @@ public class XDDFTableCellProperties {
             : Collections.emptyList();
     }
 
+    /**
+     * @since 6.1.0
+     */
     public XDDFExtensionList getExtensionList() {
         return XDDFExtensionListSupport.get(props.isSetExtLst(), props::getExtLst);
     }
 
+    /**
+     * @since 6.1.0
+     */
     public XDDFExtensionList getOrCreateExtensionList() {
         return XDDFExtensionListSupport.getOrCreate(props.isSetExtLst(), props::getExtLst, props::addNewExtLst);
     }
 
+    /**
+     * @since 6.1.0
+     */
     public void setExtensionList(XDDFExtensionList list) {
         XDDFExtensionListSupport.set(list, props.isSetExtLst(), props::getExtLst, props::addNewExtLst,
             props::unsetExtLst);
     }
 
+    /**
+     * @since 6.1.0
+     */
     public void removeExtensionList() {
         XDDFExtensionListSupport.remove(props.isSetExtLst(), props::unsetExtLst);
     }
@@ -375,6 +426,7 @@ public class XDDFTableCellProperties {
      * Replaces the header cells of this cell.
      *
      * @param headers the headers, or null to remove the headers element
+     * @since 6.1.0
      */
     public void setHeaders(List<String> headers) {
         if (headers == null) {

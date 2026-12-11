@@ -54,6 +54,9 @@ public abstract class XDDFChartAxis implements HasShapeProperties {
     @Internal
     protected TextContainer parent;
 
+    /**
+     * @since 6.1.0
+     */
     @Internal
     protected void setParent(TextContainer parent) {
         this.parent = parent;
@@ -72,21 +75,35 @@ public abstract class XDDFChartAxis implements HasShapeProperties {
     /**
      * @param create whether to create the element if it doesn't exist
      * @return the crossesAt element or null
+     * @since 6.1.0
      */
     protected abstract CTDouble getCTCrossesAt(boolean create);
 
+    /**
+     * @since 6.1.0
+     */
     protected abstract void unsetCrossesAt();
 
+    /**
+     * @since 6.1.0
+     */
     protected abstract void unsetCrosses();
 
+    /**
+     * @since 6.1.0
+     */
     protected abstract CTUnsignedInt getCTCrossAx();
 
     /**
      * @param create whether to create the element if it doesn't exist
      * @return the extension list element or null
+     * @since 6.1.0
      */
     protected abstract CTExtensionList getCTExtLst(boolean create);
 
+    /**
+     * @since 6.1.0
+     */
     protected abstract void unsetExtLst();
 
     protected abstract CTBoolean getDelete();
@@ -346,6 +363,7 @@ public abstract class XDDFChartAxis implements HasShapeProperties {
 
     /**
      * @return the axis crossing point in the unit of the crossing axis, or null if unset
+     * @since 6.1.0
      */
     public Double getCrossesAt() {
         CTDouble crossesAt = getCTCrossesAt(false);
@@ -356,6 +374,7 @@ public abstract class XDDFChartAxis implements HasShapeProperties {
      * @param crossesAt
      *            the axis crossing point in the unit of the crossing axis, or null to unset.
      *            The crossing point and the {@link AxisCrosses} type are alternatives.
+     * @since 6.1.0
      */
     public void setCrossesAt(Double crossesAt) {
         if (crossesAt == null) {
@@ -368,6 +387,7 @@ public abstract class XDDFChartAxis implements HasShapeProperties {
 
     /**
      * @return the id of the axis this axis crosses, or -1 if unset
+     * @since 6.1.0
      */
     public long getCrossAxisId() {
         CTUnsignedInt crossAx = getCTCrossAx();
@@ -376,6 +396,7 @@ public abstract class XDDFChartAxis implements HasShapeProperties {
 
     /**
      * @return the extension list of the axis, or null if unset
+     * @since 6.1.0
      */
     public XDDFChartExtensionList getExtensionList() {
         CTExtensionList extLst = getCTExtLst(false);
@@ -384,6 +405,7 @@ public abstract class XDDFChartAxis implements HasShapeProperties {
 
     /**
      * @return the extension list of the axis, creating it if necessary
+     * @since 6.1.0
      */
     public XDDFChartExtensionList getOrCreateExtensionList() {
         return new XDDFChartExtensionList(getCTExtLst(true));
@@ -391,6 +413,7 @@ public abstract class XDDFChartAxis implements HasShapeProperties {
 
     /**
      * @param list the new extension list, or null to remove it
+     * @since 6.1.0
      */
     public void setExtensionList(XDDFChartExtensionList list) {
         if (list == null) {
@@ -400,6 +423,9 @@ public abstract class XDDFChartAxis implements HasShapeProperties {
         }
     }
 
+    /**
+     * @since 6.1.0
+     */
     public void removeExtensionList() {
         unsetExtLst();
     }

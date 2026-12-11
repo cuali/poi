@@ -97,6 +97,9 @@ public class XDDFColorRgbPercent extends XDDFColor {
         return String.format(Locale.ROOT, "%06X", c);
     }
 
+    /**
+     * @since 6.1.0
+     */
     public Color toAWTColor() {
         return DrawPaint.SCRGB2RGB(getRed() / 100_000d, getGreen() / 100_000d, getBlue() / 100_000d);
     }

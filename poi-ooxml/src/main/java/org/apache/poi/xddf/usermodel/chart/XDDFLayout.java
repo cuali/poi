@@ -75,6 +75,9 @@ public class XDDFLayout {
         }
     }
 
+    /**
+     * @since 6.1.0
+     */
     public XDDFManualLayout getOrAddManualLayout() {
         return new XDDFManualLayout(layout);
     }

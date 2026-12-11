@@ -25,6 +25,9 @@ import org.openxmlformats.schemas.drawingml.x2006.main.CTLineEndProperties;
 public class XDDFLineEndProperties {
     private CTLineEndProperties props;
 
+    /**
+     * @since 6.1.0
+     */
     public XDDFLineEndProperties() {
         this(CTLineEndProperties.Factory.newInstance());
     }
@@ -33,6 +36,9 @@ public class XDDFLineEndProperties {
         this.props = properties;
     }
 
+    /**
+     * @since 6.1.0
+     */
     @Internal
     public static XDDFLineEndProperties of(CTLineEndProperties properties) {
         return properties == null ? null : new XDDFLineEndProperties(properties);

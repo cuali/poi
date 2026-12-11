@@ -105,6 +105,7 @@ public class XDDFDateAxis extends XDDFChartAxis {
      */
     /**
      * @return the title of the axis, or null if unset
+     * @since 6.1.0
      */
     public XDDFTitle getTitle() {
         return ctDateAx.isSetTitle() ? new XDDFTitle(parent, ctDateAx.getTitle()) : null;
@@ -200,6 +201,7 @@ public class XDDFDateAxis extends XDDFChartAxis {
 
     /**
      * @return the base time unit, or null if unset
+     * @since 6.1.0
      */
     public TimeUnit getBaseTimeUnit() {
         return ctDateAx.isSetBaseTimeUnit() ? TimeUnit.valueOf(ctDateAx.getBaseTimeUnit().getVal()) : null;
@@ -207,6 +209,7 @@ public class XDDFDateAxis extends XDDFChartAxis {
 
     /**
      * @param unit the base time unit, or null to unset
+     * @since 6.1.0
      */
     public void setBaseTimeUnit(TimeUnit unit) {
         if (unit == null) {
@@ -221,6 +224,7 @@ public class XDDFDateAxis extends XDDFChartAxis {
 
     /**
      * @return the major time unit, or null if unset
+     * @since 6.1.0
      */
     public TimeUnit getMajorTimeUnit() {
         return ctDateAx.isSetMajorTimeUnit() ? TimeUnit.valueOf(ctDateAx.getMajorTimeUnit().getVal()) : null;
@@ -228,6 +232,7 @@ public class XDDFDateAxis extends XDDFChartAxis {
 
     /**
      * @param unit the major time unit, or null to unset
+     * @since 6.1.0
      */
     public void setMajorTimeUnit(TimeUnit unit) {
         if (unit == null) {
@@ -242,6 +247,7 @@ public class XDDFDateAxis extends XDDFChartAxis {
 
     /**
      * @return the minor time unit, or null if unset
+     * @since 6.1.0
      */
     public TimeUnit getMinorTimeUnit() {
         return ctDateAx.isSetMinorTimeUnit() ? TimeUnit.valueOf(ctDateAx.getMinorTimeUnit().getVal()) : null;
@@ -249,6 +255,7 @@ public class XDDFDateAxis extends XDDFChartAxis {
 
     /**
      * @param unit the minor time unit, or null to unset
+     * @since 6.1.0
      */
     public void setMinorTimeUnit(TimeUnit unit) {
         if (unit == null) {
@@ -263,6 +270,7 @@ public class XDDFDateAxis extends XDDFChartAxis {
 
     /**
      * @return whether the axis is automatically scaled, or null if unset
+     * @since 6.1.0
      */
     public Boolean getAuto() {
         return ctDateAx.isSetAuto() ? ctDateAx.getAuto().getVal() : null;
@@ -270,6 +278,7 @@ public class XDDFDateAxis extends XDDFChartAxis {
 
     /**
      * @param auto whether the axis is automatically scaled, or null to unset
+     * @since 6.1.0
      */
     public void setAuto(Boolean auto) {
         if (auto == null) {
@@ -283,6 +292,7 @@ public class XDDFDateAxis extends XDDFChartAxis {
 
     /**
      * @return the label offset as percentage, or null if unset
+     * @since 6.1.0
      */
     public Integer getLabelOffset() {
         if (!ctDateAx.isSetLblOffset() || ctDateAx.getLblOffset().xgetVal() == null) {
@@ -294,6 +304,7 @@ public class XDDFDateAxis extends XDDFChartAxis {
 
     /**
      * @param percent the label offset as percentage (0-1000), or null to unset
+     * @since 6.1.0
      */
     public void setLabelOffset(Integer percent) {
         if (percent == null) {

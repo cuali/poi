@@ -1168,6 +1168,9 @@ public class XDDFTextParagraph {
         return findDefinedParagraphProperty(isSet, getter, level);
     }
 
+    /**
+     * @since 6.1.0
+     */
     protected <R> Optional<R> findDefinedParagraphProperty(Predicate<CTTextParagraphProperties> isSet,
         Function<CTTextParagraphProperties, R> getter, int level) {
         final CTTextParagraphProperties props = _p.getPPr();
@@ -1187,6 +1190,9 @@ public class XDDFTextParagraph {
         return findDefinedRunProperty(isSet, getter, level);
     }
 
+    /**
+     * @since 6.1.0
+     */
     protected <R> Optional<R> findDefinedRunProperty(Predicate<CTTextCharacterProperties> isSet,
         Function<CTTextCharacterProperties, R> getter, int level) {
         final CTTextParagraphProperties pPr = _p.getPPr();

@@ -78,6 +78,7 @@ public class XDDFRadarChartData extends XDDFChartData {
 
     /**
      * @return the chart level data labels, creating them if necessary
+     * @since 6.1.0
      */
     public XDDFDataLabels getOrCreateDataLabels() {
         return XDDFDataLabels.getOrCreate(chart.isSetDLbls(), chart::getDLbls, chart::addNewDLbls, parent);
@@ -133,6 +134,7 @@ public class XDDFRadarChartData extends XDDFChartData {
 
         /**
          * @return the extension list of this series, or null if none is set
+         * @since 6.1.0
          */
         public XDDFChartExtensionList getExtensionList() {
             return getExtLst(series.isSetExtLst(), series::getExtLst);
@@ -140,6 +142,7 @@ public class XDDFRadarChartData extends XDDFChartData {
 
         /**
          * @return the extension list of this series, creating it if necessary
+         * @since 6.1.0
          */
         public XDDFChartExtensionList getOrCreateExtensionList() {
             return getOrCreateExtLst(series.isSetExtLst(), series::getExtLst, series::addNewExtLst);
@@ -147,6 +150,7 @@ public class XDDFRadarChartData extends XDDFChartData {
 
         /**
          * @param list the new extension list, or null to remove it
+         * @since 6.1.0
          */
         public void setExtensionList(XDDFChartExtensionList list) {
             setExtLst(list, series.isSetExtLst(), series::getExtLst, series::addNewExtLst, series::unsetExtLst);
@@ -154,6 +158,8 @@ public class XDDFRadarChartData extends XDDFChartData {
 
         /**
          * Removes the extension list from this series.
+         *
+         * @since 6.1.0
          */
         public void removeExtensionList() {
             removeExtLst(series.isSetExtLst(), series::unsetExtLst);

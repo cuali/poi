@@ -70,6 +70,7 @@ public class XDDFBarChartData extends XDDFChartData {
 
     /**
      * @return the shape properties of the series lines, creating them if necessary
+     * @since 6.1.0
      */
     public XDDFShapeProperties getOrAddSeriesLines() {
         CTChartLines lines = chart.sizeOfSerLinesArray() == 0
@@ -80,6 +81,7 @@ public class XDDFBarChartData extends XDDFChartData {
 
     /**
      * @return the number of series lines elements
+     * @since 6.1.0
      */
     public int getSeriesLinesCount() {
         return chart.sizeOfSerLinesArray();
@@ -87,6 +89,7 @@ public class XDDFBarChartData extends XDDFChartData {
 
     /**
      * @param index the index of the series lines to remove
+     * @since 6.1.0
      */
     public void removeSeriesLines(int index) {
         chart.removeSerLines(index);
@@ -109,6 +112,7 @@ public class XDDFBarChartData extends XDDFChartData {
 
     /**
      * @return the chart level data labels, creating them if necessary
+     * @since 6.1.0
      */
     public XDDFDataLabels getOrCreateDataLabels() {
         return XDDFDataLabels.getOrCreate(chart.isSetDLbls(), chart::getDLbls, chart::addNewDLbls, parent);
@@ -231,6 +235,7 @@ public class XDDFBarChartData extends XDDFChartData {
 
         /**
          * @return the extension list of this series, or null if none is set
+         * @since 6.1.0
          */
         public XDDFChartExtensionList getExtensionList() {
             return getExtLst(series.isSetExtLst(), series::getExtLst);
@@ -238,6 +243,7 @@ public class XDDFBarChartData extends XDDFChartData {
 
         /**
          * @return the extension list of this series, creating it if necessary
+         * @since 6.1.0
          */
         public XDDFChartExtensionList getOrCreateExtensionList() {
             return getOrCreateExtLst(series.isSetExtLst(), series::getExtLst, series::addNewExtLst);
@@ -245,6 +251,7 @@ public class XDDFBarChartData extends XDDFChartData {
 
         /**
          * @param list the new extension list, or null to remove it
+         * @since 6.1.0
          */
         public void setExtensionList(XDDFChartExtensionList list) {
             setExtLst(list, series.isSetExtLst(), series::getExtLst, series::addNewExtLst, series::unsetExtLst);
@@ -252,6 +259,8 @@ public class XDDFBarChartData extends XDDFChartData {
 
         /**
          * Removes the extension list from this series.
+         *
+         * @since 6.1.0
          */
         public void removeExtensionList() {
             removeExtLst(series.isSetExtLst(), series::unsetExtLst);
@@ -274,7 +283,7 @@ public class XDDFBarChartData extends XDDFChartData {
         }
 
         /**
-         * @since 4.1.2
+         * @since 6.1.0
          */
         public XDDFErrorBars getErrorBars() {
                 if (series.isSetErrBars()) {
@@ -303,6 +312,7 @@ public class XDDFBarChartData extends XDDFChartData {
 
         /**
          * @return the number of error bar definitions (0 or 1)
+         * @since 6.1.0
          */
         public int getErrorBarsCount() {
             return series.isSetErrBars() ? 1 : 0;
@@ -311,6 +321,7 @@ public class XDDFBarChartData extends XDDFChartData {
         /**
          * @param index must be 0
          * @return the error bars
+         * @since 6.1.0
          */
         public XDDFErrorBars getErrorBars(int index) {
             if (index != 0 || !series.isSetErrBars()) {
@@ -321,6 +332,7 @@ public class XDDFBarChartData extends XDDFChartData {
 
         /**
          * @return the error bars as a list of at most one element
+         * @since 6.1.0
          */
         public List<XDDFErrorBars> getErrorBarsList() {
             return series.isSetErrBars()
@@ -333,6 +345,7 @@ public class XDDFBarChartData extends XDDFChartData {
          * type supports only one.
          *
          * @return the new error bars
+         * @since 6.1.0
          */
         public XDDFErrorBars addNewErrorBars() {
             if (series.isSetErrBars()) {
@@ -343,6 +356,7 @@ public class XDDFBarChartData extends XDDFChartData {
 
         /**
          * @param index must be 0
+         * @since 6.1.0
          */
         public void removeErrorBars(int index) {
             if (index != 0 || !series.isSetErrBars()) {
@@ -353,6 +367,7 @@ public class XDDFBarChartData extends XDDFChartData {
 
         /**
          * @return the picture options, or null if unset
+         * @since 6.1.0
          */
         public XDDFPictureOptions getPictureOptions() {
             return XDDFPictureOptions.of(series.getPictureOptions());
@@ -360,6 +375,7 @@ public class XDDFBarChartData extends XDDFChartData {
 
         /**
          * @return the picture options, creating them if necessary
+         * @since 6.1.0
          */
         public XDDFPictureOptions getOrCreatePictureOptions() {
             return XDDFPictureOptions.of(series.isSetPictureOptions()
@@ -390,6 +406,7 @@ public class XDDFBarChartData extends XDDFChartData {
 
         /**
          * @return the 3D shape of the bars, or null if unset
+         * @since 6.1.0
          */
         public Shape getShape() {
             return series.isSetShape() ? Shape.valueOf(series.getShape().getVal()) : null;
@@ -397,6 +414,7 @@ public class XDDFBarChartData extends XDDFChartData {
 
         /**
          * @param shape the 3D shape of the bars, or null to unset it
+         * @since 6.1.0
          */
         public void setShape(Shape shape) {
             if (shape == null) {
@@ -424,6 +442,7 @@ public class XDDFBarChartData extends XDDFChartData {
 
         /**
          * @return the trendlines of this series
+         * @since 6.1.0
          */
         public List<XDDFTrendline> getTrendlines() {
             return XDDFTrendline.list(series.getTrendlineArray(), XDDFBarChartData.this.parent);
@@ -431,6 +450,7 @@ public class XDDFBarChartData extends XDDFChartData {
 
         /**
          * @return a new trendline added to this series
+         * @since 6.1.0
          */
         public XDDFTrendline addNewTrendline() {
             return XDDFTrendline.of(series.addNewTrendline(), XDDFBarChartData.this.parent);
@@ -438,6 +458,7 @@ public class XDDFBarChartData extends XDDFChartData {
 
         /**
          * @param index the index of the trendline to remove
+         * @since 6.1.0
          */
         public void removeTrendline(int index) {
             series.removeTrendline(index);

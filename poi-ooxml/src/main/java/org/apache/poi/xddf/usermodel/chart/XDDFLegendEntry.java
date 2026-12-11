@@ -39,6 +39,9 @@ public class XDDFLegendEntry implements TextContainer {
         this(null, entry);
     }
 
+    /**
+     * @since 6.1.0
+     */
     @Internal
     protected XDDFLegendEntry(XDDFChartLegend parent, CTLegendEntry entry) {
         this.parent = parent;

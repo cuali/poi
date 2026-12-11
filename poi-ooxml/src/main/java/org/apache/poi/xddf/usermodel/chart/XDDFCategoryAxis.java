@@ -101,6 +101,7 @@ public class XDDFCategoryAxis extends XDDFChartAxis {
      */
     /**
      * @return the title of the axis, or null if unset
+     * @since 6.1.0
      */
     public XDDFTitle getTitle() {
         return ctCatAx.isSetTitle() ? new XDDFTitle(parent, ctCatAx.getTitle()) : null;
@@ -244,6 +245,7 @@ public class XDDFCategoryAxis extends XDDFChartAxis {
 
     /**
      * @return whether the axis is automatically scaled, or null if unset
+     * @since 6.1.0
      */
     public Boolean getAuto() {
         return ctCatAx.isSetAuto() ? ctCatAx.getAuto().getVal() : null;
@@ -251,6 +253,7 @@ public class XDDFCategoryAxis extends XDDFChartAxis {
 
     /**
      * @param auto whether the axis is automatically scaled, or null to unset
+     * @since 6.1.0
      */
     public void setAuto(Boolean auto) {
         if (auto == null) {
@@ -264,6 +267,7 @@ public class XDDFCategoryAxis extends XDDFChartAxis {
 
     /**
      * @return the label offset as percentage, or null if unset
+     * @since 6.1.0
      */
     public Integer getLabelOffset() {
         if (!ctCatAx.isSetLblOffset() || ctCatAx.getLblOffset().xgetVal() == null) {
@@ -275,6 +279,7 @@ public class XDDFCategoryAxis extends XDDFChartAxis {
 
     /**
      * @param percent the label offset as percentage (0-1000), or null to unset
+     * @since 6.1.0
      */
     public void setLabelOffset(Integer percent) {
         if (percent == null) {
@@ -291,6 +296,7 @@ public class XDDFCategoryAxis extends XDDFChartAxis {
 
     /**
      * @return the tick label skip, or null if unset
+     * @since 6.1.0
      */
     public Long getTickLabelSkip() {
         return ctCatAx.isSetTickLblSkip() ? ctCatAx.getTickLblSkip().getVal() : null;
@@ -298,6 +304,7 @@ public class XDDFCategoryAxis extends XDDFChartAxis {
 
     /**
      * @param skip the tick label skip, or null to unset
+     * @since 6.1.0
      */
     public void setTickLabelSkip(Long skip) {
         if (skip == null) {
@@ -311,6 +318,7 @@ public class XDDFCategoryAxis extends XDDFChartAxis {
 
     /**
      * @return the tick mark skip, or null if unset
+     * @since 6.1.0
      */
     public Long getTickMarkSkip() {
         return ctCatAx.isSetTickMarkSkip() ? ctCatAx.getTickMarkSkip().getVal() : null;
@@ -318,6 +326,7 @@ public class XDDFCategoryAxis extends XDDFChartAxis {
 
     /**
      * @param skip the tick mark skip, or null to unset
+     * @since 6.1.0
      */
     public void setTickMarkSkip(Long skip) {
         if (skip == null) {
@@ -331,6 +340,7 @@ public class XDDFCategoryAxis extends XDDFChartAxis {
 
     /**
      * @return whether multi-level category labels are disabled, or null if unset
+     * @since 6.1.0
      */
     public Boolean getNoMultiLevelLabels() {
         return ctCatAx.isSetNoMultiLvlLbl() ? ctCatAx.getNoMultiLvlLbl().getVal() : null;
@@ -338,6 +348,7 @@ public class XDDFCategoryAxis extends XDDFChartAxis {
 
     /**
      * @param value whether multi-level category labels are disabled, or null to unset
+     * @since 6.1.0
      */
     public void setNoMultiLevelLabels(Boolean value) {
         if (value == null) {

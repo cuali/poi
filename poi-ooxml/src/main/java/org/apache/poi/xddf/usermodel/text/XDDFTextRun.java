@@ -199,6 +199,7 @@ public class XDDFTextRun {
 
     /**
      * @return the id of this text field, or null if this is not a field
+     * @since 6.1.0
      */
     public String getFieldId() {
         return isField() ? _tf.getId() : null;
@@ -207,6 +208,7 @@ public class XDDFTextRun {
     /**
      * @return the raw type attribute of this text field (e.g. "slidenum",
      *     "datetime" or "datetimeFigureOut"), or null if this is not a field
+     * @since 6.1.0
      */
     public String getRawFieldType() {
         return isField() ? _tf.getType() : null;
@@ -453,6 +455,7 @@ public class XDDFTextRun {
     /**
      * @return the baseline offset in percent (positive for superscript, negative for subscript),
      *         or null if unset
+     * @since 6.1.0
      */
     public Double getBaseline() {
         return findDefinedProperty(
@@ -513,6 +516,7 @@ public class XDDFTextRun {
 
     /**
      * @return the fill properties of this run, or null if no fill is set
+     * @since 6.1.0
      */
     public XDDFFillProperties getFillProperties() {
         CTTextCharacterProperties rPr = getProperties();
@@ -857,6 +861,9 @@ public class XDDFTextRun {
         return create ? getOrCreateProps() : getOwnProperties();
     }
 
+    /**
+     * @since 6.1.0
+     */
     @Internal
     protected <R> Optional<R> findDefinedProperty(Predicate<CTTextCharacterProperties> isSet, Function<CTTextCharacterProperties, R> getter) {
         CTTextCharacterProperties props = getProperties();
@@ -903,6 +910,7 @@ public class XDDFTextRun {
      * Returns the character properties of this run, without inheriting, as XDDF holder.
      *
      * @return the run's own character properties or {@code null} if not set
+     * @since 6.1.0
      */
     @Internal
     public XDDFRunProperties getOwnRunProperties() {

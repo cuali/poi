@@ -53,6 +53,9 @@ public enum PresetLineDash {
         return reverse.get(dash);
     }
 
+    /**
+     * @since 6.1.0
+     */
     @Internal
     public STPresetLineDashVal.Enum toOoxml() {
         return underlying;

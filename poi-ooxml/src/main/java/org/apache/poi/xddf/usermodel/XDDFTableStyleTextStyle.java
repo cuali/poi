@@ -94,6 +94,7 @@ public class XDDFTableStyleTextStyle {
 
     /**
      * @return the font collection, or null if unset
+     * @since 6.1.0
      */
     public XDDFFontCollection getFont() {
         return XDDFFontCollection.of(style.getFont());
@@ -102,6 +103,7 @@ public class XDDFTableStyleTextStyle {
     /**
      * @return the font collection, creating it if necessary. A font reference
      *     is removed, because both are alternatives.
+     * @since 6.1.0
      */
     public XDDFFontCollection getOrCreateFont() {
         if (!style.isSetFont()) {

@@ -174,6 +174,9 @@ public class XDDFGroupShapeProperties {
             props::unsetExtLst);
     }
 
+    /**
+     * @since 6.1.0
+     */
     public void removeExtensionList() {
         XDDFExtensionListSupport.remove(props.isSetExtLst(), props::unsetExtLst);
     }

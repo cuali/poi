@@ -78,6 +78,7 @@ public class XDDFTable implements Iterable<XDDFTableRow> {
 
     /**
      * @return the number of columns defined in the table grid
+     * @since 6.1.0
      */
     public int getColumnCount() {
         XDDFTableGrid grid = getGrid();
@@ -87,6 +88,7 @@ public class XDDFTable implements Iterable<XDDFTableRow> {
     /**
      * @param idx the column index (0-based)
      * @return the column width in EMUs
+     * @since 6.1.0
      */
     public long getColumnWidth(int idx) {
         XDDFTableGrid grid = getGrid();
@@ -99,6 +101,7 @@ public class XDDFTable implements Iterable<XDDFTableRow> {
     /**
      * @param idx the column index (0-based)
      * @param width the column width in EMUs
+     * @since 6.1.0
      */
     public void setColumnWidth(int idx, long width) {
         getOrCreateGrid().setColumnWidth(idx, width);
@@ -126,6 +129,7 @@ public class XDDFTable implements Iterable<XDDFTableRow> {
      * @param row the 0-based row index
      * @param col the 0-based column index
      * @return the cell at the given position, or null if out of bounds
+     * @since 6.1.0
      */
     public XDDFTableCell getCell(int row, int col) {
         if (row < 0 || getRowCount() <= row) {
@@ -158,6 +162,7 @@ public class XDDFTable implements Iterable<XDDFTableRow> {
      * @param lastRow the last row index (0-based, inclusive)
      * @param firstCol the first column index (0-based, inclusive)
      * @param lastCol the last column index (0-based, inclusive)
+     * @since 6.1.0
      */
     public void mergeCells(int firstRow, int lastRow, int firstCol, int lastCol) {
         if (firstRow > lastRow) {
@@ -207,6 +212,7 @@ public class XDDFTable implements Iterable<XDDFTableRow> {
      * @param override the part to use instead of the calculated one, or null
      * @param style the table style to resolve
      * @return the part style, or null if the style is null
+     * @since 6.1.0
      */
     @Internal
     public XDDFTablePartStyle getPartStyle(int row, int col, XDDFTableStyle.TablePart override, XDDFTableStyle style) {
@@ -271,6 +277,7 @@ public class XDDFTable implements Iterable<XDDFTableRow> {
      * @param col the 0-based column index of the cell
      * @param edge the edge, one of left, right, top or bottom
      * @param action the action to apply to the shared cell properties
+     * @since 6.1.0
      */
     @Internal
     public void forEachSharedEdge(int row, int col, XDDFTableCellProperties.Edge edge,
@@ -332,6 +339,7 @@ public class XDDFTable implements Iterable<XDDFTableRow> {
      * @param row the 0-based row index of the cell
      * @param col the 0-based column index of the cell
      * @param edge the edge
+     * @since 6.1.0
      */
     @Internal
     public void syncBorder(int row, int col, XDDFTableCellProperties.Edge edge) {
@@ -355,6 +363,7 @@ public class XDDFTable implements Iterable<XDDFTableRow> {
      * @param row the 0-based row index of the cell
      * @param col the 0-based column index of the cell
      * @param edge the edge
+     * @since 6.1.0
      */
     @Internal
     public void removeBorder(int row, int col, XDDFTableCellProperties.Edge edge) {

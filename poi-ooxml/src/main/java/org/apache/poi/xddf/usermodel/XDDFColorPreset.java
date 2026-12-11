@@ -73,6 +73,9 @@ public class XDDFColorPreset extends XDDFColor {
         }
     }
 
+    /**
+     * @since 6.1.0
+     */
     public Color toAWTColor() {
         // map via the raw schema value, the XDDF enum is a subset of the preset colors
         org.apache.poi.sl.usermodel.PresetColor slColor =

@@ -85,6 +85,7 @@ public class XDDFLine3DChartData extends XDDFChartData {
 
     /**
      * @return the chart level data labels, creating them if necessary
+     * @since 6.1.0
      */
     public XDDFDataLabels getOrCreateDataLabels() {
         return XDDFDataLabels.getOrCreate(chart.isSetDLbls(), chart::getDLbls, chart::addNewDLbls, parent);
@@ -158,6 +159,7 @@ public class XDDFLine3DChartData extends XDDFChartData {
 
         /**
          * @return the extension list of this series, or null if none is set
+         * @since 6.1.0
          */
         public XDDFChartExtensionList getExtensionList() {
             return getExtLst(series.isSetExtLst(), series::getExtLst);
@@ -165,6 +167,7 @@ public class XDDFLine3DChartData extends XDDFChartData {
 
         /**
          * @return the extension list of this series, creating it if necessary
+         * @since 6.1.0
          */
         public XDDFChartExtensionList getOrCreateExtensionList() {
             return getOrCreateExtLst(series.isSetExtLst(), series::getExtLst, series::addNewExtLst);
@@ -172,6 +175,7 @@ public class XDDFLine3DChartData extends XDDFChartData {
 
         /**
          * @param list the new extension list, or null to remove it
+         * @since 6.1.0
          */
         public void setExtensionList(XDDFChartExtensionList list) {
             setExtLst(list, series.isSetExtLst(), series::getExtLst, series::addNewExtLst, series::unsetExtLst);
@@ -179,6 +183,8 @@ public class XDDFLine3DChartData extends XDDFChartData {
 
         /**
          * Removes the extension list from this series.
+         *
+         * @since 6.1.0
          */
         public void removeExtensionList() {
             removeExtLst(series.isSetExtLst(), series::unsetExtLst);
@@ -269,6 +275,7 @@ public class XDDFLine3DChartData extends XDDFChartData {
 
         /**
          * @return the marker style, or null if unset
+         * @since 6.1.0
          */
         public MarkerStyle getMarkerStyle() {
             CTMarker marker = series.isSetMarker() ? series.getMarker() : null;
@@ -277,6 +284,7 @@ public class XDDFLine3DChartData extends XDDFChartData {
 
         /**
          * @return the marker size, or null if unset
+         * @since 6.1.0
          */
         public Short getMarkerSize() {
             CTMarker marker = series.isSetMarker() ? series.getMarker() : null;
@@ -285,6 +293,7 @@ public class XDDFLine3DChartData extends XDDFChartData {
 
         /**
          * @return the marker shape properties, or null if unset
+         * @since 6.1.0
          */
         public XDDFShapeProperties getMarkerShapeProperties() {
             CTMarker marker = series.isSetMarker() ? series.getMarker() : null;
@@ -293,6 +302,7 @@ public class XDDFLine3DChartData extends XDDFChartData {
 
         /**
          * @return the marker shape properties, creating them if necessary
+         * @since 6.1.0
          */
         public XDDFShapeProperties getOrCreateMarkerShapeProperties() {
             CTMarker marker = getMarker();

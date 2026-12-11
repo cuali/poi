@@ -32,6 +32,9 @@ import org.openxmlformats.schemas.drawingml.x2006.main.CTNonVisualDrawingProps;
 public class XDDFNonVisualDrawingProperties {
     private final CTNonVisualDrawingProps props;
 
+    /**
+     * @since 6.1.0
+     */
     @Internal
     public XDDFNonVisualDrawingProperties(CTNonVisualDrawingProps props) {
         this.props = props;
