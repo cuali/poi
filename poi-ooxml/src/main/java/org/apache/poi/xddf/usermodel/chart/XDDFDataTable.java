@@ -20,6 +20,7 @@ package org.apache.poi.xddf.usermodel.chart;
 import org.apache.poi.util.Beta;
 import org.apache.poi.util.Internal;
 import org.apache.poi.xddf.usermodel.XDDFShapeProperties;
+import org.apache.poi.xddf.usermodel.text.TextContainer;
 import org.apache.poi.xddf.usermodel.text.XDDFTextBody;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTDTable;
 
@@ -31,15 +32,27 @@ import org.openxmlformats.schemas.drawingml.x2006.chart.CTDTable;
 @Beta
 public class XDDFDataTable {
     private final CTDTable table;
+    private final TextContainer parent;
 
     @Internal
     public XDDFDataTable(CTDTable table) {
+        this(table, null);
+    }
+
+    @Internal
+    public XDDFDataTable(CTDTable table, TextContainer parent) {
         this.table = table;
+        this.parent = parent;
     }
 
     @Internal
     public static XDDFDataTable of(CTDTable table) {
-        return table == null ? null : new XDDFDataTable(table);
+        return of(table, null);
+    }
+
+    @Internal
+    public static XDDFDataTable of(CTDTable table, TextContainer parent) {
+        return table == null ? null : new XDDFDataTable(table, parent);
     }
 
     @Internal
@@ -112,10 +125,10 @@ public class XDDFDataTable {
     }
 
     public XDDFTextBody getTextProperties() {
-        return table.isSetTxPr() ? new XDDFTextBody(null, table.getTxPr()) : null;
+        return table.isSetTxPr() ? new XDDFTextBody(parent, table.getTxPr()) : null;
     }
 
     public XDDFTextBody getOrCreateTextProperties() {
-        return new XDDFTextBody(null, table.isSetTxPr() ? table.getTxPr() : table.addNewTxPr());
+        return new XDDFTextBody(parent, table.isSetTxPr() ? table.getTxPr() : table.addNewTxPr());
     }
 }

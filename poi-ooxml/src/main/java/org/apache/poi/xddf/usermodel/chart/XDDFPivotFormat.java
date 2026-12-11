@@ -20,6 +20,7 @@ package org.apache.poi.xddf.usermodel.chart;
 import org.apache.poi.util.Beta;
 import org.apache.poi.util.Internal;
 import org.apache.poi.xddf.usermodel.XDDFShapeProperties;
+import org.apache.poi.xddf.usermodel.text.TextContainer;
 import org.apache.poi.xddf.usermodel.text.XDDFTextBody;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTPivotFmt;
 
@@ -31,15 +32,27 @@ import org.openxmlformats.schemas.drawingml.x2006.chart.CTPivotFmt;
 @Beta
 public class XDDFPivotFormat {
     private final CTPivotFmt format;
+    private final TextContainer parent;
 
     @Internal
     public XDDFPivotFormat(CTPivotFmt format) {
+        this(format, null);
+    }
+
+    @Internal
+    public XDDFPivotFormat(CTPivotFmt format, TextContainer parent) {
         this.format = format;
+        this.parent = parent;
     }
 
     @Internal
     public static XDDFPivotFormat of(CTPivotFmt format) {
-        return format == null ? null : new XDDFPivotFormat(format);
+        return of(format, null);
+    }
+
+    @Internal
+    public static XDDFPivotFormat of(CTPivotFmt format, TextContainer parent) {
+        return format == null ? null : new XDDFPivotFormat(format, parent);
     }
 
     @Internal
@@ -63,24 +76,24 @@ public class XDDFPivotFormat {
     }
 
     public XDDFTextBody getTextProperties() {
-        return format.isSetTxPr() ? new XDDFTextBody(null, format.getTxPr()) : null;
+        return format.isSetTxPr() ? new XDDFTextBody(parent, format.getTxPr()) : null;
     }
 
     public XDDFTextBody getOrCreateTextProperties() {
-        return new XDDFTextBody(null, format.isSetTxPr() ? format.getTxPr() : format.addNewTxPr());
+        return new XDDFTextBody(parent, format.isSetTxPr() ? format.getTxPr() : format.addNewTxPr());
     }
 
     /**
      * @return the data label of this data point, or null if unset
      */
     public XDDFDataLabel getDataLabel() {
-        return format.isSetDLbl() ? new XDDFDataLabel(format.getDLbl()) : null;
+        return format.isSetDLbl() ? new XDDFDataLabel(format.getDLbl(), parent) : null;
     }
 
     /**
      * @return the data label of this data point, creating it if necessary
      */
     public XDDFDataLabel getOrCreateDataLabel() {
-        return new XDDFDataLabel(format.isSetDLbl() ? format.getDLbl() : format.addNewDLbl());
+        return new XDDFDataLabel(format.isSetDLbl() ? format.getDLbl() : format.addNewDLbl(), parent);
     }
 }

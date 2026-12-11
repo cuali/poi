@@ -24,6 +24,7 @@ import java.util.List;
 import org.apache.poi.util.Beta;
 import org.apache.poi.util.Internal;
 import org.apache.poi.xddf.usermodel.XDDFShapeProperties;
+import org.apache.poi.xddf.usermodel.text.TextContainer;
 import org.apache.poi.xddf.usermodel.text.XDDFTextBody;
 import javax.xml.namespace.QName;
 
@@ -43,15 +44,27 @@ import com.microsoft.schemas.office.drawing.x2012.chart.ShowDataLabelsRangeDocum
 @Beta
 public class XDDFDataLabels {
     private final CTDLbls labels;
+    private final TextContainer parent;
 
     @Internal
     public XDDFDataLabels(CTDLbls labels) {
+        this(labels, null);
+    }
+
+    @Internal
+    public XDDFDataLabels(CTDLbls labels, TextContainer parent) {
         this.labels = labels;
+        this.parent = parent;
     }
 
     @Internal
     public static XDDFDataLabels of(CTDLbls labels) {
-        return labels == null ? null : new XDDFDataLabels(labels);
+        return of(labels, null);
+    }
+
+    @Internal
+    public static XDDFDataLabels of(CTDLbls labels, TextContainer parent) {
+        return labels == null ? null : new XDDFDataLabels(labels, parent);
     }
 
     @Internal
@@ -67,17 +80,17 @@ public class XDDFDataLabels {
         final int size = labels.sizeOfDLblArray();
         List<XDDFDataLabel> result = new ArrayList<>(size);
         for (int i = 0; i < size; i++) {
-            result.add(new XDDFDataLabel(labels.getDLblArray(i)));
+            result.add(new XDDFDataLabel(labels.getDLblArray(i), parent));
         }
         return Collections.unmodifiableList(result);
     }
 
     public XDDFDataLabel getDataLabel(int index) {
-        return labels.sizeOfDLblArray() <= index ? null : new XDDFDataLabel(labels.getDLblArray(index));
+        return labels.sizeOfDLblArray() <= index ? null : new XDDFDataLabel(labels.getDLblArray(index), parent);
     }
 
     public XDDFDataLabel addDataLabel() {
-        return new XDDFDataLabel(labels.addNewDLbl());
+        return new XDDFDataLabel(labels.addNewDLbl(), parent);
     }
 
     public void removeDataLabel(int index) {
@@ -190,11 +203,11 @@ public class XDDFDataLabels {
     }
 
     public XDDFTextBody getTextProperties() {
-        return labels.isSetTxPr() ? new XDDFTextBody(null, labels.getTxPr()) : null;
+        return labels.isSetTxPr() ? new XDDFTextBody(parent, labels.getTxPr()) : null;
     }
 
     public XDDFTextBody getOrCreateTextProperties() {
-        return new XDDFTextBody(null, labels.isSetTxPr() ? labels.getTxPr() : labels.addNewTxPr());
+        return new XDDFTextBody(parent, labels.isSetTxPr() ? labels.getTxPr() : labels.addNewTxPr());
     }
 
     public Boolean getShowLeaderLines() {

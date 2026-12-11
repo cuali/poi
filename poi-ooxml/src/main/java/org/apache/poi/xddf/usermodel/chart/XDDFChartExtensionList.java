@@ -159,8 +159,9 @@ public class XDDFChartExtensionList {
      * @param elementName the qualified name of the content element
      * @param uri the extension uri for a newly created extension
      * @param prototype the content element to copy into a newly created extension,
-     *     must be attached to a document
+     *     must be attached to a document and have the same name as elementName
      * @return the live content element
+     * @throws IllegalStateException if the prototype doesn't contain the element
      */
     public XmlObject getOrCreateExtensionContent(QName elementName, String uri, XmlObject prototype) {
         Optional<XmlObject> existing = findExtensionContent(elementName);
@@ -168,7 +169,8 @@ public class XDDFChartExtensionList {
             return existing.get();
         }
         addExtension(uri, prototype);
-        return findExtensionContent(elementName).orElse(prototype);
+        return findExtensionContent(elementName).orElseThrow(() ->
+            new IllegalStateException("The prototype doesn't contain the element " + elementName));
     }
 
     /**

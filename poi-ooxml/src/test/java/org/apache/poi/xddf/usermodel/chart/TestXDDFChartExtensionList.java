@@ -19,6 +19,7 @@ package org.apache.poi.xddf.usermodel.chart;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import javax.xml.namespace.QName;
@@ -71,6 +72,20 @@ class TestXDDFChartExtensionList {
         assertTrue(list.removeExtension(DATALABELS_RANGE));
         assertEquals(1, list.getExtensions().size());
         assertFalse(list.removeExtension(DATALABELS_RANGE));
+    }
+
+    @Test
+    void getOrCreateExtensionContentRequiresMatchingPrototype() {
+        XDDFChartExtensionList list = new XDDFChartExtensionList();
+        var prototype = DatalabelsRangeDocument.Factory.newInstance().addNewDatalabelsRange();
+
+        QName otherName = new QName("http://schemas.microsoft.com/office/drawing/2012/chart", "showDataLabelsRange");
+        assertThrows(IllegalStateException.class,
+            () -> list.getOrCreateExtensionContent(otherName, "http://example.com/ext", prototype));
+
+        // the prototype content was inserted under its real name
+        assertTrue(list.findExtensionContent(DATALABELS_RANGE).isPresent());
+        assertTrue(list.findExtensionContent(otherName).isEmpty());
     }
 
 }

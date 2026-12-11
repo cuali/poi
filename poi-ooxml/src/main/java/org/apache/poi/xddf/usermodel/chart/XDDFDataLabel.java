@@ -20,6 +20,7 @@ package org.apache.poi.xddf.usermodel.chart;
 import org.apache.poi.util.Beta;
 import org.apache.poi.util.Internal;
 import org.apache.poi.xddf.usermodel.XDDFShapeProperties;
+import org.apache.poi.xddf.usermodel.text.TextContainer;
 import org.apache.poi.xddf.usermodel.text.XDDFTextBody;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTBoolean;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTDLbl;
@@ -34,10 +35,17 @@ import org.openxmlformats.schemas.drawingml.x2006.chart.CTNumFmt;
 @Beta
 public class XDDFDataLabel {
     private final CTDLbl label;
+    private final TextContainer parent;
 
     @Internal
     public XDDFDataLabel(CTDLbl label) {
+        this(label, null);
+    }
+
+    @Internal
+    public XDDFDataLabel(CTDLbl label, TextContainer parent) {
         this.label = label;
+        this.parent = parent;
     }
 
     @Internal
@@ -97,11 +105,11 @@ public class XDDFDataLabel {
     }
 
     public XDDFTextBody getTextProperties() {
-        return label.isSetTxPr() ? new XDDFTextBody(null, label.getTxPr()) : null;
+        return label.isSetTxPr() ? new XDDFTextBody(parent, label.getTxPr()) : null;
     }
 
     public XDDFTextBody getOrCreateTextProperties() {
-        return new XDDFTextBody(null, label.isSetTxPr() ? label.getTxPr() : label.addNewTxPr());
+        return new XDDFTextBody(parent, label.isSetTxPr() ? label.getTxPr() : label.addNewTxPr());
     }
 
     /**

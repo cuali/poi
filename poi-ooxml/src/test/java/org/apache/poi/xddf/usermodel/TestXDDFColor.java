@@ -102,6 +102,25 @@ class TestXDDFColor {
     }
 
     @Test
+    void testSystemDefinedLastColor() {
+        XDDFColorSystemDefined color = (XDDFColorSystemDefined) XDDFColor.from(SystemColor.WINDOW);
+
+        assertEquals(Color.WHITE, color.toAWTColor());
+        color.setLastColor(new byte[]{1, 2, 3});
+        assertEquals(new Color(1, 2, 3), color.toAWTColor());
+        // a malformed last color falls back to the preset of the system color
+        color.setLastColor(new byte[0]);
+        assertEquals(Color.WHITE, color.toAWTColor());
+        color.setLastColor(new byte[]{1});
+        assertEquals(Color.WHITE, color.toAWTColor());
+        color.setLastColor(new byte[]{1, 2});
+        assertEquals(Color.WHITE, color.toAWTColor());
+        // longer values are read as the leading RGB value
+        color.setLastColor(new byte[]{9, 8, 7, 6});
+        assertEquals(new Color(9, 8, 7), color.toAWTColor());
+    }
+
+    @Test
     void testRgbBinary() {
         CTColor xml = CTColor.Factory.newInstance();
         CTSRgbColor color = xml.addNewSrgbClr();

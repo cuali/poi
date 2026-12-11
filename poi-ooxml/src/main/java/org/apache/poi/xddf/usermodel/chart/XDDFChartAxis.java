@@ -18,8 +18,10 @@
 package org.apache.poi.xddf.usermodel.chart;
 
 import org.apache.poi.util.Beta;
+import org.apache.poi.util.Internal;
 import org.apache.poi.xddf.usermodel.HasShapeProperties;
 import org.apache.poi.xddf.usermodel.XDDFShapeProperties;
+import org.apache.poi.xddf.usermodel.text.TextContainer;
 import org.apache.poi.xddf.usermodel.text.XDDFRunProperties;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTAxPos;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTBoolean;
@@ -44,6 +46,19 @@ import org.openxmlformats.schemas.drawingml.x2006.main.CTTextParagraphProperties
  */
 @Beta
 public abstract class XDDFChartAxis implements HasShapeProperties {
+    /**
+     * The container to ask for text properties that aren't defined on the
+     * axis itself, usually the owning chart. Stays null for axes that aren't
+     * created by a chart, in which case no chart-level defaults are applied.
+     */
+    @Internal
+    protected TextContainer parent;
+
+    @Internal
+    protected void setParent(TextContainer parent) {
+        this.parent = parent;
+    }
+
     protected abstract CTUnsignedInt getCTAxId();
 
     protected abstract CTAxPos getCTAxPos();

@@ -779,7 +779,8 @@ public abstract class XSLFTextShape extends XSLFSimpleShape
         final int lvl = Math.max(level - 1, 0);
 
         if (!(getSheet() instanceof XSLFSlideMaster)) {
-            // placeholder style hierarchy: this shape, slide layout and slide master
+            // placeholder style hierarchy: slide layout and slide master.
+            // This shape's own list style has already been consulted by the text body.
             PropertyFetcher<Optional<R>> fetcher = new PropertyFetcher<>() {
                 @Override
                 public boolean fetch(XSLFShape shape) {
@@ -791,7 +792,7 @@ public abstract class XSLFTextShape extends XSLFSimpleShape
                     return false;
                 }
             };
-            fetchShapeProperty(fetcher);
+            fetchInheritedShapeProperty(fetcher);
             if (fetcher.isSet()) {
                 return fetcher.getValue();
             }
@@ -816,7 +817,8 @@ public abstract class XSLFTextShape extends XSLFSimpleShape
         final int lvl = Math.max(level - 1, 0);
 
         if (!(getSheet() instanceof XSLFSlideMaster)) {
-            // placeholder style hierarchy: this shape, slide layout and slide master
+            // placeholder style hierarchy: slide layout and slide master.
+            // This shape's own list style has already been consulted by the text body.
             PropertyFetcher<Optional<R>> fetcher = new PropertyFetcher<>() {
                 @Override
                 public boolean fetch(XSLFShape shape) {
@@ -829,7 +831,7 @@ public abstract class XSLFTextShape extends XSLFSimpleShape
                     return false;
                 }
             };
-            fetchShapeProperty(fetcher);
+            fetchInheritedShapeProperty(fetcher);
             if (fetcher.isSet()) {
                 return fetcher.getValue();
             }

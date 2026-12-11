@@ -243,23 +243,26 @@ public class XSSFTextParagraph extends XDDFTextParagraph implements TextContaine
     private static Color fetchBulletFontColor(CTTextParagraphProperties props) {
         CTSRgbColor clr = props.getBuClr().getSrgbClr();
         byte[] rgb = clr.getVal();
-        if (rgb == null) {
+        if (rgb == null || rgb.length < 3) {
             return null;
-        } else if (rgb.length == 3) {
-            Color color = new Color(0xFF & rgb[0], 0xFF & rgb[1], 0xFF & rgb[2]);
-            double alpha = 1.0;
-            for (var percentage : clr.getAlphaArray()) {
-                alpha *= XDDFPositiveFixedPercentage.of(percentage).getValue();
-            }
-            if (alpha < 1.0) {
-                color = new Color(color.getRed(), color.getGreen(), color.getBlue(),
-                    Math.max(0, Math.min(255, (int) Math.round(alpha * 255d))));
-            }
-            return color;
-        } else {
+        }
+        if (rgb.length == 4) {
             // legacy ARGB value, with the alpha as leading byte
             return new Color(0xFF & rgb[1], 0xFF & rgb[2], 0xFF & rgb[3], 0xFF & rgb[0]);
         }
+        Color color = new Color(0xFF & rgb[0], 0xFF & rgb[1], 0xFF & rgb[2]);
+        if (rgb.length != 3) {
+            return color;
+        }
+        double alpha = 1.0;
+        for (var percentage : clr.getAlphaArray()) {
+            alpha *= XDDFPositiveFixedPercentage.of(percentage).getValue();
+        }
+        if (alpha < 1.0) {
+            color = new Color(color.getRed(), color.getGreen(), color.getBlue(),
+                Math.max(0, Math.min(255, (int) Math.round(alpha * 255d))));
+        }
+        return color;
     }
 
     /**

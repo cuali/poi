@@ -42,7 +42,9 @@ import org.apache.poi.xssf.XSSFTestDataSamples;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.Test;
+import org.openxmlformats.schemas.drawingml.x2006.chart.CTCatAx;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTChartSpace;
+import org.openxmlformats.schemas.drawingml.x2006.main.CTTextBody;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -620,6 +622,39 @@ class TestXDDFChart {
             }
             assertTrue(found, "c15:showLeaderLines extension not found");
         }
+    }
+
+    @Test
+    void testChartTextDefaultsFromTxPr() {
+        XDDFChart chart = newXDDFChart();
+
+        // the chart level defaults are written by Excel into the paragraph of chartSpace/txPr
+        CTTextBody txPr = chart.getCTChartSpace().addNewTxPr();
+        txPr.addNewBodyPr();
+        txPr.addNewP().addNewPPr().addNewDefRPr().setSz(1400);
+
+        // axis titles inherit them
+        XDDFCategoryAxis axis = chart.createCategoryAxis(AxisPosition.BOTTOM);
+        axis.setTitle("Category");
+        var titleRun = axis.getTitle().getBody().getParagraph(0).getTextRuns().get(0);
+        assertEquals(14.0, titleRun.getFontSize(), 0);
+
+        // ... and the chart level data labels, including their individual labels
+        XDDFBarChartData data = (XDDFBarChartData) chart.createData(ChartTypes.BAR, axis,
+            chart.createValueAxis(AxisPosition.LEFT));
+        var labelsRun = data.getOrCreateDataLabels().getOrCreateTextProperties()
+            .addNewParagraph().appendRegularRun("label");
+        assertEquals(14.0, labelsRun.getFontSize(), 0);
+
+        var labelRun = data.getOrCreateDataLabels().addDataLabel().getOrCreateTextProperties()
+            .addNewParagraph().appendRegularRun("label");
+        assertEquals(14.0, labelRun.getFontSize(), 0);
+
+        // an axis that isn't created by a chart has no chart level defaults
+        XDDFCategoryAxis standalone = new XDDFCategoryAxis(CTCatAx.Factory.newInstance());
+        standalone.setTitle("Category");
+        var standaloneRun = standalone.getTitle().getBody().getParagraph(0).getTextRuns().get(0);
+        assertEquals(11.0, standaloneRun.getFontSize(), 0); // the default font size
     }
 
     @Test

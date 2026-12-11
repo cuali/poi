@@ -20,6 +20,7 @@ package org.apache.poi.xddf.usermodel.chart;
 import org.apache.poi.util.Beta;
 import org.apache.poi.util.Internal;
 import org.apache.poi.xddf.usermodel.XDDFShapeProperties;
+import org.apache.poi.xddf.usermodel.text.TextContainer;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTTrendline;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTTrendlineType;
 
@@ -31,15 +32,27 @@ import org.openxmlformats.schemas.drawingml.x2006.chart.CTTrendlineType;
 @Beta
 public class XDDFTrendline {
     private final CTTrendline trendline;
+    private final TextContainer parent;
 
     @Internal
     public XDDFTrendline(CTTrendline trendline) {
+        this(trendline, null);
+    }
+
+    @Internal
+    public XDDFTrendline(CTTrendline trendline, TextContainer parent) {
         this.trendline = trendline;
+        this.parent = parent;
     }
 
     @Internal
     public static XDDFTrendline of(CTTrendline trendline) {
-        return trendline == null ? null : new XDDFTrendline(trendline);
+        return of(trendline, null);
+    }
+
+    @Internal
+    public static XDDFTrendline of(CTTrendline trendline, TextContainer parent) {
+        return trendline == null ? null : new XDDFTrendline(trendline, parent);
     }
 
     @Internal
@@ -186,7 +199,7 @@ public class XDDFTrendline {
      * @return the label of this trendline, or null if unset
      */
     public XDDFTrendlineLabel getTrendlineLabel() {
-        return XDDFTrendlineLabel.of(trendline.getTrendlineLbl());
+        return XDDFTrendlineLabel.of(trendline.getTrendlineLbl(), parent);
     }
 
     /**
@@ -195,7 +208,7 @@ public class XDDFTrendline {
     public XDDFTrendlineLabel getOrCreateTrendlineLabel() {
         return XDDFTrendlineLabel.of(trendline.isSetTrendlineLbl()
             ? trendline.getTrendlineLbl()
-            : trendline.addNewTrendlineLbl());
+            : trendline.addNewTrendlineLbl(), parent);
     }
 
     /**

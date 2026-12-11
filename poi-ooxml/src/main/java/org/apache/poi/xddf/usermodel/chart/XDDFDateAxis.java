@@ -107,7 +107,7 @@ public class XDDFDateAxis extends XDDFChartAxis {
      * @return the title of the axis, or null if unset
      */
     public XDDFTitle getTitle() {
-        return ctDateAx.isSetTitle() ? new XDDFTitle(null, ctDateAx.getTitle()) : null;
+        return ctDateAx.isSetTitle() ? new XDDFTitle(parent, ctDateAx.getTitle()) : null;
     }
 
     @Override
@@ -115,7 +115,7 @@ public class XDDFDateAxis extends XDDFChartAxis {
         if (!ctDateAx.isSetTitle()) {
             ctDateAx.addNewTitle();
         }
-        XDDFTitle title = new XDDFTitle(null, ctDateAx.getTitle());
+        XDDFTitle title = new XDDFTitle(parent, ctDateAx.getTitle());
         title.setOverlay(false);
         title.setText(text);
     }

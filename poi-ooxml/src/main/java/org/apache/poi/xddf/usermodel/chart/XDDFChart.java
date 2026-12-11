@@ -307,7 +307,7 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
      * @return the data table of the plot area, or null if none is set
      */
     public XDDFDataTable getDataTable() {
-        return XDDFDataTable.of(getCTPlotArea().getDTable());
+        return XDDFDataTable.of(getCTPlotArea().getDTable(), this);
     }
 
     /**
@@ -315,7 +315,7 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
      */
     public XDDFDataTable getOrCreateDataTable() {
         CTPlotArea plotArea = getCTPlotArea();
-        return new XDDFDataTable(plotArea.isSetDTable() ? plotArea.getDTable() : plotArea.addNewDTable());
+        return new XDDFDataTable(plotArea.isSetDTable() ? plotArea.getDTable() : plotArea.addNewDTable(), this);
     }
 
     /**
@@ -457,7 +457,7 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
         if (!getCTChart().isSetPivotFmts() || index < 0 || getCTChart().getPivotFmts().sizeOfPivotFmtArray() <= index) {
             return null;
         }
-        return new XDDFPivotFormat(getCTChart().getPivotFmts().getPivotFmtArray(index));
+        return new XDDFPivotFormat(getCTChart().getPivotFmts().getPivotFmtArray(index), this);
     }
 
     /**
@@ -470,7 +470,7 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
             : getCTChart().addNewPivotFmts();
         CTPivotFmt format = fmts.addNewPivotFmt();
         format.addNewIdx().setVal(index);
-        return new XDDFPivotFormat(format);
+        return new XDDFPivotFormat(format, this);
     }
 
     /**
@@ -588,21 +588,46 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
     @Override
     public <R> Optional<R> findDefinedParagraphProperty(Predicate<CTTextParagraphProperties> isSet,
         Function<CTTextParagraphProperties, R> getter, int level) {
-        // chart level text defaults are defined in chartSpace/txPr
-        CTTextBody body = getCTChartSpace() == null ? null : getCTChartSpace().getTxPr();
-        return body == null
-            ? Optional.empty()
-            : XDDFTextBody.findDefinedParagraphProperty(body, null, isSet, getter, level);
+        // chart level text defaults are defined in chartSpace/txPr: in its
+        // (single) default paragraph and in its list style
+        CTTextBody body = getTxPrBody();
+        if (body == null) {
+            return Optional.empty();
+        }
+        CTTextParagraphProperties props = getTxPrParagraphProperties(body);
+        if (props != null && isSet.test(props)) {
+            return Optional.ofNullable(getter.apply(props));
+        }
+        return XDDFTextBody.findDefinedParagraphProperty(body, null, isSet, getter, level);
     }
 
     @Override
     public <R> Optional<R> findDefinedRunProperty(Predicate<CTTextCharacterProperties> isSet,
         Function<CTTextCharacterProperties, R> getter, int level) {
-        // chart level text defaults are defined in chartSpace/txPr
-        CTTextBody body = getCTChartSpace() == null ? null : getCTChartSpace().getTxPr();
-        return body == null
-            ? Optional.empty()
-            : XDDFTextBody.findDefinedRunProperty(body, null, isSet, getter, level);
+        // chart level text defaults are defined in chartSpace/txPr: in its
+        // (single) default paragraph and in its list style
+        CTTextBody body = getTxPrBody();
+        if (body == null) {
+            return Optional.empty();
+        }
+        CTTextParagraphProperties props = getTxPrParagraphProperties(body);
+        CTTextCharacterProperties defRPr = props != null && props.isSetDefRPr() ? props.getDefRPr() : null;
+        if (defRPr != null && isSet.test(defRPr)) {
+            return Optional.ofNullable(getter.apply(defRPr));
+        }
+        return XDDFTextBody.findDefinedRunProperty(body, null, isSet, getter, level);
+    }
+
+    private CTTextBody getTxPrBody() {
+        return getCTChartSpace() == null ? null : getCTChartSpace().getTxPr();
+    }
+
+    private static CTTextParagraphProperties getTxPrParagraphProperties(CTTextBody body) {
+        if (body.sizeOfPArray() == 0) {
+            return null;
+        }
+        var paragraph = body.getPArray(0);
+        return paragraph.isSetPPr() ? paragraph.getPPr() : null;
     }
 
     public XDDFShapeProperties getOrAddShapeProperties() {
@@ -815,7 +840,9 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
         CTCatAx[] categories = plotArea.getCatAxArray();
         Map<Long, XDDFChartAxis> axesMap = new HashMap<>(categories.length);
         for (CTCatAx category : categories) {
-            axesMap.put(category.getAxId().getVal(), new XDDFCategoryAxis(category));
+            XDDFCategoryAxis axis = new XDDFCategoryAxis(category);
+            axis.setParent(this);
+            axesMap.put(category.getAxId().getVal(), axis);
         }
         return axesMap;
     }
@@ -825,7 +852,9 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
         CTValAx[] valAxes = plotArea.getValAxArray();
         Map<Long, XDDFValueAxis> axesMap = new HashMap<>(valAxes.length);
         for (CTValAx values : valAxes) {
-            axesMap.put(values.getAxId().getVal(), new XDDFValueAxis(values));
+            XDDFValueAxis axis = new XDDFValueAxis(values);
+            axis.setParent(this);
+            axesMap.put(values.getAxId().getVal(), axis);
         }
         return axesMap;
     }
@@ -861,6 +890,7 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
     }
 
     private void addAxis(XDDFChartAxis newAxis) {
+        newAxis.setParent(this);
         if (axes.size() == 1) {
             XDDFChartAxis axis = axes.get(0);
             axis.crossAxis(newAxis);
@@ -927,16 +957,24 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
 
     private void parseAxes() {
         for (CTCatAx catAx : getCTPlotArea().getCatAxArray()) {
-            axes.add(new XDDFCategoryAxis(catAx));
+            XDDFCategoryAxis axis = new XDDFCategoryAxis(catAx);
+            axis.setParent(this);
+            axes.add(axis);
         }
         for (CTDateAx dateAx : getCTPlotArea().getDateAxArray()) {
-            axes.add(new XDDFDateAxis(dateAx));
+            XDDFDateAxis axis = new XDDFDateAxis(dateAx);
+            axis.setParent(this);
+            axes.add(axis);
         }
         for (CTSerAx serAx : getCTPlotArea().getSerAxArray()) {
-            axes.add(new XDDFSeriesAxis(serAx));
+            XDDFSeriesAxis axis = new XDDFSeriesAxis(serAx);
+            axis.setParent(this);
+            axes.add(axis);
         }
         for (CTValAx valAx : getCTPlotArea().getValAxArray()) {
-            axes.add(new XDDFValueAxis(valAx));
+            XDDFValueAxis axis = new XDDFValueAxis(valAx);
+            axis.setParent(this);
+            axes.add(axis);
         }
     }
 

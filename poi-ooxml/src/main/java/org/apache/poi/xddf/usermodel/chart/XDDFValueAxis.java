@@ -104,7 +104,7 @@ public class XDDFValueAxis extends XDDFChartAxis {
      * @return the title of the axis, or null if unset
      */
     public XDDFTitle getTitle() {
-        return ctValAx.isSetTitle() ? new XDDFTitle(null, ctValAx.getTitle()) : null;
+        return ctValAx.isSetTitle() ? new XDDFTitle(parent, ctValAx.getTitle()) : null;
     }
 
     @Override
@@ -112,7 +112,7 @@ public class XDDFValueAxis extends XDDFChartAxis {
         if (!ctValAx.isSetTitle()) {
             ctValAx.addNewTitle();
         }
-        XDDFTitle title = new XDDFTitle(null, ctValAx.getTitle());
+        XDDFTitle title = new XDDFTitle(parent, ctValAx.getTitle());
         title.setOverlay(false);
         title.setText(text);
     }
@@ -254,7 +254,7 @@ public class XDDFValueAxis extends XDDFChartAxis {
      */
     public XDDFDisplayUnitsLabel getDisplayUnitsLabel() {
         return ctValAx.isSetDispUnits() && ctValAx.getDispUnits().isSetDispUnitsLbl()
-            ? XDDFDisplayUnitsLabel.of(ctValAx.getDispUnits().getDispUnitsLbl())
+            ? XDDFDisplayUnitsLabel.of(ctValAx.getDispUnits().getDispUnitsLbl(), parent)
             : null;
     }
 
@@ -265,7 +265,7 @@ public class XDDFValueAxis extends XDDFChartAxis {
         CTDispUnits dispUnits = ctValAx.isSetDispUnits() ? ctValAx.getDispUnits() : ctValAx.addNewDispUnits();
         return XDDFDisplayUnitsLabel.of(dispUnits.isSetDispUnitsLbl()
             ? dispUnits.getDispUnitsLbl()
-            : dispUnits.addNewDispUnitsLbl());
+            : dispUnits.addNewDispUnitsLbl(), parent);
     }
 
     /**

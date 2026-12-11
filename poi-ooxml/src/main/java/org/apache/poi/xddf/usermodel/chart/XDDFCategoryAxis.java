@@ -103,7 +103,7 @@ public class XDDFCategoryAxis extends XDDFChartAxis {
      * @return the title of the axis, or null if unset
      */
     public XDDFTitle getTitle() {
-        return ctCatAx.isSetTitle() ? new XDDFTitle(null, ctCatAx.getTitle()) : null;
+        return ctCatAx.isSetTitle() ? new XDDFTitle(parent, ctCatAx.getTitle()) : null;
     }
 
     @Override
@@ -111,7 +111,7 @@ public class XDDFCategoryAxis extends XDDFChartAxis {
         if (!ctCatAx.isSetTitle()) {
             ctCatAx.addNewTitle();
         }
-        XDDFTitle title = new XDDFTitle(null, ctCatAx.getTitle());
+        XDDFTitle title = new XDDFTitle(parent, ctCatAx.getTitle());
         title.setOverlay(false);
         title.setText(text);
     }

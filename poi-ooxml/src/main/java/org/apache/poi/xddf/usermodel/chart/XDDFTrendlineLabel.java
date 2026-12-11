@@ -20,6 +20,7 @@ package org.apache.poi.xddf.usermodel.chart;
 import org.apache.poi.util.Beta;
 import org.apache.poi.util.Internal;
 import org.apache.poi.xddf.usermodel.XDDFShapeProperties;
+import org.apache.poi.xddf.usermodel.text.TextContainer;
 import org.apache.poi.xddf.usermodel.text.XDDFTextBody;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTTrendlineLbl;
 
@@ -31,15 +32,27 @@ import org.openxmlformats.schemas.drawingml.x2006.chart.CTTrendlineLbl;
 @Beta
 public class XDDFTrendlineLabel {
     private final CTTrendlineLbl label;
+    private final TextContainer parent;
 
     @Internal
     public XDDFTrendlineLabel(CTTrendlineLbl label) {
+        this(label, null);
+    }
+
+    @Internal
+    public XDDFTrendlineLabel(CTTrendlineLbl label, TextContainer parent) {
         this.label = label;
+        this.parent = parent;
     }
 
     @Internal
     public static XDDFTrendlineLabel of(CTTrendlineLbl label) {
-        return label == null ? null : new XDDFTrendlineLabel(label);
+        return of(label, null);
+    }
+
+    @Internal
+    public static XDDFTrendlineLabel of(CTTrendlineLbl label, TextContainer parent) {
+        return label == null ? null : new XDDFTrendlineLabel(label, parent);
     }
 
     @Internal
@@ -100,10 +113,10 @@ public class XDDFTrendlineLabel {
     }
 
     public XDDFTextBody getTextProperties() {
-        return label.isSetTxPr() ? new XDDFTextBody(null, label.getTxPr()) : null;
+        return label.isSetTxPr() ? new XDDFTextBody(parent, label.getTxPr()) : null;
     }
 
     public XDDFTextBody getOrCreateTextProperties() {
-        return new XDDFTextBody(null, label.isSetTxPr() ? label.getTxPr() : label.addNewTxPr());
+        return new XDDFTextBody(parent, label.isSetTxPr() ? label.getTxPr() : label.addNewTxPr());
     }
 }

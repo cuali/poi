@@ -422,6 +422,20 @@ public abstract class XSLFShape implements Shape<XSLFShape,XSLFTextParagraph> {
             return true;
         }
 
+        return fetchInheritedShapeProperty(visitor);
+    }
+
+    /**
+     * Like {@link #fetchShapeProperty(PropertyFetcher)} but without trying
+     * this shape itself. Used when the properties of this shape have already
+     * been consulted, e.g. by its text body.
+     *
+     * @param visitor the object that collects the desired property
+     * @return true if the property was fetched
+     */
+    @SuppressWarnings("WeakerAccess")
+    @Internal
+    public boolean fetchInheritedShapeProperty(PropertyFetcher<?> visitor) {
         final CTPlaceholder ph = getPlaceholderDetails().getCTPlaceholder(false);
         if (ph == null) {
             return false;

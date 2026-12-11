@@ -82,10 +82,11 @@ public class XDDFColorSystemDefined extends XDDFColor {
     }
 
     public Color toAWTColor() {
-        if (color.isSetLastClr()) {
-            byte[] last = color.getLastClr();
+        byte[] last = color.isSetLastClr() ? color.getLastClr() : null;
+        if (last != null && last.length >= 3) {
             return new Color(0xFF & last[0], 0xFF & last[1], 0xFF & last[2]);
         }
+        // fall back to the preset of the system color for a missing or malformed last color
         org.apache.poi.sl.usermodel.PresetColor preset =
             org.apache.poi.sl.usermodel.PresetColor.valueOfOoxmlId(color.getVal().toString());
         return (preset != null && preset.color != null) ? preset.color : Color.black;

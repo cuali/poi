@@ -17,6 +17,8 @@
 package org.apache.poi.xslf.usermodel;
 
 import java.awt.Color;
+import java.util.IdentityHashMap;
+import java.util.Map;
 
 import org.apache.logging.log4j.Logger;
 import org.apache.poi.common.usermodel.fonts.FontCharset;
@@ -97,10 +99,20 @@ public class XSLFTextRun extends XDDFTextRun implements TextRun, HighlightColorS
     public PaintStyle getFontColor() {
         XSLFShape shape = getParagraph().getParentShape();
         final boolean hasPlaceholder = shape.getPlaceholder() != null;
+        // the predicate and the getter are both evaluated for a candidate, cache per properties instance
+        Map<CTTextCharacterProperties, PaintStyle> cache = new IdentityHashMap<>();
         return findDefinedProperty(
-                props -> fetchFontColor(props, shape, hasPlaceholder) != null,
-                props -> fetchFontColor(props, shape, hasPlaceholder))
+                props -> fetchFontColorCached(cache, props, shape, hasPlaceholder) != null,
+                props -> fetchFontColorCached(cache, props, shape, hasPlaceholder))
             .orElse(null);
+    }
+
+    private static PaintStyle fetchFontColorCached(Map<CTTextCharacterProperties, PaintStyle> cache,
+            CTTextCharacterProperties props, XSLFShape shape, boolean hasPlaceholder) {
+        if (!cache.containsKey(props)) {
+            cache.put(props, fetchFontColor(props, shape, hasPlaceholder));
+        }
+        return cache.get(props);
     }
 
     private static PaintStyle fetchFontColor(CTTextCharacterProperties props, XSLFShape shape, boolean hasPlaceholder) {
@@ -131,10 +143,20 @@ public class XSLFTextRun extends XDDFTextRun implements TextRun, HighlightColorS
     @Override
     public PaintStyle getHighlightColor() {
         XSLFShape shape = getParagraph().getParentShape();
+        // the predicate and the getter are both evaluated for a candidate, cache per properties instance
+        Map<CTTextCharacterProperties, PaintStyle> cache = new IdentityHashMap<>();
         return findDefinedProperty(
-                props -> fetchHighlightColor(props, shape) != null,
-                props -> fetchHighlightColor(props, shape))
+                props -> fetchHighlightColorCached(cache, props, shape) != null,
+                props -> fetchHighlightColorCached(cache, props, shape))
             .orElse(null);
+    }
+
+    private static PaintStyle fetchHighlightColorCached(Map<CTTextCharacterProperties, PaintStyle> cache,
+            CTTextCharacterProperties props, XSLFShape shape) {
+        if (!cache.containsKey(props)) {
+            cache.put(props, fetchHighlightColor(props, shape));
+        }
+        return cache.get(props);
     }
 
     private static PaintStyle fetchHighlightColor(CTTextCharacterProperties props, XSLFShape shape) {
