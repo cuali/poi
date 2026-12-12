@@ -17,6 +17,8 @@
 
 package org.apache.poi.xssf.usermodel;
 
+import java.awt.Color;
+
 import org.apache.poi.ss.usermodel.Shape;
 import org.apache.poi.xddf.usermodel.PresetLineDash;
 import org.apache.poi.xddf.usermodel.XDDFColor;
@@ -107,7 +109,7 @@ public abstract class XSSFShape implements Shape {
         XDDFShapeProperties props = getDrawingShapeProperties();
         if (props != null) {
             props.setFillProperties(new XDDFSolidFillProperties(
-                XDDFColor.from(new byte[]{(byte) red, (byte) green, (byte) blue})));
+                XDDFColor.from(new Color(red, green, blue))));
         }
     }
 
@@ -117,7 +119,7 @@ public abstract class XSSFShape implements Shape {
         if (props != null) {
             XDDFLineProperties ln = props.getOrCreateLineProperties();
             ln.setFillProperties(new XDDFSolidFillProperties(
-                XDDFColor.from(new byte[]{(byte) red, (byte) green, (byte) blue})));
+                XDDFColor.from(new Color(red, green, blue))));
         }
     }
 

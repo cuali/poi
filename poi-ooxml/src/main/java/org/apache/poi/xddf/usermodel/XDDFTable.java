@@ -378,27 +378,23 @@ public class XDDFTable implements Iterable<XDDFTableRow> {
 
     private void applyToRow(int rowIdx, int firstCol, int lastCol, XDDFTableCellProperties.Edge edge,
             BiConsumer<XDDFTableCellProperties, XDDFTableCellProperties.Edge> action) {
-        if (rowIdx < 0 || getRowCount() <= rowIdx) {
-            return;
-        }
         for (int colIdx = firstCol; colIdx <= lastCol; colIdx++) {
-            XDDFTableCell cell = getCell(rowIdx, colIdx);
-            if (cell != null) {
-                action.accept(cell.getOrCreateProperties(), edge);
-            }
+            applyToCell(rowIdx, colIdx, edge, action);
         }
     }
 
     private void applyToColumn(int colIdx, int firstRow, int lastRow, XDDFTableCellProperties.Edge edge,
             BiConsumer<XDDFTableCellProperties, XDDFTableCellProperties.Edge> action) {
-        if (colIdx < 0) {
-            return;
-        }
         for (int rowIdx = firstRow; rowIdx <= lastRow; rowIdx++) {
-            XDDFTableCell cell = getCell(rowIdx, colIdx);
-            if (cell != null) {
-                action.accept(cell.getOrCreateProperties(), edge);
-            }
+            applyToCell(rowIdx, colIdx, edge, action);
+        }
+    }
+
+    private void applyToCell(int rowIdx, int colIdx, XDDFTableCellProperties.Edge edge,
+            BiConsumer<XDDFTableCellProperties, XDDFTableCellProperties.Edge> action) {
+        XDDFTableCell cell = getCell(rowIdx, colIdx);
+        if (cell != null) {
+            action.accept(cell.getOrCreateProperties(), edge);
         }
     }
 }

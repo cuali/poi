@@ -17,6 +17,9 @@
 
 package org.apache.poi.xddf.usermodel.chart;
 
+import java.util.Arrays;
+import java.util.List;
+
 import org.apache.poi.util.Beta;
 import org.apache.poi.util.Internal;
 import org.apache.poi.xddf.usermodel.XDDFShapeProperties;
@@ -53,6 +56,17 @@ public class XDDFTrendline {
     @Internal
     public static XDDFTrendline of(CTTrendline trendline, TextContainer parent) {
         return trendline == null ? null : new XDDFTrendline(trendline, parent);
+    }
+
+    /**
+     * Wraps the trendlines of a chart element.
+     *
+     * @param trendlines the trendlines
+     * @param parent the parent text container, may be null
+     * @return the wrapped trendlines
+     */
+    static List<XDDFTrendline> list(CTTrendline[] trendlines, TextContainer parent) {
+        return Arrays.stream(trendlines).map(trendline -> of(trendline, parent)).toList();
     }
 
     @Internal

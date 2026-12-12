@@ -122,7 +122,7 @@ public class XSLFTextRun extends XDDFTextRun implements TextRun, HighlightColorS
             phClr = style.getFontReference().getXmlObject().getSchemeClr();
         }
 
-        XDDFFillProperties fill = XDDFFillProperties.of(props);
+        XDDFFillProperties fill = XDDFFillProperties.forContainer(props);
         XSLFSheet sheet = shape.getSheet();
         PackagePart pp = sheet.getPackagePart();
         XSLFTheme theme = sheet.getTheme();

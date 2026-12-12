@@ -314,7 +314,7 @@ public abstract class XSLFSimpleShape extends XSLFShape
             @Override
             public boolean fetch(XSLFShape shape) {
                 XDDFLineProperties ln = getLn(shape, false);
-                XDDFFillProperties fill = ln == null ? null : XDDFFillProperties.of(ln.getXmlObject());
+                XDDFFillProperties fill = ln == null ? null : XDDFFillProperties.forContainer(ln.getXmlObject());
 
                 if (fill instanceof XDDFNoFillProperties) {
                     setValue(null);
@@ -360,7 +360,7 @@ public abstract class XSLFSimpleShape extends XSLFShape
 
                 XDDFLineProperties props = theme.getDrawingTheme().getThemeElements().getFormatScheme()
                     .getLineStyleList().getLine(idx - 1);
-                XDDFFillProperties fill = XDDFFillProperties.of(props.getXmlObject());
+                XDDFFillProperties fill = XDDFFillProperties.forContainer(props.getXmlObject());
                 return selectPaint(fill, phClr, pp, theme, hasPlaceholder);
             }
         };

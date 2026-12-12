@@ -263,7 +263,7 @@ public abstract class XSLFShape implements Shape<XSLFShape,XSLFTextParagraph> {
      * @return the fill of the shape properties, or null if none is set
      */
     protected XDDFFillProperties getShapeFillProperties() {
-        return XDDFFillProperties.of(getShapeProperties());
+        return XDDFFillProperties.forContainer(getShapeProperties());
     }
 
     /**
@@ -574,7 +574,7 @@ public abstract class XSLFShape implements Shape<XSLFShape,XSLFTextParagraph> {
         XDDFFillProperties fill = null;
         try (XmlCursor cur = styleLst.newCursor()) {
             if (cur.toChild(Math.toIntExact(childIdx))) {
-                fill = XDDFFillProperties.of(cur.getObject());
+                fill = XDDFFillProperties.forContainer(cur.getObject());
             }
         }
 

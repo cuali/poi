@@ -21,15 +21,18 @@ import org.apache.poi.util.Beta;
 import org.apache.poi.util.Internal;
 import org.apache.xmlbeans.XmlObject;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTBlipFillProperties;
+import org.openxmlformats.schemas.drawingml.x2006.main.CTFillOverlayEffect;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTFillProperties;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTGradientFillProperties;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTGroupFillProperties;
+import org.openxmlformats.schemas.drawingml.x2006.main.CTGroupShapeProperties;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTLineProperties;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTNoFillProperties;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTPatternFillProperties;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTShapeProperties;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTSolidColorFillProperties;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTableCellProperties;
+import org.openxmlformats.schemas.drawingml.x2006.main.CTTableProperties;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTextCharacterProperties;
 
 @Beta
@@ -44,96 +47,47 @@ public interface XDDFFillProperties {
      * Wraps the fill of a schema type that contains an {@code EG_FillProperties}
      * choice group or a single fill element.
      * <p>
-     * The fill variants are checked in the order solid, gradient,
-     * blip/picture, pattern, group, no fill. For well formed documents only
-     * one variant is set.
+     * The instantiation of the fill variants of a container is delegated to
+     * {@link XDDFFillChoice}. For well formed documents only one variant is set.
      *
-     * @param fill the schema object containing the fill
+     * @param container the schema object containing the fill
      * @return the wrapped fill, or null if no fill is set or the type isn't supported
      */
     @Internal
-    static XDDFFillProperties of(XmlObject fill) {
-        if (fill == null) {
+    static XDDFFillProperties forContainer(XmlObject container) {
+        if (container == null) {
             return null;
         }
-        if (fill instanceof CTNoFillProperties noFill) {
+        if (container instanceof CTShapeProperties props) {
+            return XDDFFillChoice.get(props);
+        } else if (container instanceof CTGroupShapeProperties props) {
+            return XDDFFillChoice.get(props);
+        } else if (container instanceof CTFillOverlayEffect effect) {
+            return XDDFFillChoice.get(effect);
+        } else if (container instanceof CTTableProperties props) {
+            return XDDFFillChoice.get(props);
+        } else if (container instanceof CTTableCellProperties props) {
+            return XDDFFillChoice.get(props);
+        } else if (container instanceof CTFillProperties props) {
+            return XDDFFillChoice.get(props);
+        } else if (container instanceof CTTextCharacterProperties props) {
+            return XDDFFillChoice.get(props);
+        } else if (container instanceof CTLineProperties props) {
+            return XDDFFillChoice.get(props);
+        }
+        // a bare fill choice element, e.g. <a:srgbClr> or <a:noFill>
+        if (container instanceof CTNoFillProperties noFill) {
             return new XDDFNoFillProperties(noFill);
-        } else if (fill instanceof CTSolidColorFillProperties solidFill) {
+        } else if (container instanceof CTSolidColorFillProperties solidFill) {
             return new XDDFSolidFillProperties(solidFill);
-        } else if (fill instanceof CTGradientFillProperties gradFill) {
+        } else if (container instanceof CTGradientFillProperties gradFill) {
             return new XDDFGradientFillProperties(gradFill);
-        } else if (fill instanceof CTBlipFillProperties blipFill) {
+        } else if (container instanceof CTBlipFillProperties blipFill) {
             return new XDDFPictureFillProperties(blipFill);
-        } else if (fill instanceof CTPatternFillProperties pattFill) {
+        } else if (container instanceof CTPatternFillProperties pattFill) {
             return new XDDFPatternFillProperties(pattFill);
-        } else if (fill instanceof CTGroupFillProperties grpFill) {
+        } else if (container instanceof CTGroupFillProperties grpFill) {
             return new XDDFGroupFillProperties(grpFill);
-        } else if (fill instanceof CTShapeProperties shape) {
-            if (shape.isSetSolidFill()) {
-                return new XDDFSolidFillProperties(shape.getSolidFill());
-            } else if (shape.isSetGradFill()) {
-                return new XDDFGradientFillProperties(shape.getGradFill());
-            } else if (shape.isSetBlipFill()) {
-                return new XDDFPictureFillProperties(shape.getBlipFill());
-            } else if (shape.isSetPattFill()) {
-                return new XDDFPatternFillProperties(shape.getPattFill());
-            } else if (shape.isSetGrpFill()) {
-                return new XDDFGroupFillProperties(shape.getGrpFill());
-            } else if (shape.isSetNoFill()) {
-                return new XDDFNoFillProperties(shape.getNoFill());
-            }
-        } else if (fill instanceof CTTableCellProperties cell) {
-            if (cell.isSetSolidFill()) {
-                return new XDDFSolidFillProperties(cell.getSolidFill());
-            } else if (cell.isSetGradFill()) {
-                return new XDDFGradientFillProperties(cell.getGradFill());
-            } else if (cell.isSetBlipFill()) {
-                return new XDDFPictureFillProperties(cell.getBlipFill());
-            } else if (cell.isSetPattFill()) {
-                return new XDDFPatternFillProperties(cell.getPattFill());
-            } else if (cell.isSetGrpFill()) {
-                return new XDDFGroupFillProperties(cell.getGrpFill());
-            } else if (cell.isSetNoFill()) {
-                return new XDDFNoFillProperties(cell.getNoFill());
-            }
-        } else if (fill instanceof CTTextCharacterProperties text) {
-            if (text.isSetSolidFill()) {
-                return new XDDFSolidFillProperties(text.getSolidFill());
-            } else if (text.isSetGradFill()) {
-                return new XDDFGradientFillProperties(text.getGradFill());
-            } else if (text.isSetBlipFill()) {
-                return new XDDFPictureFillProperties(text.getBlipFill());
-            } else if (text.isSetPattFill()) {
-                return new XDDFPatternFillProperties(text.getPattFill());
-            } else if (text.isSetGrpFill()) {
-                return new XDDFGroupFillProperties(text.getGrpFill());
-            } else if (text.isSetNoFill()) {
-                return new XDDFNoFillProperties(text.getNoFill());
-            }
-        } else if (fill instanceof CTFillProperties fillProps) {
-            if (fillProps.isSetSolidFill()) {
-                return new XDDFSolidFillProperties(fillProps.getSolidFill());
-            } else if (fillProps.isSetGradFill()) {
-                return new XDDFGradientFillProperties(fillProps.getGradFill());
-            } else if (fillProps.isSetBlipFill()) {
-                return new XDDFPictureFillProperties(fillProps.getBlipFill());
-            } else if (fillProps.isSetPattFill()) {
-                return new XDDFPatternFillProperties(fillProps.getPattFill());
-            } else if (fillProps.isSetGrpFill()) {
-                return new XDDFGroupFillProperties(fillProps.getGrpFill());
-            } else if (fillProps.isSetNoFill()) {
-                return new XDDFNoFillProperties(fillProps.getNoFill());
-            }
-        } else if (fill instanceof CTLineProperties line) {
-            if (line.isSetSolidFill()) {
-                return new XDDFSolidFillProperties(line.getSolidFill());
-            } else if (line.isSetGradFill()) {
-                return new XDDFGradientFillProperties(line.getGradFill());
-            } else if (line.isSetPattFill()) {
-                return new XDDFPatternFillProperties(line.getPattFill());
-            } else if (line.isSetNoFill()) {
-                return new XDDFNoFillProperties(line.getNoFill());
-            }
         }
         return null;
     }

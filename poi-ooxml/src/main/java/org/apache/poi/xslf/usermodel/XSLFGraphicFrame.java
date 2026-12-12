@@ -250,7 +250,7 @@ public class XSLFGraphicFrame extends XSLFShape implements GraphicalFrame<XSLFSh
                 // duplicate the blip fill if set
                 CTChartSpace chartSpaceCopy = chartCopy.getCTChartSpace();
                 if (chartSpaceCopy != null) {
-                    XDDFFillProperties fill = XDDFFillProperties.of(chartSpaceCopy.getSpPr());
+                    XDDFFillProperties fill = XDDFFillProperties.forContainer(chartSpaceCopy.getSpPr());
                     if (fill instanceof XDDFPictureFillProperties pictureFill) {
                         XDDFPicture picture = pictureFill.getPicture();
                         String blipId = picture.getEmbedId();

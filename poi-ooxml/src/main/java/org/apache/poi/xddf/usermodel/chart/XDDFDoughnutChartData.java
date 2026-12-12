@@ -63,7 +63,7 @@ public class XDDFDoughnutChartData extends XDDFChartData {
      * @return the chart level data labels, creating them if necessary
      */
     public XDDFDataLabels getOrCreateDataLabels() {
-        return XDDFDataLabels.of(chart.isSetDLbls() ? chart.getDLbls() : chart.addNewDLbls(), parent);
+        return XDDFDataLabels.getOrCreate(chart.isSetDLbls(), chart::getDLbls, chart::addNewDLbls, parent);
     }
 
 
@@ -200,7 +200,7 @@ public class XDDFDoughnutChartData extends XDDFChartData {
          * @return the data labels of this series, creating them if necessary
          */
         public XDDFDataLabels getOrCreateDataLabels() {
-            return XDDFDataLabels.of(series.isSetDLbls() ? series.getDLbls() : series.addNewDLbls(), XDDFDoughnutChartData.this.parent);
+            return XDDFDataLabels.getOrCreate(series.isSetDLbls(), series::getDLbls, series::addNewDLbls, XDDFDoughnutChartData.this.parent);
         }
 
         @Override

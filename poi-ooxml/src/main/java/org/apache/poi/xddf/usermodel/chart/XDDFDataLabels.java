@@ -20,6 +20,7 @@ package org.apache.poi.xddf.usermodel.chart;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Supplier;
 
 import org.apache.poi.util.Beta;
 import org.apache.poi.util.Internal;
@@ -65,6 +66,20 @@ public class XDDFDataLabels {
     @Internal
     public static XDDFDataLabels of(CTDLbls labels, TextContainer parent) {
         return labels == null ? null : new XDDFDataLabels(labels, parent);
+    }
+
+    /**
+     * Wraps the data labels of a chart element, creating them if necessary.
+     *
+     * @param isSet whether the data labels are set
+     * @param getter the getter of the data labels
+     * @param creator the creator of the data labels
+     * @param parent the parent text container, may be null
+     * @return the wrapped data labels
+     */
+    static XDDFDataLabels getOrCreate(boolean isSet, Supplier<CTDLbls> getter, Supplier<CTDLbls> creator,
+            TextContainer parent) {
+        return of(isSet ? getter.get() : creator.get(), parent);
     }
 
     @Internal

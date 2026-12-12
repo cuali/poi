@@ -95,7 +95,7 @@ public class XDDFAreaChartData extends XDDFChartData {
      * @return the chart level data labels, creating them if necessary
      */
     public XDDFDataLabels getOrCreateDataLabels() {
-        return XDDFDataLabels.of(chart.isSetDLbls() ? chart.getDLbls() : chart.addNewDLbls(), parent);
+        return XDDFDataLabels.getOrCreate(chart.isSetDLbls(), chart::getDLbls, chart::addNewDLbls, parent);
     }
 
 
@@ -201,14 +201,14 @@ public class XDDFAreaChartData extends XDDFChartData {
          * @return the data labels of this series, creating them if necessary
          */
         public XDDFDataLabels getOrCreateDataLabels() {
-            return XDDFDataLabels.of(series.isSetDLbls() ? series.getDLbls() : series.addNewDLbls(), XDDFAreaChartData.this.parent);
+            return XDDFDataLabels.getOrCreate(series.isSetDLbls(), series::getDLbls, series::addNewDLbls, XDDFAreaChartData.this.parent);
         }
 
         /**
          * @return the trendlines of this series
          */
         public List<XDDFTrendline> getTrendlines() {
-            return Arrays.stream(series.getTrendlineArray()).map(t -> XDDFTrendline.of(t, XDDFAreaChartData.this.parent)).toList();
+            return XDDFTrendline.list(series.getTrendlineArray(), XDDFAreaChartData.this.parent);
         }
 
         /**

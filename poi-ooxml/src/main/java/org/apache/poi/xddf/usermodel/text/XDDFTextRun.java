@@ -39,7 +39,6 @@ import org.apache.poi.util.Units;
 import org.apache.poi.xddf.usermodel.XDDFColor;
 import org.apache.poi.xddf.usermodel.XDDFFillProperties;
 import org.apache.poi.xddf.usermodel.XDDFLineProperties;
-import org.apache.poi.xddf.usermodel.XDDFPositiveFixedPercentage;
 import org.apache.poi.xddf.usermodel.XDDFSolidFillProperties;
 import org.apache.xmlbeans.XmlObject;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTRegularTextRun;
@@ -967,14 +966,7 @@ public class XDDFTextRun {
         if (color == null) {
             return;
         }
-        XDDFSolidFillProperties props = new XDDFSolidFillProperties(
-            XDDFColor.from(new byte[]{(byte) color.getRed(), (byte) color.getGreen(), (byte) color.getBlue()}));
-        if (color.getAlpha() < 255) {
-            // keep the opacity, DrawingML stores the alpha as a fraction between 0 and 1
-            XDDFPositiveFixedPercentage.of(props.getXmlObject().getSrgbClr().addNewAlpha())
-                .setValue(color.getAlpha() / 255.0d);
-        }
-        setFillProperties(props);
+        setFillProperties(new XDDFSolidFillProperties(XDDFColor.from(color)));
     }
 
     /**
