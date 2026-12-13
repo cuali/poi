@@ -17,6 +17,7 @@
 
 package org.apache.poi.xslf.usermodel;
 
+import org.apache.poi.ooxml.OOXMLNamespaces;
 import org.apache.poi.ooxml.POIXMLDocumentPart;
 import org.apache.poi.util.Beta;
 import org.apache.xmlbeans.XmlObject;
@@ -74,7 +75,7 @@ import java.util.List;
 @Beta
 public class XSLFDiagram extends XSLFGraphicFrame {
 
-    public static final String DRAWINGML_DIAGRAM_URI = "http://schemas.openxmlformats.org/drawingml/2006/diagram";
+    public static final String DRAWINGML_DIAGRAM_URI = OOXMLNamespaces.NS_DRAWINGML_DIAGRAM;
     private final String _dataModelId;
     private final XSLFDiagramDrawing _drawing;
     private final XSLFDiagramGroupShape _groupShape;

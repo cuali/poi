@@ -25,6 +25,7 @@ import java.awt.geom.Rectangle2D;
 import javax.xml.namespace.QName;
 import javax.xml.stream.XMLStreamReader;
 
+import org.apache.poi.ooxml.OOXMLNamespaces;
 import org.apache.poi.ooxml.util.XPathHelper;
 import org.apache.poi.openxml4j.opc.PackagePart;
 import org.apache.poi.sl.draw.DrawFactory;
@@ -67,9 +68,6 @@ import org.openxmlformats.schemas.presentationml.x2006.main.CTPlaceholder;
 import org.openxmlformats.schemas.presentationml.x2006.main.CTShape;
 import org.openxmlformats.schemas.presentationml.x2006.main.STPlaceholderType;
 
-import static org.apache.poi.xssf.usermodel.XSSFRelation.NS_DRAWINGML;
-import static org.apache.poi.xssf.usermodel.XSSFRelation.NS_PRESENTATIONML;
-
 /**
  * Base super-class class for all shapes in PresentationML
  */
@@ -81,8 +79,19 @@ public abstract class XSLFShape implements Shape<XSLFShape,XSLFTextParagraph> {
         T parse(XMLStreamReader reader) throws XmlException;
     }
 
-    static final String DML_NS = NS_DRAWINGML;
-    static final String PML_NS = NS_PRESENTATIONML;
+    /**
+     * @deprecated use {@link OOXMLNamespaces#NS_DRAWINGML}
+     */
+    @Deprecated
+    @Removal(version = "8.0.0")
+    static final String DML_NS = OOXMLNamespaces.NS_DRAWINGML;
+
+    /**
+     * @deprecated use {@link OOXMLNamespaces#NS_PRESENTATIONML}
+     */
+    @Deprecated
+    @Removal(version = "8.0.0")
+    static final String PML_NS = OOXMLNamespaces.NS_PRESENTATIONML;
 
     private static final QName[] NV_CONTAINER = {
         new QName(PML_NS, "nvSpPr"),
@@ -349,7 +358,7 @@ public abstract class XSLFShape implements Shape<XSLFShape,XSLFTextParagraph> {
             if (cur.toChild(namespace, nodename)) {
                 child = (T)cur.getObject();
             }
-            if (cur.toChild(XSLFRelation.NS_DRAWINGML, nodename)) {
+            if (cur.toChild(OOXMLNamespaces.NS_DRAWINGML, nodename)) {
                 child = (T)cur.getObject();
             }
         }

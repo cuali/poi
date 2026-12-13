@@ -22,18 +22,10 @@ import java.util.HashMap;
 import java.util.Map;
 
 import org.apache.poi.openxml4j.opc.PackageNamespaces;
-import org.apache.poi.xssf.usermodel.XSSFRelation;
 import org.apache.xmlbeans.XmlOptions;
 
 public class POIXMLTypeLoader {
 
-    // TODO: Do these have a good home like o.a.p.openxml4j.opc.PackageNamespaces and PackageRelationshipTypes?
-    // These constants should be common to all of POI and easy to use by other applications such as Tika
-    private static final String MS_OFFICE_URN = "urn:schemas-microsoft-com:office:office";
-    private static final String MS_EXCEL_URN = "urn:schemas-microsoft-com:office:excel";
-    private static final String MS_WORD_URN = "urn:schemas-microsoft-com:office:word";
-    private static final String MS_VML_URN = "urn:schemas-microsoft-com:vml";
-    
     public static final XmlOptions DEFAULT_XML_OPTIONS;
     static {
         DEFAULT_XML_OPTIONS = new XmlOptions();
@@ -57,23 +49,23 @@ public class POIXMLTypeLoader {
         // DEFAULT_XML_OPTIONS.setUnsynchronized();
 
         Map<String, String> map = new HashMap<>();
-        map.put(XSSFRelation.NS_DRAWINGML, "a");
-        map.put("http://schemas.openxmlformats.org/drawingml/2006/chart", "c");
-        map.put("http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing", "wp");
+        map.put(OOXMLNamespaces.NS_DRAWINGML, "a");
+        map.put(OOXMLNamespaces.NS_CHART, "c");
+        map.put(OOXMLNamespaces.NS_DRAWINGML_WORDPROCESSING_DRAWING, "wp");
         map.put(PackageNamespaces.MARKUP_COMPATIBILITY, "ve");
-        map.put("http://schemas.openxmlformats.org/officeDocument/2006/math", "m");
-        map.put("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "r");
-        map.put("http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes", "vt");
-        map.put(XSSFRelation.NS_PRESENTATIONML, "p");
-        map.put(XSSFRelation.NS_WORDPROCESSINGML, "w");
-        map.put("http://schemas.microsoft.com/office/word/2006/wordml", "wne");
-        map.put(MS_OFFICE_URN, "o");
-        map.put(MS_EXCEL_URN, "x");
-        map.put(MS_WORD_URN, "w10");
-        map.put(MS_VML_URN, "v");
-        map.put("http://schemas.microsoft.com/office/word/2010/wordml", "w14");
-        map.put("http://schemas.microsoft.com/office/word/2012/wordml", "w15");
-        map.put("http://schemas.microsoft.com/office/drawing/2012/chart", "c15");
+        map.put(OOXMLNamespaces.NS_OFFICE_DOCUMENT_MATH, "m");
+        map.put(OOXMLNamespaces.NS_OFFICE_DOCUMENT_RELATIONSHIPS, "r");
+        map.put(OOXMLNamespaces.NS_OFFICE_DOCUMENT_DOC_PROPS_VTYPES, "vt");
+        map.put(OOXMLNamespaces.NS_PRESENTATIONML, "p");
+        map.put(OOXMLNamespaces.NS_WORDPROCESSINGML, "w");
+        map.put(MicrosoftNamespaces.NS_WORD_2006_WORDML, "wne");
+        map.put(MicrosoftNamespaces.URN_OFFICE, "o");
+        map.put(MicrosoftNamespaces.URN_EXCEL, "x");
+        map.put(MicrosoftNamespaces.URN_WORD, "w10");
+        map.put(MicrosoftNamespaces.URN_VML, "v");
+        map.put(MicrosoftNamespaces.NS_WORD_2010_WORDML, "w14");
+        map.put(MicrosoftNamespaces.NS_WORD_2012_WORDML, "w15");
+        map.put(MicrosoftNamespaces.NS_DRAWING_2012_CHART, "c15");
         DEFAULT_XML_OPTIONS.setSaveSuggestedPrefixes(Collections.unmodifiableMap(map));
     }
 }

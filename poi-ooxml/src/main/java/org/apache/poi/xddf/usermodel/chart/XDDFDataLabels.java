@@ -22,6 +22,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.Supplier;
 
+import org.apache.poi.ooxml.MicrosoftNamespaces;
 import org.apache.poi.util.Beta;
 import org.apache.poi.util.Internal;
 import org.apache.poi.xddf.usermodel.XDDFShapeProperties;
@@ -267,7 +268,7 @@ public class XDDFDataLabels {
     }
 
     private static final QName SHOW_DATA_LABELS_RANGE_QNAME = new QName(
-        "http://schemas.microsoft.com/office/drawing/2012/chart", "showDataLabelsRange");
+        MicrosoftNamespaces.NS_DRAWING_2012_CHART, "showDataLabelsRange");
 
     /**
      * @return the range whose values are used as data labels, or null if not set

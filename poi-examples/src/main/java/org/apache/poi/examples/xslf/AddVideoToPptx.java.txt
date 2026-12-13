@@ -151,7 +151,7 @@ public class AddVideoToPptx {
 
         // add video shape
         PackagePartName partName = videoPart.getPartName();
-        PackageRelationship prsEmbed1 = slide1.getPackagePart().addRelationship(partName, TargetMode.INTERNAL, "http://schemas.microsoft.com/office/2007/relationships/media");
+        PackageRelationship prsEmbed1 = slide1.getPackagePart().addRelationship(partName, TargetMode.INTERNAL, PackageRelationshipTypes.MEDIA);
         PackageRelationship prsExec1 = slide1.getPackagePart().addRelationship(partName, TargetMode.INTERNAL, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/video");
         CTPicture xpic1 = (CTPicture)pic1.getXmlObject();
         CTHyperlink link1 = xpic1.getNvPicPr().getCNvPr().addNewHlinkClick();
@@ -164,7 +164,7 @@ public class AddVideoToPptx {
         CTExtension ext = nvPr.addNewExtLst().addNewExt();
         // see http://msdn.microsoft.com/en-us/library/dd950140(v=office.12).aspx
         ext.setUri("{DAA4B4D4-6D71-4841-9C94-3DE7FCFB9230}");
-        String p14Ns = "http://schemas.microsoft.com/office/powerpoint/2010/main";
+        String p14Ns = MicrosoftNamespaces.NS_POWERPOINT_2010_MAIN;
 
         try (XmlCursor cur = ext.newCursor()) {
             cur.toEndToken();

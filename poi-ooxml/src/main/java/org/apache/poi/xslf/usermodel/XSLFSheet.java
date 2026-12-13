@@ -18,7 +18,7 @@ package org.apache.poi.xslf.usermodel;
 
 import static org.apache.logging.log4j.util.Unbox.box;
 import static org.apache.poi.ooxml.POIXMLTypeLoader.DEFAULT_XML_OPTIONS;
-import static org.apache.poi.xssf.usermodel.XSSFRelation.NS_PRESENTATIONML;
+import static org.apache.poi.ooxml.OOXMLNamespaces.NS_PRESENTATIONML;
 
 import java.awt.*;
 import java.awt.geom.Rectangle2D;
@@ -40,6 +40,7 @@ import javax.xml.namespace.QName;
 import com.zaxxer.sparsebits.SparseBitSet;
 import org.apache.logging.log4j.Logger;
 import org.apache.poi.logging.PoiLogManager;
+import org.apache.poi.ooxml.OOXMLNamespaces;
 import org.apache.poi.ooxml.POIXMLDocument;
 import org.apache.poi.ooxml.POIXMLDocumentPart;
 import org.apache.poi.ooxml.POIXMLException;
@@ -85,7 +86,7 @@ import org.openxmlformats.schemas.presentationml.x2006.main.CTShape;
 public abstract class XSLFSheet extends POIXMLDocumentPart
         implements XSLFShapeContainer, Sheet<XSLFShape,XSLFTextParagraph> {
     private static final Logger LOG = PoiLogManager.getLogger(XSLFSheet.class);
-    private static final String RELATIONSHIPS_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+    private static final String RELATIONSHIPS_NS = OOXMLNamespaces.NS_OFFICE_DOCUMENT_RELATIONSHIPS;
     private static final String STRICT_RELATIONSHIPS_NS = "http://purl.oclc.org/ooxml/officeDocument/relationships";
 
     /**
@@ -499,7 +500,7 @@ public abstract class XSLFSheet extends POIXMLDocumentPart
         }
 
         for (String name : new String[]{"hlinkClick", "hlinkHover", "hlinkMouseOver"}) {
-            String path = "declare namespace a='" + XSLFRelation.NS_DRAWINGML + "' .//a:" + name;
+            String path = "declare namespace a='" + OOXMLNamespaces.NS_DRAWINGML + "' .//a:" + name;
             for (XmlObject xo : getXmlObject().selectPath(path)) {
                 if (xo instanceof CTHyperlink link && missing.containsKey(link.getId())) {
                     LOG.atWarn().log("dropping the hyperlink to {}, as the slide is not in this slideshow",

@@ -20,8 +20,8 @@
 package org.apache.poi.xslf.model;
 
 import static org.apache.poi.ooxml.util.XPathHelper.selectProperty;
-import static org.apache.poi.xssf.usermodel.XSSFRelation.NS_DRAWINGML;
-import static org.apache.poi.xssf.usermodel.XSSFRelation.NS_PRESENTATIONML;
+import static org.apache.poi.ooxml.OOXMLNamespaces.NS_DRAWINGML;
+import static org.apache.poi.ooxml.OOXMLNamespaces.NS_PRESENTATIONML;
 
 import javax.xml.namespace.QName;
 import javax.xml.stream.XMLStreamReader;

@@ -32,6 +32,7 @@ import java.util.List;
 import javax.xml.namespace.QName;
 
 import org.apache.poi.common.usermodel.PictureType;
+import org.apache.poi.ooxml.OOXMLNamespaces;
 import org.apache.poi.ooxml.POIXMLDocumentPart;
 import org.apache.poi.ooxml.POIXMLException;
 import org.apache.poi.ooxml.util.DocumentHelper;
@@ -46,7 +47,6 @@ import org.apache.poi.xddf.usermodel.XDDFGraphicalObjectData;
 import org.apache.poi.xddf.usermodel.XDDFPoint2D;
 import org.apache.poi.xddf.usermodel.XDDFPositiveSize2D;
 import org.apache.poi.xddf.usermodel.XDDFShapeProperties;
-import org.apache.poi.xssf.usermodel.XSSFRelation;
 import org.apache.xmlbeans.*;
 import org.apache.xmlbeans.impl.values.XmlAnyTypeImpl;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTChart;
@@ -74,7 +74,7 @@ public class XWPFRun implements ISDTContents, IRunElement, CharacterRun {
      * Hoisted out of the constructor so that it is not rebuilt for every run of every document.
      */
     private static final String ALTERNATE_CONTENT_DRAWING_PATH =
-            "declare namespace w='" + XSSFRelation.NS_WORDPROCESSINGML + "' " +
+            "declare namespace w='" + OOXMLNamespaces.NS_WORDPROCESSINGML + "' " +
             "declare namespace mc='" + PackageNamespaces.MARKUP_COMPATIBILITY + "' " +
             "./mc:AlternateContent/mc:Choice/w:drawing";
 
@@ -82,7 +82,7 @@ public class XWPFRun implements ISDTContents, IRunElement, CharacterRun {
      * XPath selecting all the {@code w:t} elements below a picture or drawing.
      */
     private static final String PICTURE_TEXT_PATH =
-            "declare namespace w='" + XSSFRelation.NS_WORDPROCESSINGML + "' .//w:t";
+            "declare namespace w='" + OOXMLNamespaces.NS_WORDPROCESSINGML + "' .//w:t";
 
     private final CTR run;
     private final String pictureText;
@@ -1483,7 +1483,7 @@ public class XWPFRun implements ISDTContents, IRunElement, CharacterRun {
             String xml =
                     "<a:graphic xmlns:a=\"" + XDDFGraphicalObject.NAMESPACE + "\">" +
                             "<a:graphicData uri=\"" + CTChart.type.getName().getNamespaceURI() + "\">" +
-                            "<c:chart xmlns:c=\"" + CTChart.type.getName().getNamespaceURI() + "\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" r:id=\"" + escapedRelId + "\" />" +
+                            "<c:chart xmlns:c=\"" + CTChart.type.getName().getNamespaceURI() + "\" xmlns:r=\"" + OOXMLNamespaces.NS_OFFICE_DOCUMENT_RELATIONSHIPS + "\" r:id=\"" + escapedRelId + "\" />" +
                             "</a:graphicData>" +
                             "</a:graphic>";
 
@@ -1631,7 +1631,7 @@ public class XWPFRun implements ISDTContents, IRunElement, CharacterRun {
                 XmlObject o = c.getObject();
                 if (o instanceof CTRubyContent) {
                     final Node node = o.getDomNode();
-                    if (XSSFRelation.NS_WORDPROCESSINGML.equals(node.getNamespaceURI())) {
+                    if (OOXMLNamespaces.NS_WORDPROCESSINGML.equals(node.getNamespaceURI())) {
                         final String tagName = node.getLocalName();
                         if ("rt".equals(tagName)) {
                             inRT = true;
@@ -1658,7 +1658,7 @@ public class XWPFRun implements ISDTContents, IRunElement, CharacterRun {
             // Field Codes (w:instrText, defined in spec sec. 17.16.23 and w:delInstrText, defined in spec sec. 17.16.13)
             //  come up as instances of CTText, but we don't want them
             //  in the normal text output
-            if (!(("instrText".equals(node.getLocalName()) || "delInstrText".equals(node.getLocalName())) && XSSFRelation.NS_WORDPROCESSINGML.equals(node.getNamespaceURI()))) {
+            if (!(("instrText".equals(node.getLocalName()) || "delInstrText".equals(node.getLocalName())) && OOXMLNamespaces.NS_WORDPROCESSINGML.equals(node.getNamespaceURI()))) {
                 String textValue = ctText.getStringValue();
                 if (textValue != null) {
                     if (isCapitalized() || isSmallCaps()) {
@@ -1695,7 +1695,7 @@ public class XWPFRun implements ISDTContents, IRunElement, CharacterRun {
             // This bit works around it, and replicates the above
             //  rules for that case
             final Node node = o.getDomNode();
-            if (XSSFRelation.NS_WORDPROCESSINGML.equals(node.getNamespaceURI())) {
+            if (OOXMLNamespaces.NS_WORDPROCESSINGML.equals(node.getNamespaceURI())) {
                 switch (node.getLocalName()) {
                     case "noBreakHyphen" -> text.append('‑');
                     case "tab" -> text.append('\t');

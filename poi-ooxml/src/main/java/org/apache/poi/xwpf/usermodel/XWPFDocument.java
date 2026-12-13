@@ -30,6 +30,7 @@ import org.apache.logging.log4j.Logger;
 import org.apache.poi.POIException;
 import org.apache.poi.logging.PoiLogManager;
 import org.apache.poi.common.usermodel.PictureType;
+import org.apache.poi.ooxml.MicrosoftNamespaces;
 import org.apache.poi.ooxml.POIXMLDocument;
 import org.apache.poi.ooxml.POIXMLDocumentPart;
 import org.apache.poi.ooxml.POIXMLException;
@@ -104,11 +105,11 @@ public class XWPFDocument extends POIXMLDocument implements Document, IBody {
         XWPFRelation.CHART.getRelation(),
         POIXMLDocument.OLE_OBJECT_REL_TYPE,
         POIXMLDocument.PACK_OBJECT_REL_TYPE,
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/diagramData",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/diagramLayout",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/diagramQuickStyle",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/diagramColors",
-        "http://schemas.microsoft.com/office/2007/relationships/diagramDrawing"));
+        PackageRelationshipTypes.DIAGRAM_DATA,
+        PackageRelationshipTypes.DIAGRAM_LAYOUT,
+        PackageRelationshipTypes.DIAGRAM_QUICK_STYLE,
+        PackageRelationshipTypes.DIAGRAM_COLORS,
+        PackageRelationshipTypes.DIAGRAM_DRAWING));
     private static final int MAX_NODE_DEPTH = 1000;
 
     protected List<XWPFFooter> footers = new ArrayList<>();
@@ -1319,7 +1320,7 @@ public class XWPFDocument extends POIXMLDocument implements Document, IBody {
     }
 
     /** VML refers to a relationship with {@code o:relid} as well as with {@code r:id}. */
-    private static final QName VML_OFFICE_RELID = new QName("urn:schemas-microsoft-com:office:office", "relid");
+    private static final QName VML_OFFICE_RELID = new QName(MicrosoftNamespaces.URN_OFFICE, "relid");
 
     private static boolean isRelationshipIdAttribute(QName name) {
         return name != null && (PackageRelationshipTypes.CORE_PROPERTIES_ECMA376_NS.equals(name.getNamespaceURI())

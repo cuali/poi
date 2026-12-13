@@ -24,6 +24,7 @@ import java.io.IOException;
 
 import javax.xml.namespace.QName;
 
+import org.apache.poi.ooxml.OOXMLNamespaces;
 import org.apache.poi.ooxml.POIXMLFactory;
 import org.apache.poi.ooxml.POIXMLRelation;
 import org.apache.poi.openxml4j.opc.PackagePart;
@@ -49,7 +50,7 @@ import org.openxmlformats.schemas.presentationml.x2006.main.CTGraphicalObjectFra
 @Beta
 public final class XSLFChart extends XDDFChart {
 
-    private static String CHART_URI = "http://schemas.openxmlformats.org/drawingml/2006/chart";
+    private static String CHART_URI = OOXMLNamespaces.NS_CHART;
 
     /**
      * Construct a PresentationML chart.

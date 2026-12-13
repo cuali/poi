@@ -16,7 +16,7 @@
 ==================================================================== */
 package org.apache.poi.xssf.eventusermodel;
 
-import static org.apache.poi.xssf.usermodel.XSSFRelation.NS_SPREADSHEETML;
+import static org.apache.poi.ooxml.OOXMLNamespaces.NS_SPREADSHEETML;
 
 import java.io.IOException;
 import java.io.InputStream;

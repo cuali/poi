@@ -33,6 +33,7 @@ import javax.xml.crypto.dsig.XMLObject;
 import javax.xml.crypto.dsig.XMLSignature;
 import javax.xml.crypto.dsig.XMLSignatureException;
 
+import org.apache.poi.ooxml.MicrosoftNamespaces;
 import org.apache.poi.openxml4j.opc.PackageNamespaces;
 import org.apache.poi.poifs.crypt.dsig.SignatureInfo;
 import org.apache.poi.util.Internal;
@@ -47,7 +48,7 @@ public interface SignatureFacet {
     String XML_NS = XMLConstants.XMLNS_ATTRIBUTE_NS_URI;
     String XML_DIGSIG_NS = XMLSignature.XMLNS;
     String OO_DIGSIG_NS = PackageNamespaces.DIGITAL_SIGNATURE;
-    String MS_DIGSIG_NS = "http://schemas.microsoft.com/office/2006/digsig";
+    String MS_DIGSIG_NS = MicrosoftNamespaces.NS_DIGSIG_2006;
     String XADES_132_NS = "http://uri.etsi.org/01903/v1.3.2#";
     String XADES_141_NS = "http://uri.etsi.org/01903/v1.4.1#";
 

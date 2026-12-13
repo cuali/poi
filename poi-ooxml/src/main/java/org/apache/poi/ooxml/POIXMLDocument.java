@@ -34,6 +34,7 @@ import org.apache.poi.openxml4j.opc.PackageAccess;
 import org.apache.poi.openxml4j.opc.PackagePart;
 import org.apache.poi.openxml4j.opc.PackageRelationship;
 import org.apache.poi.openxml4j.opc.PackageRelationshipCollection;
+import org.apache.poi.openxml4j.opc.PackageRelationshipTypes;
 import org.apache.xmlbeans.impl.common.SystemCache;
 
 /**
@@ -43,10 +44,10 @@ public abstract class POIXMLDocument extends POIXMLDocumentPart implements Close
     public static final String DOCUMENT_CREATOR = "Apache POI";
 
     // OLE embeddings relation name
-    public static final String OLE_OBJECT_REL_TYPE="http://schemas.openxmlformats.org/officeDocument/2006/relationships/oleObject";
+    public static final String OLE_OBJECT_REL_TYPE=PackageRelationshipTypes.OLE_OBJECT;
 
     // Embedded OPC documents relation name
-    public static final String PACK_OBJECT_REL_TYPE="http://schemas.openxmlformats.org/officeDocument/2006/relationships/package";
+    public static final String PACK_OBJECT_REL_TYPE=PackageRelationshipTypes.PACKAGE;
 
     /** The OPC Package */
     private OPCPackage pkg;

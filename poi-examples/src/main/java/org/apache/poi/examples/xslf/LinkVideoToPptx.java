@@ -30,8 +30,10 @@ import java.net.URISyntaxException;
 
 import javax.xml.namespace.QName;
 
+import org.apache.poi.ooxml.MicrosoftNamespaces;
 import org.apache.poi.openxml4j.opc.PackagePart;
 import org.apache.poi.openxml4j.opc.PackageRelationship;
+import org.apache.poi.openxml4j.opc.PackageRelationshipTypes;
 import org.apache.poi.openxml4j.opc.TargetMode;
 import org.apache.poi.sl.usermodel.PictureData;
 import org.apache.poi.xslf.usermodel.XMLSlideShow;
@@ -63,8 +65,8 @@ public final class LinkVideoToPptx {
 
             PackagePart pp = slide1.getPackagePart();
             URI mp4uri = new URI("./" + videoFileName);
-            PackageRelationship prsEmbed1 = pp.addRelationship(mp4uri, TargetMode.EXTERNAL, "http://schemas.microsoft.com/office/2007/relationships/media");
-            PackageRelationship prsExec1 = pp.addRelationship(mp4uri, TargetMode.EXTERNAL, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/video");
+            PackageRelationship prsEmbed1 = pp.addRelationship(mp4uri, TargetMode.EXTERNAL, PackageRelationshipTypes.MEDIA);
+            PackageRelationship prsExec1 = pp.addRelationship(mp4uri, TargetMode.EXTERNAL, PackageRelationshipTypes.VIDEO);
 
 
             File previewJpg = new File("preview.jpg");
@@ -83,7 +85,7 @@ public final class LinkVideoToPptx {
             CTExtension ext = nvPr.addNewExtLst().addNewExt();
             ext.setUri("{DAA4B4D4-6D71-4841-9C94-3DE7FCFB9230}");
 
-            String p14Ns = "http://schemas.microsoft.com/office/powerpoint/2010/main";
+            String p14Ns = MicrosoftNamespaces.NS_POWERPOINT_2010_MAIN;
             try (XmlCursor cur = ext.newCursor()) {
                 cur.toEndToken();
                 cur.beginElement(new QName(p14Ns, "media", "p14"));

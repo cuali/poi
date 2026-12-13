@@ -28,6 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import org.apache.poi.ooxml.MicrosoftNamespaces;
 import org.apache.poi.ooxml.POIXMLFactory;
 import org.apache.poi.ooxml.POIXMLRelation;
 import org.apache.poi.ss.util.CellRangeAddress;
@@ -595,7 +596,7 @@ class TestXDDFChart {
         // Excel writes a c15:showLeaderLines extension in the data labels of this file
         try (XSSFWorkbook wb = XSSFTestDataSamples.openSampleWorkbook("simple-monthly-budget.xlsx")) {
             javax.xml.namespace.QName showLeaderLines = new javax.xml.namespace.QName(
-                "http://schemas.microsoft.com/office/drawing/2012/chart", "showLeaderLines");
+                MicrosoftNamespaces.NS_DRAWING_2012_CHART, "showLeaderLines");
             boolean found = false;
             for (int s = 0; s < wb.getNumberOfSheets() && !found; s++) {
                 for (var chart : wb.getSheetAt(s).createDrawingPatriarch().getCharts()) {

@@ -36,6 +36,7 @@ import javax.xml.stream.XMLStreamReader;
 import org.apache.commons.io.output.UnsynchronizedByteArrayOutputStream;
 import org.apache.logging.log4j.Logger;
 import org.apache.poi.logging.PoiLogManager;
+import org.apache.poi.ooxml.MicrosoftNamespaces;
 import org.apache.poi.ooxml.POIXMLDocumentPart.RelationPart;
 import org.apache.poi.ooxml.util.XPathHelper;
 import org.apache.poi.openxml4j.opc.PackagePart;
@@ -70,8 +71,8 @@ public class XSLFPictureShape extends XSLFSimpleShape
     implements PictureShape<XSLFShape,XSLFTextParagraph> {
     private static final Logger LOG = PoiLogManager.getLogger(XSLFPictureShape.class);
 
-    private static final String MS_DML_NS = "http://schemas.microsoft.com/office/drawing/2010/main";
-    private static final String MS_SVG_NS = "http://schemas.microsoft.com/office/drawing/2016/SVG/main";
+    private static final String MS_DML_NS = MicrosoftNamespaces.NS_DRAWING_2010_MAIN;
+    private static final String MS_SVG_NS = MicrosoftNamespaces.NS_DRAWING_2016_SVG_MAIN;
     private static final String BITMAP_URI = "{28A0092B-C50C-407E-A947-70E740481C1C}";
     private static final String SVG_URI = "{96DAC541-7B7A-43D3-8B79-37D633B846F1}";
 

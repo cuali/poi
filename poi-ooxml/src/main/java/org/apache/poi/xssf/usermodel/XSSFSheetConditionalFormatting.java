@@ -22,6 +22,7 @@ package org.apache.poi.xssf.usermodel;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.apache.poi.ooxml.MicrosoftNamespaces;
 import org.apache.poi.ss.SpreadsheetVersion;
 import org.apache.poi.ss.usermodel.ComparisonOperator;
 import org.apache.poi.ss.usermodel.ConditionalFormatting;
@@ -31,6 +32,7 @@ import org.apache.poi.ss.usermodel.IconMultiStateFormatting.IconSet;
 import org.apache.poi.ss.usermodel.SheetConditionalFormatting;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.ss.util.CellRangeUtil;
+import org.apache.poi.util.Removal;
 import org.openxmlformats.schemas.spreadsheetml.x2006.main.CTCfRule;
 import org.openxmlformats.schemas.spreadsheetml.x2006.main.CTConditionalFormatting;
 import org.openxmlformats.schemas.spreadsheetml.x2006.main.CTWorksheet;
@@ -41,8 +43,14 @@ import org.openxmlformats.schemas.spreadsheetml.x2006.main.STConditionalFormatti
  * XSSF Conditional Formattings
  */
 public class XSSFSheetConditionalFormatting implements SheetConditionalFormatting {
-    /** Office 2010 Conditional Formatting extensions namespace */
-    protected static final String CF_EXT_2009_NS_X14 = "http://schemas.microsoft.com/office/spreadsheetml/2009/9/main";
+    /**
+     * Office 2010 Conditional Formatting extensions namespace
+     *
+     * @deprecated use {@link MicrosoftNamespaces#NS_SPREADSHEETML_2009_9_MAIN}
+     */
+    @Deprecated
+    @Removal(version = "8.0.0")
+    protected static final String CF_EXT_2009_NS_X14 = MicrosoftNamespaces.NS_SPREADSHEETML_2009_9_MAIN;
 
     private final XSSFSheet _sheet;
 

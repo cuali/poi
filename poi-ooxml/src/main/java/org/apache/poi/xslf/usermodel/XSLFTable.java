@@ -29,6 +29,7 @@ import javax.xml.namespace.QName;
 
 import org.apache.logging.log4j.Logger;
 import org.apache.poi.logging.PoiLogManager;
+import org.apache.poi.ooxml.OOXMLNamespaces;
 import org.apache.poi.sl.draw.DrawFactory;
 import org.apache.poi.sl.draw.DrawTableShape;
 import org.apache.poi.sl.draw.DrawTextShape;
@@ -54,7 +55,7 @@ import org.openxmlformats.schemas.presentationml.x2006.main.CTGraphicalObjectFra
  */
 public class XSLFTable extends XSLFGraphicFrame implements Iterable<XSLFTableRow>,
     TableShape<XSLFShape,XSLFTextParagraph> {
-    /* package */ static final String TABLE_URI = "http://schemas.openxmlformats.org/drawingml/2006/table";
+    /* package */ static final String TABLE_URI = OOXMLNamespaces.NS_DRAWINGML_TABLE;
     private static final Logger LOG = PoiLogManager.getLogger(XSLFTable.class);
 
     private final XDDFTable _table;
@@ -65,7 +66,7 @@ public class XSLFTable extends XSLFGraphicFrame implements Iterable<XSLFTableRow
 
         XDDFGraphicalObjectData god = XDDFGraphicalObject.of(shape.getGraphic()).getGraphicData();
         try (XmlCursor xc = god.getXmlObject().newCursor()) {
-            if (!xc.toChild(XSLFRelation.NS_DRAWINGML, "tbl")) {
+            if (!xc.toChild(OOXMLNamespaces.NS_DRAWINGML, "tbl")) {
                 throw new IllegalStateException("a:tbl element was not found in\n " + god.getXmlObject());
             }
 
@@ -270,7 +271,7 @@ public class XSLFTable extends XSLFGraphicFrame implements Iterable<XSLFTableRow
         XDDFGraphicalObjectData gr = XDDFGraphicalObject.of(frame.addNewGraphic()).getOrCreateGraphicData();
         try (XmlCursor grCur = gr.getXmlObject().newCursor()) {
             grCur.toNextToken();
-            grCur.beginElement(new QName(XSLFRelation.NS_DRAWINGML, "tbl"));
+            grCur.beginElement(new QName(OOXMLNamespaces.NS_DRAWINGML, "tbl"));
 
             XDDFTable tbl = XDDFTable.newInstance();
             tbl.getOrCreateProperties();

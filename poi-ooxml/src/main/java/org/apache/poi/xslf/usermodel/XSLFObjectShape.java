@@ -28,6 +28,7 @@ import javax.xml.stream.XMLStreamReader;
 
 import org.apache.commons.io.output.ByteArrayOutputStream;
 import org.apache.poi.hpsf.ClassID;
+import org.apache.poi.ooxml.OOXMLNamespaces;
 import org.apache.poi.ooxml.POIXMLDocumentPart.RelationPart;
 import org.apache.poi.ooxml.POIXMLException;
 import org.apache.poi.ooxml.util.XPathHelper;
@@ -61,7 +62,7 @@ import org.openxmlformats.schemas.presentationml.x2006.main.CTPictureNonVisual;
 
 public class XSLFObjectShape extends XSLFGraphicFrame implements ObjectShape<XSLFShape,XSLFTextParagraph> {
 
-    /* package */ static final String OLE_URI = "http://schemas.openxmlformats.org/presentationml/2006/ole";
+    /* package */ static final String OLE_URI = OOXMLNamespaces.NS_PRESENTATIONML_OLE;
     private static final QName[] GRAPHIC = { new QName(DML_NS, "graphic") };
     private static final QName[] GRAPHIC_DATA = { new QName(DML_NS, "graphicData") };
     private static final QName[] OLE_OBJ = { new QName(PML_NS, "oleObj") };

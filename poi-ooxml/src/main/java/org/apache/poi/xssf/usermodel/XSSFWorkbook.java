@@ -120,7 +120,7 @@ public class XSSFWorkbook extends POIXMLDocument implements Workbook, Date1904Su
     private static final Pattern GET_ALL_PICTURES_PATTERN = Pattern.compile("/xl/media/.*?");
     private static final int MAX_NODE_DEPTH = 1000;
     private static final String REVISION_HEADERS_RELATION =
-            "http://schemas.openxmlformats.org/officeDocument/2006/relationships/revisionHeaders";
+            PackageRelationshipTypes.REVISION_HEADERS;
 
     /**
      * Images formats supported by XSSF but not by HSSF

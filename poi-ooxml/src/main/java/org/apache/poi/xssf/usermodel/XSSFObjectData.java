@@ -24,6 +24,8 @@ import javax.xml.namespace.QName;
 
 import org.apache.logging.log4j.Logger;
 import org.apache.poi.logging.PoiLogManager;
+import org.apache.poi.ooxml.OOXMLNamespaces;
+import org.apache.poi.ooxml.MicrosoftNamespaces;
 import org.apache.poi.ooxml.POIXMLDocumentPart;
 import org.apache.poi.ooxml.POIXMLException;
 import org.apache.poi.openxml4j.opc.PackagePart;
@@ -65,7 +67,7 @@ public class XSSFObjectData extends XSSFSimpleShape implements ObjectData {
      * Prototype with the default structure of a new auto-shape.
      */
     protected static CTShape prototype() {
-        final String drawNS = "http://schemas.microsoft.com/office/drawing/2010/main";
+        final String drawNS = MicrosoftNamespaces.NS_DRAWING_2010_MAIN;
 
         if(prototype == null) {
             CTShape shape = CTShape.Factory.newInstance();
@@ -178,7 +180,7 @@ public class XSSFObjectData extends XSSFSimpleShape implements ObjectData {
     @Override
     public XSSFPictureData getPictureData() {
         try (XmlCursor cur = getOleObject().newCursor()) {
-            if (cur.toChild(XSSFRelation.NS_SPREADSHEETML, "objectPr")) {
+            if (cur.toChild(OOXMLNamespaces.NS_SPREADSHEETML, "objectPr")) {
                 String blipId = cur.getAttributeText(new QName(PackageRelationshipTypes.CORE_PROPERTIES_ECMA376_NS, "id"));
                 return (XSSFPictureData)getSheet().getRelationById(blipId);
             }

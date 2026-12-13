@@ -32,6 +32,7 @@ import javax.xml.stream.XMLStreamReader;
 
 import org.apache.logging.log4j.Logger;
 import org.apache.poi.logging.PoiLogManager;
+import org.apache.poi.ooxml.OOXMLNamespaces;
 import org.apache.poi.ooxml.POIXMLDocumentPart;
 import org.apache.poi.ooxml.POIXMLException;
 import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
@@ -5190,7 +5191,7 @@ public class XSSFSheet extends POIXMLDocumentPart implements Sheet, OoxmlSheetEx
         }
 
         // we use a XmlCursor here to handle oleObject with-/out AlternateContent wrappers
-        String xquery = "declare namespace p='"+XSSFRelation.NS_SPREADSHEETML+"' .//p:oleObject";
+        String xquery = "declare namespace p='"+OOXMLNamespaces.NS_SPREADSHEETML+"' .//p:oleObject";
         try (XmlCursor cur = getCTWorksheet().getOleObjects().newCursor()) {
             cur.selectPath(xquery);
             CTOleObject coo = null;
@@ -5225,7 +5226,7 @@ public class XSSFSheet extends POIXMLDocumentPart implements Sheet, OoxmlSheetEx
 
                 // there are choice and fallback OleObject ... we prefer the one having the objectPr element,
                 // which is in the choice element
-                if (cur.toChild(XSSFRelation.NS_SPREADSHEETML, "objectPr")) {
+                if (cur.toChild(OOXMLNamespaces.NS_SPREADSHEETML, "objectPr")) {
                     break;
                 }
             }

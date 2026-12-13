@@ -19,6 +19,7 @@ package org.apache.poi.xddf.usermodel.chart;
 
 import javax.xml.namespace.QName;
 
+import org.apache.poi.ooxml.MicrosoftNamespaces;
 import org.apache.poi.util.Beta;
 import org.apache.poi.util.Internal;
 import org.apache.xmlbeans.XmlObject;
@@ -35,7 +36,7 @@ import com.microsoft.schemas.office.drawing.x2012.chart.CTSeriesDataLabelsRange;
 @Beta
 public class XDDFDataLabelsRange {
     static final QName ELEMENT_QNAME = new QName(
-        "http://schemas.microsoft.com/office/drawing/2012/chart", "datalabelsRange");
+        MicrosoftNamespaces.NS_DRAWING_2012_CHART, "datalabelsRange");
 
     private final CTSeriesDataLabelsRange range;
 

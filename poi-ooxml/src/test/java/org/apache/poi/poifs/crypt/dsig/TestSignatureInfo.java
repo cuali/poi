@@ -196,9 +196,10 @@ class TestSignatureInfo {
 
     @Test
     void isSignedRelationship() {
-        assertTrue(RelationshipTypeFacet.isSigned("http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles"));
+        assertTrue(RelationshipTypeFacet.isSigned(PackageRelationshipTypes.STYLE_PART));
         assertTrue(RelationshipTypeFacet.isSigned("a/relationships/b/relationships/styles"));
-        assertFalse(RelationshipTypeFacet.isSigned("http://schemas.openxmlformats.org/officeDocument/2006/relationships/unknown"));
+        assertFalse(RelationshipTypeFacet.isSigned(
+                PackageRelationshipTypes.CORE_PROPERTIES_ECMA376_NS + "/unknown"));
         // '.' does not match line terminators, so only the first line's prefix is removed
         assertFalse(RelationshipTypeFacet.isSigned("x/relationships/a\nb/relationships/styles"));
         assertTrue(RelationshipTypeFacet.isSigned("x\nb/relationships/customXml"));
@@ -599,7 +600,7 @@ class TestSignatureInfo {
     void testRelationshipsGroupReference() throws Exception {
         // sign with an additional reference to the document relationships, which signs all
         // attachedTemplate relationships as a group - there is none of them when signing
-        String templateType = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/attachedTemplate";
+        String templateType = PackageRelationshipTypes.ATTACHED_TEMPLATE;
         String relsName = "word/_rels/document.xml.rels";
 
         DummyKeystore ks = new DummyKeystore(STORE_PASS);

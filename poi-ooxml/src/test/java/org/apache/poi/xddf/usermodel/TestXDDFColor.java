@@ -17,7 +17,7 @@
 
 package org.apache.poi.xddf.usermodel;
 
-import static org.apache.poi.xssf.usermodel.XSSFRelation.NS_DRAWINGML;
+import static org.apache.poi.ooxml.OOXMLNamespaces.NS_DRAWINGML;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;

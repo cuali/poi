@@ -81,6 +81,9 @@
             <action type="add" context="XDDF">Complete XDDF chart support: axis crossing point and crossed axis id, axis extension lists, category/date axis auto scaling and label offsets, series axis tick skips, plot-area layout and extension lists, and harmonized trendline, error bar and data-label access across all chart types</action>
             <action type="fix" context="XDDF">Associate stock chart series with their category and value axes and expose the bubble sizes of a bubble series</action>
             <action type="add" context="XDDF">Add support for 2012 chart extensions (c15): extension lists on the chart and on data labels, QName-based lookup/creation/removal of extension content, and data-labels-from-range (datalabelsRange/showDataLabelsRange)</action>
+            <action type="add" context="OOXML">Add OOXMLNamespaces with the common OOXML namespace URIs and use it throughout poi-ooxml, deprecating the namespace constants in XSSFRelation</action>
+            <action type="add" context="OOXML">Add MicrosoftNamespaces with the Microsoft Office extension namespace URIs and use it throughout poi-ooxml</action>
+            <action type="add" context="OOXML">Add the OOXML and Microsoft relationship type URIs to PackageRelationshipTypes and use them throughout poi-ooxml</action>
         </actions>
     </release>
 
