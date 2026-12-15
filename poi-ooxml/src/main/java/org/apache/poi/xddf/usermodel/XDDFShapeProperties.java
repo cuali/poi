@@ -172,21 +172,23 @@ public class XDDFShapeProperties {
     }
 
     public XDDFExtensionList getExtensionList() {
-        if (props.isSetExtLst()) {
-            return new XDDFExtensionList(props.getExtLst());
-        } else {
-            return null;
-        }
+        return XDDFExtensionListSupport.get(props.isSetExtLst(), props::getExtLst);
+    }
+    
+    /**
+     * @since 6.1.0
+     */
+    public XDDFExtensionList getOrCreateExtensionList() {
+        return XDDFExtensionListSupport.getOrCreate(props.isSetExtLst(), props::getExtLst, props::addNewExtLst);
     }
 
     public void setExtensionList(XDDFExtensionList list) {
-        if (list == null) {
-            if (props.isSetExtLst()) {
-                props.unsetExtLst();
-            }
-        } else {
-            props.setExtLst(list.getXmlObject());
-        }
+        XDDFExtensionListSupport.set(list, props.isSetExtLst(), props::getExtLst, props::addNewExtLst,
+            props::unsetExtLst);
+    }
+
+    public void removeExtensionList() {
+        XDDFExtensionListSupport.remove(props.isSetExtLst(), props::unsetExtLst);
     }
 
     public XDDFScene3D getScene3D() {
@@ -307,16 +309,6 @@ public class XDDFShapeProperties {
             props.addNewEffectLst();
         }
         return new XDDFEffectList(props.getEffectLst());
-    }
-
-    /**
-     * @since 6.1.0
-     */
-    public XDDFExtensionList getOrCreateExtensionList() {
-        if (!props.isSetExtLst()) {
-            props.addNewExtLst();
-        }
-        return new XDDFExtensionList(props.getExtLst());
     }
 
     /**

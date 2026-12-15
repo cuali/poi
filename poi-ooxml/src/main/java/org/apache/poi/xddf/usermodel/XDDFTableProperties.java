@@ -195,4 +195,49 @@ public class XDDFTableProperties {
             props.setBandCol(bandCol);
         }
     }
+
+    public XDDFEffectList getEffectList() {
+        return props.isSetEffectLst() ? new XDDFEffectList(props.getEffectLst()) : null;
+    }
+
+    public XDDFEffectList getOrCreateEffectList() {
+        return new XDDFEffectList(props.isSetEffectLst() ? props.getEffectLst() : props.addNewEffectLst());
+    }
+
+    public void removeEffectList() {
+        if (props.isSetEffectLst()) {
+            props.unsetEffectLst();
+        }
+    }
+
+    public XDDFEffectContainer getEffectContainer() {
+        return props.isSetEffectDag() ? new XDDFEffectContainer(props.getEffectDag()) : null;
+    }
+
+    public XDDFEffectContainer getOrCreateEffectContainer() {
+        return new XDDFEffectContainer(props.isSetEffectDag() ? props.getEffectDag() : props.addNewEffectDag());
+    }
+
+    public void removeEffectContainer() {
+        if (props.isSetEffectDag()) {
+            props.unsetEffectDag();
+        }
+    }
+
+    public XDDFExtensionList getExtensionList() {
+        return XDDFExtensionListSupport.get(props.isSetExtLst(), props::getExtLst);
+    }
+
+    public XDDFExtensionList getOrCreateExtensionList() {
+        return XDDFExtensionListSupport.getOrCreate(props.isSetExtLst(), props::getExtLst, props::addNewExtLst);
+    }
+
+    public void setExtensionList(XDDFExtensionList list) {
+        XDDFExtensionListSupport.set(list, props.isSetExtLst(), props::getExtLst, props::addNewExtLst,
+            props::unsetExtLst);
+    }
+
+    public void removeExtensionList() {
+        XDDFExtensionListSupport.remove(props.isSetExtLst(), props::unsetExtLst);
+    }
 }

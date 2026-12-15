@@ -263,6 +263,31 @@ class TestXDDFShapeProperties {
     }
 
     @Test
+    void testExtensionList() {
+        XDDFShapeProperties props = new XDDFShapeProperties(CTShapeProperties.Factory.newInstance());
+        assertNull(props.getExtensionList());
+        XDDFExtensionList list = props.getOrCreateExtensionList();
+        assertNotNull(props.getExtensionList());
+        assertSame(list.getXmlObject(), props.getExtensionList().getXmlObject());
+
+        // setting the currently attached list must not throw
+        assertDoesNotThrow(() -> props.setExtensionList(props.getExtensionList()));
+        assertNotNull(props.getExtensionList());
+
+        props.setExtensionList(null);
+        assertNull(props.getExtensionList());
+        props.getOrCreateExtensionList();
+        props.removeExtensionList();
+        assertNull(props.getExtensionList());
+
+        XDDFGroupShapeProperties group = new XDDFGroupShapeProperties(CTGroupShapeProperties.Factory.newInstance());
+        assertNull(group.getExtensionList());
+        group.getOrCreateExtensionList();
+        group.removeExtensionList();
+        assertNull(group.getExtensionList());
+    }
+
+    @Test
     void testGroupShapeProperties() {
         XDDFGroupShapeProperties props = new XDDFGroupShapeProperties(CTGroupShapeProperties.Factory.newInstance());
         assertNull(props.getBlackWhiteMode());

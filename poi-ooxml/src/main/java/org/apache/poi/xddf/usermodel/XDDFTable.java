@@ -19,6 +19,7 @@ package org.apache.poi.xddf.usermodel;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Iterator;
 import java.util.List;
 import java.util.function.BiConsumer;
 
@@ -33,7 +34,7 @@ import org.openxmlformats.schemas.drawingml.x2006.main.CTTableRow;
  * @since 6.1.0
  */
 @Beta
-public class XDDFTable {
+public class XDDFTable implements Iterable<XDDFTableRow> {
     private final CTTable table;
 
     @Internal
@@ -75,6 +76,39 @@ public class XDDFTable {
         return table.sizeOfTrArray();
     }
 
+    /**
+     * @return the number of columns defined in the table grid
+     */
+    public int getColumnCount() {
+        XDDFTableGrid grid = getGrid();
+        return grid == null ? 0 : grid.getColumnCount();
+    }
+
+    /**
+     * @param idx the column index (0-based)
+     * @return the column width in EMUs
+     */
+    public long getColumnWidth(int idx) {
+        XDDFTableGrid grid = getGrid();
+        if (grid == null) {
+            throw new IllegalStateException("table has no grid");
+        }
+        return grid.getColumnWidth(idx);
+    }
+
+    /**
+     * @param idx the column index (0-based)
+     * @param width the column width in EMUs
+     */
+    public void setColumnWidth(int idx, long width) {
+        getOrCreateGrid().setColumnWidth(idx, width);
+    }
+
+    @Override
+    public Iterator<XDDFTableRow> iterator() {
+        return getRows().iterator();
+    }
+
     public List<XDDFTableRow> getRows() {
         final int size = table.sizeOfTrArray();
         List<XDDFTableRow> rows = new ArrayList<>(size);
@@ -114,6 +148,52 @@ public class XDDFTable {
 
     public void removeRow(int idx) {
         table.removeTr(idx);
+    }
+
+    /**
+     * Merges the cells in the given range. The first cell of the range gets the
+     * row and column span, the other cells are marked as merged.
+     *
+     * @param firstRow the first row index (0-based, inclusive)
+     * @param lastRow the last row index (0-based, inclusive)
+     * @param firstCol the first column index (0-based, inclusive)
+     * @param lastCol the last column index (0-based, inclusive)
+     */
+    public void mergeCells(int firstRow, int lastRow, int firstCol, int lastCol) {
+        if (firstRow > lastRow) {
+            throw new IllegalArgumentException(
+                "Cannot merge, first row > last row : " + firstRow + " > " + lastRow);
+        }
+        if (firstCol > lastCol) {
+            throw new IllegalArgumentException(
+                "Cannot merge, first column > last column : " + firstCol + " > " + lastCol);
+        }
+
+        final int rowSpan = lastRow - firstRow + 1;
+        final boolean mergeRowRequired = rowSpan > 1;
+        final int colSpan = lastCol - firstCol + 1;
+        final boolean mergeColumnRequired = colSpan > 1;
+
+        for (int rowIdx = firstRow; rowIdx <= lastRow; rowIdx++) {
+            XDDFTableRow row = getRow(rowIdx);
+            for (int colIdx = firstCol; colIdx <= lastCol; colIdx++) {
+                XDDFTableCell cell = row.getCell(colIdx);
+                if (mergeRowRequired) {
+                    if (rowIdx == firstRow) {
+                        cell.setRowSpan(rowSpan);
+                    } else {
+                        cell.setVMerge(true);
+                    }
+                }
+                if (mergeColumnRequired) {
+                    if (colIdx == firstCol) {
+                        cell.setGridSpan(colSpan);
+                    } else {
+                        cell.setHMerge(true);
+                    }
+                }
+            }
+        }
     }
 
     /**

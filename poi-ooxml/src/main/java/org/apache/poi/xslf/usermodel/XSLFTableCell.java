@@ -109,7 +109,7 @@ public class XSLFTableCell extends XSLFTextShape implements TableCell<XSLFShape,
 
     @Override
     protected CTTextBody getTextBody(boolean create) {
-        XDDFTableCell cell = getCell();
+        XDDFTableCell cell = getDrawingCell();
         XDDFTextBody body = create ? cell.getOrCreateTextBody(this) : cell.getTextBody();
         return body == null ? null : body.getXmlObject();
     }
@@ -141,7 +141,7 @@ public class XSLFTableCell extends XSLFTextShape implements TableCell<XSLFShape,
     @SuppressWarnings("WeakerAccess")
     protected XDDFTableCellProperties getDrawingCellProperties(boolean create) {
         if (_tcPr == null) {
-            XDDFTableCell cell = getCell();
+            XDDFTableCell cell = getDrawingCell();
             _tcPr = cell.getProperties();
             if (_tcPr == null && create) {
                 _tcPr = cell.getOrCreateProperties();
@@ -597,29 +597,29 @@ public class XSLFTableCell extends XSLFTextShape implements TableCell<XSLFShape,
     }
 
     void setGridSpan(int gridSpan_) {
-        getCell().setGridSpan(gridSpan_);
+        getDrawingCell().setGridSpan(gridSpan_);
     }
 
     @Override
     public int getGridSpan() {
-        return getCell().getGridSpan();
+        return getDrawingCell().getGridSpan();
     }
 
     void setRowSpan(int rowSpan_) {
-        getCell().setRowSpan(rowSpan_);
+        getDrawingCell().setRowSpan(rowSpan_);
     }
 
     @Override
     public int getRowSpan() {
-        return getCell().getRowSpan();
+        return getDrawingCell().getRowSpan();
     }
 
     void setHMerge() {
-        getCell().setHMerge(true);
+        getDrawingCell().setHMerge(true);
     }
 
     void setVMerge() {
-        getCell().setVMerge(true);
+        getDrawingCell().setVMerge(true);
     }
 
     @Override
@@ -697,7 +697,7 @@ public class XSLFTableCell extends XSLFTextShape implements TableCell<XSLFShape,
         };
     }
 
-    private XDDFTableCell getCell() {
+    XDDFTableCell getDrawingCell() {
         return cell != null ? cell : XDDFTableCell.of(getXmlObject());
     }
 
@@ -752,7 +752,7 @@ public class XSLFTableCell extends XSLFTextShape implements TableCell<XSLFShape,
      */
     @Override
     public boolean isMerged() {
-        return getCell().isHMerge() || getCell().isVMerge();
+        return getDrawingCell().isHMerge() || getDrawingCell().isVMerge();
     }
 
     /**

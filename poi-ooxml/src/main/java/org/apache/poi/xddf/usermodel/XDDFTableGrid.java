@@ -95,4 +95,40 @@ public class XDDFTableGrid {
     public void removeColumn(int idx) {
         grid.removeGridCol(idx);
     }
+
+    /**
+     * @param idx the column index (0-based)
+     * @return the extension list of the column, or null if none is set
+     */
+    public XDDFExtensionList getExtensionList(int idx) {
+        final CTTableCol col = grid.getGridColArray(idx);
+        return XDDFExtensionListSupport.get(col.isSetExtLst(), col::getExtLst);
+    }
+
+    /**
+     * @param idx the column index (0-based)
+     * @return the extension list of the column, creating it if necessary
+     */
+    public XDDFExtensionList getOrCreateExtensionList(int idx) {
+        final CTTableCol col = grid.getGridColArray(idx);
+        return XDDFExtensionListSupport.getOrCreate(col.isSetExtLst(), col::getExtLst, col::addNewExtLst);
+    }
+
+    /**
+     * @param idx the column index (0-based)
+     * @param list the extension list to set, or null to remove it
+     */
+    public void setExtensionList(int idx, XDDFExtensionList list) {
+        final CTTableCol col = grid.getGridColArray(idx);
+        XDDFExtensionListSupport.set(list, col.isSetExtLst(), col::getExtLst, col::addNewExtLst,
+            col::unsetExtLst);
+    }
+
+    /**
+     * @param idx the column index (0-based)
+     */
+    public void removeExtensionList(int idx) {
+        final CTTableCol col = grid.getGridColArray(idx);
+        XDDFExtensionListSupport.remove(col.isSetExtLst(), col::unsetExtLst);
+    }
 }

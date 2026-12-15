@@ -162,28 +162,20 @@ public class XDDFGroupShapeProperties {
     }
 
     public XDDFExtensionList getExtensionList() {
-        if (props.isSetExtLst()) {
-            return new XDDFExtensionList(props.getExtLst());
-        } else {
-            return null;
-        }
+        return XDDFExtensionListSupport.get(props.isSetExtLst(), props::getExtLst);
     }
 
     public XDDFExtensionList getOrCreateExtensionList() {
-        if (!props.isSetExtLst()) {
-            props.addNewExtLst();
-        }
-        return new XDDFExtensionList(props.getExtLst());
+        return XDDFExtensionListSupport.getOrCreate(props.isSetExtLst(), props::getExtLst, props::addNewExtLst);
     }
 
     public void setExtensionList(XDDFExtensionList list) {
-        if (list == null) {
-            if (props.isSetExtLst()) {
-                props.unsetExtLst();
-            }
-        } else {
-            props.setExtLst(list.getXmlObject());
-        }
+        XDDFExtensionListSupport.set(list, props.isSetExtLst(), props::getExtLst, props::addNewExtLst,
+            props::unsetExtLst);
+    }
+
+    public void removeExtensionList() {
+        XDDFExtensionListSupport.remove(props.isSetExtLst(), props::unsetExtLst);
     }
 
     public XDDFScene3D getScene3D() {

@@ -125,8 +125,7 @@ public class XSLFTable extends XSLFGraphicFrame implements Iterable<XSLFTableRow
 
     @Override
     public int getNumberOfColumns() {
-        XDDFTableGrid grid = _table.getGrid();
-        return grid == null ? 0 : grid.getColumnCount();
+        return _table.getColumnCount();
     }
 
     @Override
@@ -136,12 +135,12 @@ public class XSLFTable extends XSLFGraphicFrame implements Iterable<XSLFTableRow
 
     @Override
     public double getColumnWidth(int idx){
-        return Units.toPoints(_table.getGrid().getColumnWidth(idx));
+        return Units.toPoints(_table.getColumnWidth(idx));
     }
 
     @Override
     public void setColumnWidth(int idx, double width) {
-        _table.getGrid().setColumnWidth(idx, Units.toEMU(width));
+        _table.setColumnWidth(idx, Units.toEMU(width));
     }
 
     @Override
@@ -287,53 +286,8 @@ public class XSLFTable extends XSLFGraphicFrame implements Iterable<XSLFTableRow
     /**
      * Merge cells of a table
      */
-    @SuppressWarnings("unused")
     public void mergeCells(int firstRow, int lastRow, int firstCol, int lastCol) {
-
-        if(firstRow > lastRow) {
-            throw new IllegalArgumentException(
-                "Cannot merge, first row > last row : "
-                + firstRow + " > " + lastRow
-            );
-        }
-
-        if(firstCol > lastCol) {
-            throw new IllegalArgumentException(
-                "Cannot merge, first column > last column : "
-                + firstCol + " > " + lastCol
-            );
-        }
-
-        int rowSpan = (lastRow - firstRow) + 1;
-        boolean mergeRowRequired = rowSpan > 1;
-
-        int colSpan = (lastCol - firstCol) + 1;
-        boolean mergeColumnRequired = colSpan > 1;
-
-        for(int i = firstRow; i <= lastRow; i++) {
-
-            XSLFTableRow row = _rows.get(i);
-
-            for(int colPos = firstCol; colPos <= lastCol; colPos++) {
-
-                XSLFTableCell cell = row.getCells().get(colPos);
-
-                if(mergeRowRequired) {
-                    if(i == firstRow) {
-                        cell.setRowSpan(rowSpan);
-                    } else {
-                        cell.setVMerge();
-                    }
-                }
-                if(mergeColumnRequired) {
-                    if(colPos == firstCol) {
-                        cell.setGridSpan(colSpan);
-                    } else {
-                        cell.setHMerge();
-                    }
-                }
-            }
-        }
+        _table.mergeCells(firstRow, lastRow, firstCol, lastCol);
     }
 
     /**

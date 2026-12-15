@@ -354,6 +354,23 @@ public class XDDFTableCellProperties {
             : Collections.emptyList();
     }
 
+    public XDDFExtensionList getExtensionList() {
+        return XDDFExtensionListSupport.get(props.isSetExtLst(), props::getExtLst);
+    }
+
+    public XDDFExtensionList getOrCreateExtensionList() {
+        return XDDFExtensionListSupport.getOrCreate(props.isSetExtLst(), props::getExtLst, props::addNewExtLst);
+    }
+
+    public void setExtensionList(XDDFExtensionList list) {
+        XDDFExtensionListSupport.set(list, props.isSetExtLst(), props::getExtLst, props::addNewExtLst,
+            props::unsetExtLst);
+    }
+
+    public void removeExtensionList() {
+        XDDFExtensionListSupport.remove(props.isSetExtLst(), props::unsetExtLst);
+    }
+
     /**
      * Replaces the header cells of this cell.
      *

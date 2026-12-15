@@ -93,6 +93,23 @@ public class XDDFTableStyle {
         }
     }
 
+    public XDDFExtensionList getExtensionList() {
+        return XDDFExtensionListSupport.get(style.isSetExtLst(), style::getExtLst);
+    }
+
+    public XDDFExtensionList getOrCreateExtensionList() {
+        return XDDFExtensionListSupport.getOrCreate(style.isSetExtLst(), style::getExtLst, style::addNewExtLst);
+    }
+
+    public void setExtensionList(XDDFExtensionList list) {
+        XDDFExtensionListSupport.set(list, style.isSetExtLst(), style::getExtLst, style::addNewExtLst,
+            style::unsetExtLst);
+    }
+
+    public void removeExtensionList() {
+        XDDFExtensionListSupport.remove(style.isSetExtLst(), style::unsetExtLst);
+    }
+
     /**
      * @param part the table part to read
      * @return the style of the given part, or null if none is defined

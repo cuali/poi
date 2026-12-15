@@ -23,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
@@ -101,6 +102,30 @@ class TestXDDFTableModel {
         grid.removeColumn(0);
         assertEquals(2, grid.getColumnCount());
         assertEquals(750, grid.getColumnWidth(0));
+    }
+
+    @Test
+    void testTableColumnExtensionList() {
+        XDDFTableGrid grid = XDDFTable.newInstance().getOrCreateGrid();
+        grid.addColumn(1000);
+        grid.addColumn(2000);
+
+        assertNull(grid.getExtensionList(0));
+        assertNull(grid.getExtensionList(1));
+
+        XDDFExtensionList list = grid.getOrCreateExtensionList(0);
+        assertNotNull(list);
+        assertSame(list.getXmlObject(), grid.getExtensionList(0).getXmlObject());
+        assertNull(grid.getExtensionList(1));
+
+        grid.setExtensionList(1, list);
+        assertNotNull(grid.getExtensionList(1));
+
+        grid.setExtensionList(0, null);
+        assertNull(grid.getExtensionList(0));
+
+        grid.removeExtensionList(1);
+        assertNull(grid.getExtensionList(1));
     }
 
     @Test
@@ -508,5 +533,96 @@ class TestXDDFTableModel {
             .getLineProperties(XDDFTableCellProperties.Edge.TOP).getWidth(), 0);
         assertEquals(2.0, table.getCell(1, 1).getProperties()
             .getLineProperties(XDDFTableCellProperties.Edge.TOP).getWidth(), 0);
+    }
+
+    @Test
+    void testTableIterationColumnsAndMerge() {
+        XDDFTable table = XDDFTable.newInstance();
+        assertEquals(0, table.getColumnCount());
+        table.getOrCreateGrid().addColumn(1000);
+        table.getOrCreateGrid().addColumn(2000);
+        assertEquals(2, table.getColumnCount());
+        assertEquals(1000, table.getColumnWidth(0));
+        table.setColumnWidth(1, 500);
+        assertEquals(500, table.getColumnWidth(1));
+
+        table.addRow().addCell();
+        table.addRow().addCell();
+        table.getRow(0).addCell();
+        table.getRow(1).addCell();
+
+        int rows = 0;
+        for (XDDFTableRow row : table) {
+            int cells = 0;
+            for (XDDFTableCell cell : row) {
+                assertNotNull(cell);
+                cells++;
+            }
+            assertEquals(2, cells);
+            rows++;
+        }
+        assertEquals(2, rows);
+
+        table.mergeCells(0, 1, 0, 1);
+        XDDFTableCell first = table.getCell(0, 0);
+        assertEquals(2, first.getRowSpan());
+        assertEquals(2, first.getGridSpan());
+        assertTrue(table.getCell(0, 1).isHMerge());
+        assertTrue(table.getCell(1, 0).isVMerge());
+        assertTrue(table.getCell(1, 1).isHMerge());
+        assertTrue(table.getCell(1, 1).isVMerge());
+
+        assertThrows(IllegalArgumentException.class, () -> table.mergeCells(1, 0, 0, 1));
+        assertThrows(IllegalArgumentException.class, () -> table.mergeCells(0, 1, 1, 0));
+    }
+
+    @Test
+    void testTableRowMergeAndExtensionList() {
+        XDDFTableRow row = XDDFTable.newInstance().addRow();
+        row.addCell();
+        row.addCell();
+        row.mergeCells(0, 1);
+        assertEquals(2, row.getCell(0).getGridSpan());
+        assertTrue(row.getCell(1).isHMerge());
+        assertThrows(IllegalArgumentException.class, () -> row.mergeCells(0, 0));
+
+        assertNull(row.getExtensionList());
+        assertNotNull(row.getOrCreateExtensionList());
+        assertNotNull(row.getExtensionList());
+        row.removeExtensionList();
+        assertNull(row.getExtensionList());
+    }
+
+    @Test
+    void testTablePropertiesEffectsAndExtensionList() {
+        XDDFTableProperties props = XDDFTable.newInstance().getOrCreateProperties();
+
+        assertNull(props.getEffectList());
+        assertNotNull(props.getOrCreateEffectList());
+        assertNotNull(props.getEffectList());
+        props.removeEffectList();
+        assertNull(props.getEffectList());
+
+        assertNull(props.getEffectContainer());
+        assertNotNull(props.getOrCreateEffectContainer());
+        assertNotNull(props.getEffectContainer());
+        props.removeEffectContainer();
+        assertNull(props.getEffectContainer());
+
+        assertNull(props.getExtensionList());
+        assertNotNull(props.getOrCreateExtensionList());
+        assertNotNull(props.getExtensionList());
+        props.removeExtensionList();
+        assertNull(props.getExtensionList());
+    }
+
+    @Test
+    void testTableStyleExtensionList() {
+        XDDFTableStyle style = new XDDFTableStyle(CTTableStyle.Factory.newInstance());
+        assertNull(style.getExtensionList());
+        assertNotNull(style.getOrCreateExtensionList());
+        assertNotNull(style.getExtensionList());
+        style.removeExtensionList();
+        assertNull(style.getExtensionList());
     }
 }

@@ -443,8 +443,7 @@ public abstract class XSLFShape implements Shape<XSLFShape,XSLFTextParagraph> {
         MasterSheet<XSLFShape,XSLFTextParagraph> sm = getSheet().getMasterSheet();
 
         // try slide layout
-        if (sm instanceof XSLFSlideLayout) {
-            XSLFSlideLayout slideLayout = (XSLFSlideLayout)sm;
+        if (sm instanceof XSLFSlideLayout slideLayout) {
             XSLFSimpleShape placeholderShape = slideLayout.getPlaceholder(ph);
             if (placeholderShape != null && visitor.fetch(placeholderShape)) {
                 return true;
@@ -453,8 +452,7 @@ public abstract class XSLFShape implements Shape<XSLFShape,XSLFTextParagraph> {
         }
 
         // try slide master
-        if (sm instanceof XSLFSlideMaster) {
-            XSLFSlideMaster master = (XSLFSlideMaster)sm;
+        if (sm instanceof XSLFSlideMaster master) {
             int textType = getPlaceholderType(ph);
             XSLFSimpleShape masterShape = master.getPlaceholderByType(textType);
             return masterShape != null && visitor.fetch(masterShape);
