@@ -248,6 +248,34 @@ public class XDDFValueAxis extends XDDFChartAxis {
         }
     }
 
+    /**
+     * @return the display units label, or null if unset
+     */
+    public XDDFDisplayUnitsLabel getDisplayUnitsLabel() {
+        return ctValAx.isSetDispUnits() && ctValAx.getDispUnits().isSetDispUnitsLbl()
+            ? XDDFDisplayUnitsLabel.of(ctValAx.getDispUnits().getDispUnitsLbl())
+            : null;
+    }
+
+    /**
+     * @return the display units label, creating it if necessary
+     */
+    public XDDFDisplayUnitsLabel getOrCreateDisplayUnitsLabel() {
+        CTDispUnits dispUnits = ctValAx.isSetDispUnits() ? ctValAx.getDispUnits() : ctValAx.addNewDispUnits();
+        return XDDFDisplayUnitsLabel.of(dispUnits.isSetDispUnitsLbl()
+            ? dispUnits.getDispUnitsLbl()
+            : dispUnits.addNewDispUnitsLbl());
+    }
+
+    /**
+     * Removes the display units label.
+     */
+    public void removeDisplayUnitsLabel() {
+        if (ctValAx.isSetDispUnits() && ctValAx.getDispUnits().isSetDispUnitsLbl()) {
+            ctValAx.getDispUnits().unsetDispUnitsLbl();
+        }
+    }
+
     @Override
     protected CTNumFmt getCTNumFmt() {
         if (ctValAx.isSetNumFmt()) {

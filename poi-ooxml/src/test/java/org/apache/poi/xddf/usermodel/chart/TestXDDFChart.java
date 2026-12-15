@@ -283,6 +283,16 @@ class TestXDDFChart {
         assertEquals(Boolean.TRUE, series.getTrendlines().get(0).getDisplayEquation());
         assertEquals(0.5, series.getTrendlines().get(0).getForward(), 0);
 
+        XDDFTrendlineLabel trendlineLabel = trendline.getOrCreateTrendlineLabel();
+        trendlineLabel.setNumberFormat("0.00");
+        trendlineLabel.setSourceLinked(false);
+        assertNotNull(trendlineLabel.getOrCreateShapeProperties());
+        assertNotNull(trendlineLabel.getOrCreateTextProperties());
+        assertEquals("0.00", trendline.getTrendlineLabel().getNumberFormat());
+        assertEquals(Boolean.FALSE, trendline.getTrendlineLabel().getSourceLinked());
+        trendline.removeTrendlineLabel();
+        assertNull(trendline.getTrendlineLabel());
+
         series.removeTrendline(0);
         assertTrue(series.getTrendlines().isEmpty());
     }
@@ -336,6 +346,14 @@ class TestXDDFChart {
         assertNull(valueAxis.getDisplayUnits());
         valueAxis.setDisplayUnitsCustom(null);
         assertNull(valueAxis.getDisplayUnitsCustom());
+
+        assertNull(valueAxis.getDisplayUnitsLabel());
+        XDDFDisplayUnitsLabel unitsLabel = valueAxis.getOrCreateDisplayUnitsLabel();
+        assertNotNull(unitsLabel.getOrCreateShapeProperties());
+        assertNotNull(unitsLabel.getOrCreateTextProperties());
+        assertNotNull(valueAxis.getDisplayUnitsLabel());
+        valueAxis.removeDisplayUnitsLabel();
+        assertNull(valueAxis.getDisplayUnitsLabel());
     }
 
     @Test
@@ -415,6 +433,20 @@ class TestXDDFChart {
         data.setSecondPieSize(75);
         assertEquals(75, data.getSecondPieSize());
         assertNotNull(data.getOrAddSeriesLines());
+
+        assertTrue(data.getCustomSplitPoints().isEmpty());
+        data.setSplitType(null);
+        data.addCustomSplitPoint(3);
+        data.addCustomSplitPoint(5);
+        assertEquals(java.util.Arrays.asList(3L, 5L), data.getCustomSplitPoints());
+        // the split type is set to custom when it isn't set yet
+        assertEquals(SplitType.CUSTOM, data.getSplitType());
+        data.removeCustomSplitPoint(0);
+        assertEquals(java.util.Arrays.asList(5L), data.getCustomSplitPoints());
+        data.setCustomSplitPoints(java.util.Arrays.asList(1L, 2L, 4L));
+        assertEquals(java.util.Arrays.asList(1L, 2L, 4L), data.getCustomSplitPoints());
+        data.setCustomSplitPoints(null);
+        assertTrue(data.getCustomSplitPoints().isEmpty());
 
         assertEquals(1, chart.getChartSeries().size());
         assertInstanceOf(XDDFOfPieChartData.class, chart.getChartSeries().get(0));
@@ -571,6 +603,48 @@ class TestXDDFChart {
         XDDFChartData line = chart.getChartSeries().get(1);
         assertNotEquals(bar.getCategoryAxis().getId(), line.getCategoryAxis().getId());
         assertNotEquals(bar.getValueAxes().get(0).getId(), line.getValueAxes().get(0).getId());
+    }
+
+    @Test
+    void testPrintSettings() {
+        XDDFChart chart = newXDDFChart();
+        assertNull(chart.getPrintSettings());
+
+        XDDFPrintSettings settings = chart.getOrCreatePrintSettings();
+        XDDFPageMargins margins = settings.getOrCreatePageMargins();
+        margins.setLeft(1.0);
+        margins.setRight(2.0);
+        margins.setTop(3.0);
+        margins.setBottom(4.0);
+        margins.setHeader(0.5);
+        margins.setFooter(0.25);
+
+        XDDFPageSetup setup = settings.getOrCreatePageSetup();
+        setup.setOrientation(PageSetupOrientation.LANDSCAPE);
+        setup.setPaperSize(9L);
+        setup.setCopies(2L);
+        setup.setBlackAndWhite(true);
+        setup.setHorizontalDpi(300);
+
+        XDDFHeaderFooter headerFooter = settings.getOrCreateHeaderFooter();
+        headerFooter.setOddHeader("header");
+        headerFooter.setOddFooter("footer");
+        headerFooter.setDifferentFirst(true);
+
+        XDDFPrintSettings reread = chart.getPrintSettings();
+        assertEquals(1.0, reread.getPageMargins().getLeft(), 0);
+        assertEquals(4.0, reread.getPageMargins().getBottom(), 0);
+        assertEquals(PageSetupOrientation.LANDSCAPE, reread.getPageSetup().getOrientation());
+        assertEquals(9L, reread.getPageSetup().getPaperSize());
+        assertEquals(2L, reread.getPageSetup().getCopies());
+        assertEquals(Boolean.TRUE, reread.getPageSetup().isBlackAndWhite());
+        assertEquals(300, reread.getPageSetup().getHorizontalDpi());
+        assertEquals("header", reread.getHeaderFooter().getOddHeader());
+        assertEquals("footer", reread.getHeaderFooter().getOddFooter());
+        assertEquals(Boolean.TRUE, reread.getHeaderFooter().getDifferentFirst());
+
+        chart.removePrintSettings();
+        assertNull(chart.getPrintSettings());
     }
 
     private XDDFChart newXDDFChart() {

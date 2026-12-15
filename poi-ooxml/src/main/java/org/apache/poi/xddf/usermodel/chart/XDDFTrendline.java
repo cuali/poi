@@ -181,4 +181,29 @@ public class XDDFTrendline {
             (trendline.isSetDispRSqr() ? trendline.getDispRSqr() : trendline.addNewDispRSqr()).setVal(display);
         }
     }
+
+    /**
+     * @return the label of this trendline, or null if unset
+     */
+    public XDDFTrendlineLabel getTrendlineLabel() {
+        return XDDFTrendlineLabel.of(trendline.getTrendlineLbl());
+    }
+
+    /**
+     * @return the label of this trendline, creating it if necessary
+     */
+    public XDDFTrendlineLabel getOrCreateTrendlineLabel() {
+        return XDDFTrendlineLabel.of(trendline.isSetTrendlineLbl()
+            ? trendline.getTrendlineLbl()
+            : trendline.addNewTrendlineLbl());
+    }
+
+    /**
+     * Removes the label of this trendline.
+     */
+    public void removeTrendlineLabel() {
+        if (trendline.isSetTrendlineLbl()) {
+            trendline.unsetTrendlineLbl();
+        }
+    }
 }

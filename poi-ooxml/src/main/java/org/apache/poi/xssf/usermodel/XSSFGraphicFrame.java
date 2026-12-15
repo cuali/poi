@@ -25,7 +25,7 @@ import org.apache.poi.ooxml.POIXMLDocumentPart;
 import org.apache.poi.util.Internal;
 import org.apache.poi.xddf.usermodel.XDDFGraphicalObject;
 import org.apache.poi.xddf.usermodel.XDDFGraphicalObjectData;
-import org.apache.poi.xddf.usermodel.XDDFNonVisualDrawingProps;
+import org.apache.poi.xddf.usermodel.XDDFNonVisualDrawingProperties;
 import org.apache.poi.xddf.usermodel.XDDFPoint2D;
 import org.apache.poi.xddf.usermodel.XDDFPositiveSize2D;
 import org.apache.poi.xddf.usermodel.XDDFTransform2D;
@@ -130,9 +130,9 @@ public final class XSSFGraphicFrame extends XSSFShape {
         return getNonVisualProperties().getName();
     }
 
-    private XDDFNonVisualDrawingProps getNonVisualProperties() {
+    private XDDFNonVisualDrawingProperties getNonVisualProperties() {
         CTGraphicalObjectFrameNonVisual nvGraphic = graphicFrame.getNvGraphicFramePr();
-        return XDDFNonVisualDrawingProps.of(nvGraphic.getCNvPr());
+        return XDDFNonVisualDrawingProperties.of(nvGraphic.getCNvPr());
     }
 
     /**

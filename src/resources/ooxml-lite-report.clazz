@@ -2781,3 +2781,12 @@ org/openxmlformats/schemas/drawingml/x2006/chart/impl/CTBandFmtsImpl
 org/openxmlformats/schemas/drawingml/x2006/chart/CTBandFmts
 org/openxmlformats/schemas/drawingml/x2006/chart/impl/CTBandFmtImpl
 org/openxmlformats/schemas/drawingml/x2006/chart/CTBandFmt
+org/openxmlformats/schemas/drawingml/x2006/main/impl/CTShapeLockingImpl
+org/openxmlformats/schemas/drawingml/x2006/main/CTShapeLocking
+org/openxmlformats/schemas/drawingml/x2006/main/CTNonVisualContentPartProperties
+org/openxmlformats/schemas/drawingml/x2006/main/impl/CTNonVisualContentPartPropertiesImpl
+org/openxmlformats/schemas/drawingml/x2006/chart/impl/CTDispUnitsLblImpl
+org/openxmlformats/schemas/drawingml/x2006/chart/CTDispUnitsLbl
+org/openxmlformats/schemas/drawingml/x2006/chart/impl/STPageSetupOrientationImpl
+org/openxmlformats/schemas/drawingml/x2006/chart/impl/CTTrendlineLblImpl
+org/openxmlformats/schemas/drawingml/x2006/chart/CTTrendlineLbl

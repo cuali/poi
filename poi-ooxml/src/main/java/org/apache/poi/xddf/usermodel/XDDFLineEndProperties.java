@@ -56,7 +56,13 @@ public class XDDFLineEndProperties {
     }
 
     public void setType(LineEndType type) {
-        props.setType(type.underlying);
+        if (type == null) {
+            if (props.isSetType()) {
+                props.unsetType();
+            }
+        } else {
+            props.setType(type.underlying);
+        }
     }
 
     public LineEndWidth getWidth() {

@@ -42,13 +42,16 @@ import org.apache.poi.xddf.usermodel.text.TextContainer;
 import org.apache.poi.xddf.usermodel.text.TextVerticalType;
 import org.apache.poi.xddf.usermodel.text.TextWrappingType;
 import org.apache.poi.xddf.usermodel.text.UnderlineType;
+import org.apache.poi.xddf.usermodel.text.XDDFAutoFit;
 import org.apache.poi.xddf.usermodel.text.XDDFBodyProperties;
+import org.apache.poi.xddf.usermodel.text.XDDFNoAutoFit;
+import org.apache.poi.xddf.usermodel.text.XDDFNormalAutoFit;
+import org.apache.poi.xddf.usermodel.text.XDDFShapeAutoFit;
 import org.apache.poi.xddf.usermodel.text.XDDFRunProperties;
 import org.apache.poi.xddf.usermodel.text.XDDFTextBody;
 import org.apache.poi.xddf.usermodel.text.XDDFTextParagraph;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTShapeProperties;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTextBody;
-import org.openxmlformats.schemas.drawingml.x2006.main.CTTextBodyProperties;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTextCharacterProperties;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTextParagraph;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTextParagraphProperties;
@@ -293,16 +296,10 @@ public class XSSFSimpleShape extends XSSFShape implements Iterable<XSSFTextParag
      *            unsets this property.
      */
     public void setTextHorizontalOverflow(TextHorizontalOverflow overflow) {
-        CTTextBodyProperties bodyPr = ctShape.getTxBody().getBodyPr();
+        XDDFBodyProperties bodyPr = getDrawingBodyProperties();
         if (bodyPr != null) {
-            if (overflow == null) {
-                if (bodyPr.isSetHorzOverflow()) {
-                    bodyPr.unsetHorzOverflow();
-                }
-            } else {
-                XDDFBodyProperties.of(bodyPr).setHorizontalOverflow(
-                    org.apache.poi.xddf.usermodel.text.TextHorizontalOverflow.valueOf(overflow.name()));
-            }
+            bodyPr.setHorizontalOverflow(overflow == null ? null
+                : org.apache.poi.xddf.usermodel.text.TextHorizontalOverflow.valueOf(overflow.name()));
         }
     }
 
@@ -312,11 +309,9 @@ public class XSSFSimpleShape extends XSSFShape implements Iterable<XSSFTextParag
      * @return the type of horizontal overflow
      */
     public TextHorizontalOverflow getTextHorizontalOverflow() {
-        CTTextBodyProperties bodyPr = ctShape.getTxBody().getBodyPr();
-        if (bodyPr != null) {
-            if (bodyPr.isSetHorzOverflow()) {
-                return TextHorizontalOverflow.values()[bodyPr.getHorzOverflow().intValue() - 1];
-            }
+        XDDFBodyProperties bodyPr = getDrawingBodyProperties();
+        if (bodyPr != null && bodyPr.getHorizontalOverflow() != null) {
+            return TextHorizontalOverflow.valueOf(bodyPr.getHorizontalOverflow().name());
         }
         return TextHorizontalOverflow.OVERFLOW;
     }
@@ -329,16 +324,10 @@ public class XSSFSimpleShape extends XSSFShape implements Iterable<XSSFTextParag
      *            unsets this property.
      */
     public void setTextVerticalOverflow(TextVerticalOverflow overflow) {
-        CTTextBodyProperties bodyPr = ctShape.getTxBody().getBodyPr();
+        XDDFBodyProperties bodyPr = getDrawingBodyProperties();
         if (bodyPr != null) {
-            if (overflow == null) {
-                if (bodyPr.isSetVertOverflow()) {
-                    bodyPr.unsetVertOverflow();
-                }
-            } else {
-                XDDFBodyProperties.of(bodyPr).setVerticalOverflow(
-                    org.apache.poi.xddf.usermodel.text.TextVerticalOverflow.valueOf(overflow.name()));
-            }
+            bodyPr.setVerticalOverflow(overflow == null ? null
+                : org.apache.poi.xddf.usermodel.text.TextVerticalOverflow.valueOf(overflow.name()));
         }
     }
 
@@ -348,11 +337,9 @@ public class XSSFSimpleShape extends XSSFShape implements Iterable<XSSFTextParag
      * @return the type of vertical overflow
      */
     public TextVerticalOverflow getTextVerticalOverflow() {
-        CTTextBodyProperties bodyPr = ctShape.getTxBody().getBodyPr();
-        if (bodyPr != null) {
-            if (bodyPr.isSetVertOverflow()) {
-                return TextVerticalOverflow.values()[bodyPr.getVertOverflow().intValue() - 1];
-            }
+        XDDFBodyProperties bodyPr = getDrawingBodyProperties();
+        if (bodyPr != null && bodyPr.getVerticalOverflow() != null) {
+            return TextVerticalOverflow.valueOf(bodyPr.getVerticalOverflow().name());
         }
         return TextVerticalOverflow.OVERFLOW;
     }
@@ -365,21 +352,15 @@ public class XSSFSimpleShape extends XSSFShape implements Iterable<XSSFTextParag
      *            this property.
      */
     public void setVerticalAlignment(VerticalAlignment anchor) {
-        CTTextBodyProperties bodyPr = ctShape.getTxBody().getBodyPr();
+        XDDFBodyProperties bodyPr = getDrawingBodyProperties();
         if (bodyPr != null) {
-            if (anchor == null) {
-                if (bodyPr.isSetAnchor()) {
-                    bodyPr.unsetAnchor();
-                }
-            } else {
-                XDDFBodyProperties.of(bodyPr).setAnchoring(switch (anchor) {
-                    case TOP -> AnchorType.TOP;
-                    case CENTER -> AnchorType.CENTER;
-                    case BOTTOM -> AnchorType.BOTTOM;
-                    case JUSTIFY -> AnchorType.JUSTIFIED;
-                    case DISTRIBUTED -> AnchorType.DISTRIBUTED;
-                });
-            }
+            bodyPr.setAnchoring(anchor == null ? null : switch (anchor) {
+                case TOP -> AnchorType.TOP;
+                case CENTER -> AnchorType.CENTER;
+                case BOTTOM -> AnchorType.BOTTOM;
+                case JUSTIFY -> AnchorType.JUSTIFIED;
+                case DISTRIBUTED -> AnchorType.DISTRIBUTED;
+            });
         }
     }
 
@@ -389,11 +370,15 @@ public class XSSFSimpleShape extends XSSFShape implements Iterable<XSSFTextParag
      * @return the type of vertical alignment
      */
     public VerticalAlignment getVerticalAlignment() {
-        CTTextBodyProperties bodyPr = ctShape.getTxBody().getBodyPr();
-        if (bodyPr != null) {
-            if (bodyPr.isSetAnchor()) {
-                return VerticalAlignment.values()[bodyPr.getAnchor().intValue() - 1];
-            }
+        XDDFBodyProperties bodyPr = getDrawingBodyProperties();
+        if (bodyPr != null && bodyPr.getAnchoring() != null) {
+            return switch (bodyPr.getAnchoring()) {
+                case TOP -> VerticalAlignment.TOP;
+                case CENTER -> VerticalAlignment.CENTER;
+                case BOTTOM -> VerticalAlignment.BOTTOM;
+                case JUSTIFIED -> VerticalAlignment.JUSTIFY;
+                case DISTRIBUTED -> VerticalAlignment.DISTRIBUTED;
+            };
         }
         return VerticalAlignment.TOP;
     }
@@ -406,20 +391,14 @@ public class XSSFSimpleShape extends XSSFShape implements Iterable<XSSFTextParag
      *            unsets this property.
      */
     public void setTextDirection(TextDirection orientation) {
-        CTTextBodyProperties bodyPr = ctShape.getTxBody().getBodyPr();
+        XDDFBodyProperties bodyPr = getDrawingBodyProperties();
         if (bodyPr != null) {
-            if (orientation == null) {
-                if (bodyPr.isSetVert()) {
-                    bodyPr.unsetVert();
-                }
-            } else {
-                XDDFBodyProperties.of(bodyPr).setVerticalType(switch (orientation) {
-                    case HORIZONTAL -> TextVerticalType.HORIZONTAL;
-                    case VERTICAL -> TextVerticalType.VERTICAL;
-                    case VERTICAL_270 -> TextVerticalType.VERTICAL_270;
-                    case STACKED -> TextVerticalType.WORD_ART_VERTICAL;
-                });
-            }
+            bodyPr.setVerticalType(orientation == null ? null : switch (orientation) {
+                case HORIZONTAL -> TextVerticalType.HORIZONTAL;
+                case VERTICAL -> TextVerticalType.VERTICAL;
+                case VERTICAL_270 -> TextVerticalType.VERTICAL_270;
+                case STACKED -> TextVerticalType.WORD_ART_VERTICAL;
+            });
         }
     }
 
@@ -429,9 +408,9 @@ public class XSSFSimpleShape extends XSSFShape implements Iterable<XSSFTextParag
      * @return vertical orientation of the text
      */
     public TextDirection getTextDirection() {
-        CTTextBodyProperties bodyPr = ctShape.getTxBody().getBodyPr();
+        XDDFBodyProperties bodyPr = getDrawingBodyProperties();
         if (bodyPr != null) {
-            TextVerticalType val = XDDFBodyProperties.of(bodyPr).getVerticalType();
+            TextVerticalType val = bodyPr.getVerticalType();
             if (val != null) {
                 return switch (val) {
                     case VERTICAL, EAST_ASIAN_VERTICAL, MONGOLIAN_VERTICAL -> TextDirection.VERTICAL;
@@ -583,13 +562,9 @@ public class XSSFSimpleShape extends XSSFShape implements Iterable<XSSFTextParag
      * @return whether to wrap words within the bounding rectangle
      */
     public boolean getWordWrap() {
-        CTTextBodyProperties bodyPr = ctShape.getTxBody().getBodyPr();
-        if (bodyPr != null) {
-            if (bodyPr.isSetWrap()) {
-                return XDDFBodyProperties.of(bodyPr).getTextWrapping() == TextWrappingType.SQUARE;
-            }
-        }
-        return true;
+        XDDFBodyProperties bodyPr = getDrawingBodyProperties();
+        return bodyPr == null || bodyPr.getTextWrapping() == null
+            || bodyPr.getTextWrapping() == TextWrappingType.SQUARE;
     }
 
     /**
@@ -598,9 +573,9 @@ public class XSSFSimpleShape extends XSSFShape implements Iterable<XSSFTextParag
      *            whether to wrap words within the bounding rectangle
      */
     public void setWordWrap(boolean wrap) {
-        CTTextBodyProperties bodyPr = ctShape.getTxBody().getBodyPr();
+        XDDFBodyProperties bodyPr = getDrawingBodyProperties();
         if (bodyPr != null) {
-            XDDFBodyProperties.of(bodyPr).setTextWrapping(wrap ? TextWrappingType.SQUARE : TextWrappingType.NONE);
+            bodyPr.setTextWrapping(wrap ? TextWrappingType.SQUARE : TextWrappingType.NONE);
         }
     }
 
@@ -614,27 +589,17 @@ public class XSSFSimpleShape extends XSSFShape implements Iterable<XSSFTextParag
      *            type of autofit
      */
     public void setTextAutofit(TextAutofit value) {
-        CTTextBodyProperties bodyPr = ctShape.getTxBody().getBodyPr();
+        XDDFBodyProperties bodyPr = getDrawingBodyProperties();
         if (bodyPr != null) {
-            if (bodyPr.isSetSpAutoFit()) {
-                bodyPr.unsetSpAutoFit();
-            }
-            if (bodyPr.isSetNoAutofit()) {
-                bodyPr.unsetNoAutofit();
-            }
-            if (bodyPr.isSetNormAutofit()) {
-                bodyPr.unsetNormAutofit();
-            }
-
             switch (value) {
             case NONE:
-                bodyPr.addNewNoAutofit();
+                bodyPr.setAutoFit(new XDDFNoAutoFit());
                 break;
             case NORMAL:
-                bodyPr.addNewNormAutofit();
+                bodyPr.setAutoFit(new XDDFNormalAutoFit());
                 break;
             case SHAPE:
-                bodyPr.addNewSpAutoFit();
+                bodyPr.setAutoFit(new XDDFShapeAutoFit());
                 break;
             }
         }
@@ -645,17 +610,20 @@ public class XSSFSimpleShape extends XSSFShape implements Iterable<XSSFTextParag
      * @return type of autofit
      */
     public TextAutofit getTextAutofit() {
-        CTTextBodyProperties bodyPr = ctShape.getTxBody().getBodyPr();
+        XDDFBodyProperties bodyPr = getDrawingBodyProperties();
         if (bodyPr != null) {
-            if (bodyPr.isSetNoAutofit()) {
+            XDDFAutoFit autofit = bodyPr.getAutoFit();
+            if (autofit instanceof XDDFNoAutoFit) {
                 return TextAutofit.NONE;
-            } else if (bodyPr.isSetNormAutofit()) {
-                return TextAutofit.NORMAL;
-            } else if (bodyPr.isSetSpAutoFit()) {
+            } else if (autofit instanceof XDDFShapeAutoFit) {
                 return TextAutofit.SHAPE;
             }
         }
         return TextAutofit.NORMAL;
+    }
+
+    private XDDFBodyProperties getDrawingBodyProperties() {
+        return _textBody == null ? null : XDDFBodyProperties.of(_textBody.getXmlObject().getBodyPr());
     }
 
     /**

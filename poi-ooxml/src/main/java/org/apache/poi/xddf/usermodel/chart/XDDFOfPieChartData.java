@@ -16,6 +16,8 @@
 ==================================================================== */
 package org.apache.poi.xddf.usermodel.chart;
 
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import org.apache.poi.util.Beta;
@@ -23,12 +25,14 @@ import org.apache.poi.util.Internal;
 import org.apache.poi.xddf.usermodel.XDDFShapeProperties;
 import org.apache.xmlbeans.XmlAnySimpleType;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTAxDataSource;
+import org.openxmlformats.schemas.drawingml.x2006.chart.CTCustSplit;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTChartLines;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTDPt;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTNumDataSource;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTOfPieChart;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTPieSer;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTSerTx;
+import org.openxmlformats.schemas.drawingml.x2006.chart.CTUnsignedInt;
 
 /**
  * An OfPie chart, a pie chart with a secondary bar or pie for the small slices.
@@ -161,6 +165,66 @@ public class XDDFOfPieChartData extends XDDFChartData {
         } else {
             (chart.isSetSecondPieSize() ? chart.getSecondPieSize() : chart.addNewSecondPieSize())
                 .setVal(percent + "%");
+        }
+    }
+
+    /**
+     * @return the data point indices which are moved to the second pie, an empty list if unset
+     */
+    public List<Long> getCustomSplitPoints() {
+        if (!chart.isSetCustSplit()) {
+            return Collections.emptyList();
+        }
+        return Arrays.stream(chart.getCustSplit().getSecondPiePtArray())
+            .map(CTUnsignedInt::getVal)
+            .toList();
+    }
+
+    /**
+     * Adds a data point index to the second pie. The split type is set to
+     * {@link SplitType#CUSTOM}, if it isn't set yet.
+     *
+     * @param index the data point index
+     */
+    public void addCustomSplitPoint(long index) {
+        CTCustSplit split = chart.isSetCustSplit() ? chart.getCustSplit() : chart.addNewCustSplit();
+        split.addNewSecondPiePt().setVal(index);
+        if (getSplitType() == null) {
+            setSplitType(SplitType.CUSTOM);
+        }
+    }
+
+    /**
+     * @param index the position in the custom split point list to remove
+     */
+    public void removeCustomSplitPoint(int index) {
+        if (chart.isSetCustSplit()) {
+            chart.getCustSplit().removeSecondPiePt(index);
+        }
+    }
+
+    /**
+     * Replaces the data point indices which are moved to the second pie. The
+     * split type is set to {@link SplitType#CUSTOM}, if it isn't set yet.
+     *
+     * @param points the data point indices, or null to remove the custom split
+     */
+    public void setCustomSplitPoints(List<Long> points) {
+        if (points == null) {
+            if (chart.isSetCustSplit()) {
+                chart.unsetCustSplit();
+            }
+            return;
+        }
+        CTCustSplit split = chart.isSetCustSplit() ? chart.getCustSplit() : chart.addNewCustSplit();
+        for (int i = split.sizeOfSecondPiePtArray() - 1; i >= 0; i--) {
+            split.removeSecondPiePt(i);
+        }
+        for (Long point : points) {
+            split.addNewSecondPiePt().setVal(point);
+        }
+        if (getSplitType() == null) {
+            setSplitType(SplitType.CUSTOM);
         }
     }
 

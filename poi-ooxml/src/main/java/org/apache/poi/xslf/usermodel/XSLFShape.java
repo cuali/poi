@@ -37,12 +37,13 @@ import org.apache.poi.sl.usermodel.PlaceholderDetails;
 import org.apache.poi.sl.usermodel.Shape;
 import org.apache.poi.sl.usermodel.SimpleShape;
 import org.apache.poi.util.Beta;
+import org.apache.poi.util.Removal;
 import org.apache.poi.util.Internal;
 import org.apache.poi.xddf.usermodel.SchemeColor;
 import org.apache.poi.xddf.usermodel.XDDFFillProperties;
 import org.apache.poi.xddf.usermodel.XDDFGradientFillProperties;
 import org.apache.poi.xddf.usermodel.XDDFNoFillProperties;
-import org.apache.poi.xddf.usermodel.XDDFNonVisualDrawingProps;
+import org.apache.poi.xddf.usermodel.XDDFNonVisualDrawingProperties;
 import org.apache.poi.xddf.usermodel.XDDFPictureFillProperties;
 import org.apache.poi.xddf.usermodel.XDDFShapeProperties;
 import org.apache.poi.xddf.usermodel.XDDFShapeStyle;
@@ -100,7 +101,7 @@ public abstract class XSLFShape implements Shape<XSLFShape,XSLFTextParagraph> {
     private XSLFShapeContainer _parent;
 
     private XDDFShapeStyle _spStyle;
-    private XDDFNonVisualDrawingProps _nvPr;
+    private XDDFNonVisualDrawingProperties _nvPr;
 
     protected XSLFShape(XmlObject shape, XSLFSheet sheet) {
         _shape = shape;
@@ -123,17 +124,17 @@ public abstract class XSLFShape implements Shape<XSLFShape,XSLFTextParagraph> {
 
     @Override
     public String getShapeName() {
-        var nonVisualDrawingProps = getDrawingCNvPr();
-        return nonVisualDrawingProps == null ? null : nonVisualDrawingProps.getName();
+        var nonVisualDrawingProperties = getDrawingCNvPr();
+        return nonVisualDrawingProperties == null ? null : nonVisualDrawingProperties.getName();
     }
 
     @Override
     public int getShapeId() {
-        var nonVisualDrawingProps = getDrawingCNvPr();
-        if (nonVisualDrawingProps == null) {
+        var nonVisualDrawingProperties = getDrawingCNvPr();
+        if (nonVisualDrawingProperties == null) {
             throw new IllegalStateException("no underlying shape exists");
         }
-        return Math.toIntExact(nonVisualDrawingProps.getId());
+        return Math.toIntExact(nonVisualDrawingProperties.getId());
     }
 
     /**
@@ -264,18 +265,23 @@ public abstract class XSLFShape implements Shape<XSLFShape,XSLFTextParagraph> {
         return getChild(CTGroupShapeProperties.class, PML_NS, "grpSpPr");
     }
 
+    /**
+     * @deprecated use {@link #getDrawingCNvPr()} instead
+     */
+    @Deprecated
+    @Removal(version = "8.0.0")
     protected CTNonVisualDrawingProps getCNvPr() {
-        XDDFNonVisualDrawingProps props = getDrawingCNvPr();
+        XDDFNonVisualDrawingProperties props = getDrawingCNvPr();
         return props == null ? null : props.getXmlObject();
     }
 
     /**
      * @since 6.1.0
      */
-    protected XDDFNonVisualDrawingProps getDrawingCNvPr() {
+    protected XDDFNonVisualDrawingProperties getDrawingCNvPr() {
         try {
             if (_nvPr == null) {
-                _nvPr = XDDFNonVisualDrawingProps.of(
+                _nvPr = XDDFNonVisualDrawingProperties.of(
                     XPathHelper.selectProperty(getXmlObject(), CTNonVisualDrawingProps.class, null, NV_CONTAINER, CNV_PROPS));
             }
             return _nvPr;

@@ -44,8 +44,8 @@ class TestXDDFGraphicModel {
 
     @Test
     void testNonVisualDrawingProps() {
-        XDDFNonVisualDrawingProps props =
-            XDDFNonVisualDrawingProps.of(CTNonVisualDrawingProps.Factory.newInstance());
+        XDDFNonVisualDrawingProperties props =
+            XDDFNonVisualDrawingProperties.of(CTNonVisualDrawingProps.Factory.newInstance());
 
         props.setId(42);
         props.setName("Shape 42");

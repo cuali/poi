@@ -17,7 +17,9 @@
 package org.apache.poi.xssf.usermodel;
 
 import java.util.List;
+import java.util.Locale;
 
+import org.apache.poi.common.usermodel.fonts.FontGroup;
 import org.apache.poi.hssf.util.HSSFColor;
 import org.apache.poi.util.Beta;
 import org.apache.poi.util.Internal;
@@ -31,8 +33,6 @@ import org.apache.poi.xddf.usermodel.text.XDDFTextBody;
 import org.apache.poi.xddf.usermodel.text.XDDFTextParagraph;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTRegularTextRun;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTextBody;
-import org.openxmlformats.schemas.drawingml.x2006.main.CTTextCharacterProperties;
-import org.openxmlformats.schemas.drawingml.x2006.main.CTTextFont;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTextParagraph;
 import org.openxmlformats.schemas.drawingml.x2006.spreadsheetDrawing.CTShape;
 import org.openxmlformats.schemas.spreadsheetml.x2006.main.CTColor;
@@ -150,9 +150,9 @@ public class XSSFTextBody extends XDDFTextBody {
         CTTextParagraph p = CTTextParagraph.Factory.newInstance();
         if (str.numFormattingRuns() == 0) {
             CTRegularTextRun r = p.addNewR();
-            CTTextCharacterProperties rPr = r.addNewRPr();
-            rPr.setLang("en-US");
-            rPr.setSz(1100);
+            XDDFRunProperties rPr = new XDDFRunProperties(r.addNewRPr());
+            rPr.setLanguage(Locale.US);
+            rPr.setFontSize(11.0);
             r.setT(str.getString());
         } else {
             for (CTRElt lt : str.getCTRst().getRArray()) {
@@ -162,8 +162,8 @@ public class XSSFTextBody extends XDDFTextBody {
                 }
 
                 CTRegularTextRun r = p.addNewR();
-                CTTextCharacterProperties rPr = r.addNewRPr();
-                rPr.setLang("en-US");
+                XDDFRunProperties rPr = new XDDFRunProperties(r.addNewRPr());
+                rPr.setLanguage(Locale.US);
 
                 applyAttributes(ltPr, rPr);
 
@@ -173,32 +173,30 @@ public class XSSFTextBody extends XDDFTextBody {
         return p;
     }
 
-    private static void applyAttributes(CTRPrElt pr, CTTextCharacterProperties rPr) {
+    private static void applyAttributes(CTRPrElt pr, XDDFRunProperties rPr) {
         if (pr.sizeOfBArray() > 0) {
-            rPr.setB(pr.getBArray(0).getVal());
+            rPr.setBold(pr.getBArray(0).getVal());
         }
         if (pr.sizeOfUArray() > 0) {
             STUnderlineValues.Enum u1 = pr.getUArray(0).getVal();
             if (u1 == STUnderlineValues.SINGLE) {
-                new XDDFRunProperties(rPr).setUnderline(UnderlineType.SINGLE);
+                rPr.setUnderline(UnderlineType.SINGLE);
             } else if (u1 == STUnderlineValues.DOUBLE) {
-                new XDDFRunProperties(rPr).setUnderline(UnderlineType.DOUBLE);
+                rPr.setUnderline(UnderlineType.DOUBLE);
             } else if (u1 == STUnderlineValues.NONE) {
-                new XDDFRunProperties(rPr).setUnderline(UnderlineType.NONE);
+                rPr.setUnderline(UnderlineType.NONE);
             }
         }
         if (pr.sizeOfIArray() > 0) {
-            rPr.setI(pr.getIArray(0).getVal());
+            rPr.setItalic(pr.getIArray(0).getVal());
         }
 
         if (pr.sizeOfRFontArray() > 0) {
-            CTTextFont rFont = rPr.isSetLatin() ? rPr.getLatin() : rPr.addNewLatin();
-            rFont.setTypeface(pr.getRFontArray(0).getVal());
+            rPr.setFont(FontGroup.LATIN, pr.getRFontArray(0).getVal());
         }
 
         if (pr.sizeOfSzArray() > 0) {
-            int sz = MathUtil.safeDoubleToInt(pr.getSzArray(0).getVal() * 100);
-            rPr.setSz(sz);
+            rPr.setFontSize(pr.getSzArray(0).getVal());
         }
 
         if (pr.sizeOfColorArray() > 0) {
@@ -228,7 +226,7 @@ public class XSSFTextBody extends XDDFTextBody {
                     XDDFPositiveFixedPercentage.of(fill.getXmlObject().getSrgbClr().addNewAlpha())
                         .setValue(alpha / 255.0d);
                 }
-                new XDDFRunProperties(rPr).setFillProperties(fill);
+                rPr.setFillProperties(fill);
             }
         }
     }

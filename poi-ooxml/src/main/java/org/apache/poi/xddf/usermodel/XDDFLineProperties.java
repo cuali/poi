@@ -282,6 +282,14 @@ public class XDDFLineProperties {
         }
     }
 
+    /**
+     * @return the head end, creating it if necessary
+     */
+    public XDDFLineEndProperties getOrCreateHeadEnd() {
+        return new XDDFLineEndProperties(
+            props.isSetHeadEnd() ? props.getHeadEnd() : props.addNewHeadEnd());
+    }
+
     public void setHeadEnd(XDDFLineEndProperties properties) {
         if (properties == null) {
             if (props.isSetHeadEnd()) {
@@ -298,6 +306,14 @@ public class XDDFLineProperties {
         } else {
             return null;
         }
+    }
+
+    /**
+     * @return the tail end, creating it if necessary
+     */
+    public XDDFLineEndProperties getOrCreateTailEnd() {
+        return new XDDFLineEndProperties(
+            props.isSetTailEnd() ? props.getTailEnd() : props.addNewTailEnd());
     }
 
     public void setTailEnd(XDDFLineEndProperties properties) {

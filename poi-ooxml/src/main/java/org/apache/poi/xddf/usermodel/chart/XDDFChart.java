@@ -286,6 +286,33 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
     }
 
     /**
+     * @return the print settings of the chart, or null if unset
+     */
+    public XDDFPrintSettings getPrintSettings() {
+        return XDDFPrintSettings.of(getCTChartSpace().getPrintSettings());
+    }
+
+    /**
+     * @return the print settings of the chart, creating them if necessary
+     */
+    public XDDFPrintSettings getOrCreatePrintSettings() {
+        CTChartSpace ctChartSpace = getCTChartSpace();
+        return XDDFPrintSettings.of(ctChartSpace.isSetPrintSettings()
+            ? ctChartSpace.getPrintSettings()
+            : ctChartSpace.addNewPrintSettings());
+    }
+
+    /**
+     * Removes the print settings from the chart.
+     */
+    public void removePrintSettings() {
+        CTChartSpace ctChartSpace = getCTChartSpace();
+        if (ctChartSpace.isSetPrintSettings()) {
+            ctChartSpace.unsetPrintSettings();
+        }
+    }
+
+    /**
      * @return the pivot source of the chart, or null if unset
      */
     public XDDFPivotSource getPivotSource() {
