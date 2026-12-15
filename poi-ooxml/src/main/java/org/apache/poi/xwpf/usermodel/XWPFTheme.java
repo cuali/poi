@@ -17,6 +17,7 @@
 
 package org.apache.poi.xwpf.usermodel;
 
+import org.apache.poi.ooxml.OOXMLNamespaces;
 import org.apache.poi.ooxml.POIXMLDocumentPart;
 import org.apache.poi.ooxml.POIXMLException;
 import org.apache.poi.openxml4j.opc.PackagePart;
@@ -202,7 +203,7 @@ public class XWPFTheme extends POIXMLDocumentPart {
         }
 
         XmlOptions xmlOptions = new XmlOptions(DEFAULT_XML_OPTIONS);
-        xmlOptions.setSaveSyntheticDocumentElement(new QName(XWPFRelation.NS_DRAWINGML, "theme"));
+        xmlOptions.setSaveSyntheticDocumentElement(new QName(OOXMLNamespaces.NS_DRAWINGML, "theme"));
         PackagePart part = getPackagePart();
         try (OutputStream out = part.getOutputStream()) {
             _theme.save(out, xmlOptions);

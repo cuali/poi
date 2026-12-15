@@ -31,6 +31,7 @@ import javax.xml.namespace.QName;
 
 import org.apache.logging.log4j.Logger;
 import org.apache.poi.logging.PoiLogManager;
+import org.apache.poi.ooxml.OOXMLNamespaces;
 import org.apache.poi.ooxml.POIXMLDocumentPart;
 import org.apache.poi.ooxml.POIXMLException;
 import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
@@ -46,6 +47,7 @@ import org.apache.poi.ss.usermodel.Drawing;
 import org.apache.poi.ss.util.ImageUtils;
 import org.apache.poi.util.Internal;
 import org.apache.poi.util.MathUtil;
+import org.apache.poi.util.Removal;
 import org.apache.poi.util.Units;
 import org.apache.poi.xssf.model.Comments;
 import org.apache.xmlbeans.XmlCursor;
@@ -84,8 +86,19 @@ public final class XSSFDrawing extends POIXMLDocumentPart implements Drawing<XSS
     private CTDrawing drawing;
     private long numOfGraphicFrames;
 
-    protected static final String NAMESPACE_A = XSSFRelation.NS_DRAWINGML;
-    protected static final String NAMESPACE_C = XSSFRelation.NS_CHART;
+    /**
+     * @deprecated use {@link OOXMLNamespaces#NS_DRAWINGML}
+     */
+    @Deprecated
+    @Removal(version = "8.0.0")
+    protected static final String NAMESPACE_A = OOXMLNamespaces.NS_DRAWINGML;
+
+    /**
+     * @deprecated use {@link OOXMLNamespaces#NS_CHART}
+     */
+    @Deprecated
+    @Removal(version = "8.0.0")
+    protected static final String NAMESPACE_C = OOXMLNamespaces.NS_CHART;
 
     /**
      * Create a new SpreadsheetML drawing
@@ -463,10 +476,10 @@ public final class XSSFDrawing extends POIXMLDocumentPart implements Drawing<XSS
         CTTwoCellAnchor ctAnchor;
         try (XmlCursor cur1 = ole1.newCursor()) {
             cur1.toEndToken();
-            cur1.beginElement("objectPr", XSSFRelation.NS_SPREADSHEETML);
+            cur1.beginElement("objectPr", OOXMLNamespaces.NS_SPREADSHEETML);
             cur1.insertAttributeWithValue("id", PackageRelationshipTypes.CORE_PROPERTIES_ECMA376_NS, imgSheetPR.getId());
             cur1.insertAttributeWithValue("defaultSize", "0");
-            cur1.beginElement("anchor", XSSFRelation.NS_SPREADSHEETML);
+            cur1.beginElement("anchor", OOXMLNamespaces.NS_SPREADSHEETML);
             cur1.insertAttributeWithValue("moveWithCells", "1");
 
             ctAnchor = createTwoCellAnchor((XSSFClientAnchor) anchor);
@@ -477,9 +490,9 @@ public final class XSSFDrawing extends POIXMLDocumentPart implements Drawing<XSS
 
             cur1.toParent();
             cur1.toFirstChild();
-            cur1.setName(new QName(XSSFRelation.NS_SPREADSHEETML, "from"));
+            cur1.setName(new QName(OOXMLNamespaces.NS_SPREADSHEETML, "from"));
             cur1.toNextSibling();
-            cur1.setName(new QName(XSSFRelation.NS_SPREADSHEETML, "to"));
+            cur1.setName(new QName(OOXMLNamespaces.NS_SPREADSHEETML, "to"));
         }
 
         // add a new shape and link OLE & image part
@@ -658,7 +671,7 @@ public final class XSSFDrawing extends POIXMLDocumentPart implements Drawing<XSS
 
     private boolean hasOleLink(XmlObject shape) {
         QName uriName = new QName(null, "uri");
-        String xquery = "declare namespace a='" + XSSFRelation.NS_DRAWINGML + "' .//a:extLst/a:ext";
+        String xquery = "declare namespace a='" + OOXMLNamespaces.NS_DRAWINGML + "' .//a:extLst/a:ext";
         try (XmlCursor cur = shape.newCursor()) {
             cur.selectPath(xquery);
             while (cur.toNextSelection()) {

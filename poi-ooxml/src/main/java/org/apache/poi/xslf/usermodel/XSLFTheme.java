@@ -24,6 +24,7 @@ import java.io.OutputStream;
 
 import javax.xml.namespace.QName;
 
+import org.apache.poi.ooxml.OOXMLNamespaces;
 import org.apache.poi.ooxml.POIXMLDocumentPart;
 import org.apache.poi.openxml4j.opc.PackagePart;
 import org.apache.poi.util.Beta;
@@ -122,7 +123,7 @@ public class XSLFTheme extends POIXMLDocumentPart {
     protected final void commit() throws IOException {
         XmlOptions xmlOptions = new XmlOptions(DEFAULT_XML_OPTIONS);
         xmlOptions.setSaveSyntheticDocumentElement(
-            new QName(XSLFRelation.NS_DRAWINGML, "theme"));
+            new QName(OOXMLNamespaces.NS_DRAWINGML, "theme"));
 
         PackagePart part = getPackagePart();
         try (OutputStream out = part.getOutputStream()) {

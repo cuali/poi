@@ -33,8 +33,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.apache.poi.POITestCase;
+import org.apache.poi.ooxml.OOXMLNamespaces;
 import org.apache.poi.util.StringUtil;
-import org.apache.poi.xssf.usermodel.XSSFRelation;
 import org.apache.poi.xwpf.XWPFTestDataSamples;
 import org.apache.poi.xwpf.usermodel.XWPFDocument;
 import org.apache.poi.xwpf.usermodel.XWPFSDT;
@@ -524,7 +524,7 @@ class TestXWPFWordExtractor {
     private static List<XWPFSDT> extractSDTsFromBody(XWPFDocument document) {
         XWPFSDT sdt;
         XmlCursor xmlcursor = document.getDocument().getBody().newCursor();
-        QName qnameSdt = new QName(XSSFRelation.NS_WORDPROCESSINGML, "sdt");
+        QName qnameSdt = new QName(OOXMLNamespaces.NS_WORDPROCESSINGML, "sdt");
         List<XWPFSDT> allsdts = new ArrayList<>();
         while (xmlcursor.hasNextToken()) {
             XmlCursor.TokenType tokentype = xmlcursor.toNextToken();

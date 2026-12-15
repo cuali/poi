@@ -30,6 +30,7 @@ import javax.xml.transform.stream.StreamResult;
 
 import org.apache.commons.io.input.UnsynchronizedByteArrayInputStream;
 import org.apache.commons.io.output.StringBuilderWriter;
+import org.apache.poi.ooxml.MicrosoftNamespaces;
 import org.apache.poi.ooxml.util.DocumentHelper;
 import org.apache.poi.ss.usermodel.DifferentialStyleProvider;
 import org.apache.poi.ss.usermodel.TableStyle;
@@ -41,7 +42,7 @@ import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
-import static org.apache.poi.xssf.usermodel.XSSFRelation.NS_SPREADSHEETML;
+import static org.apache.poi.ooxml.OOXMLNamespaces.NS_SPREADSHEETML;
 
 /**
  * Table style names defined in the OOXML spec.
@@ -442,8 +443,8 @@ public enum XSSFBuiltinTableStyle {
         return "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n" +
             "<styleSheet xmlns=\"" + NS_SPREADSHEETML + "\" " +
             "xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\" " +
-            "xmlns:x14ac=\"http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac\" " +
-            "xmlns:x16r2=\"http://schemas.microsoft.com/office/spreadsheetml/2015/02/main\" " +
+            "xmlns:x14ac=\"" + MicrosoftNamespaces.NS_SPREADSHEETML_2009_9_AC + "\" " +
+            "xmlns:x16r2=\"" + MicrosoftNamespaces.NS_SPREADSHEETML_2015_02_MAIN + "\" " +
             "mc:Ignorable=\"x14ac x16r2\">\n" +
             writeToString(dxfsNode) +
             writeToString(tableStyleNode) +

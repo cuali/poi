@@ -28,6 +28,7 @@ import com.microsoft.schemas.office.office.CTSignatureLine;
 import com.microsoft.schemas.vml.CTImageData;
 import com.microsoft.schemas.vml.CTShape;
 import org.apache.poi.common.usermodel.PictureType;
+import org.apache.poi.ooxml.MicrosoftNamespaces;
 import org.apache.poi.ooxml.POIXMLDocumentPart;
 import org.apache.poi.ooxml.POIXMLException;
 import org.apache.poi.ooxml.POIXMLRelation;
@@ -39,7 +40,7 @@ import org.apache.xmlbeans.XmlException;
 import org.openxmlformats.schemas.officeDocument.x2006.sharedTypes.STTrueFalseBlank;
 
 public class XSSFSignatureLine extends SignatureLine {
-    private static final String MS_VML_URN = "urn:schemas-microsoft-com:vml";
+    private static final String MS_VML_URN = MicrosoftNamespaces.URN_VML;
 
     public void parse(XSSFSheet sheet) throws XmlException {
         XSSFVMLDrawing vml = sheet.getVMLDrawing(false);

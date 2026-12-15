@@ -212,7 +212,7 @@ public class POIXMLProperties {
         if(extPart == null && ext != null && ext.props != null && !NEW_EXT_INSTANCE.toString().equals(ext.props.toString())){
             try {
                 PackagePartName prtname = PackagingURIHelper.createPartName("/docProps/app.xml");
-                pkg.addRelationship(prtname, TargetMode.INTERNAL, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties");
+                pkg.addRelationship(prtname, TargetMode.INTERNAL, PackageRelationshipTypes.EXTENDED_PROPERTIES);
                 extPart = pkg.createPart(prtname, "application/vnd.openxmlformats-officedocument.extended-properties+xml");
             } catch (InvalidFormatException e){
                 throw new POIXMLException(e);
@@ -221,7 +221,7 @@ public class POIXMLProperties {
         if(custPart == null && cust != null && cust.props != null && !NEW_CUST_INSTANCE.toString().equals(cust.props.toString())){
             try {
                 PackagePartName prtname = PackagingURIHelper.createPartName("/docProps/custom.xml");
-                pkg.addRelationship(prtname, TargetMode.INTERNAL, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/custom-properties");
+                pkg.addRelationship(prtname, TargetMode.INTERNAL, PackageRelationshipTypes.CUSTOM_PROPERTIES);
                 custPart = pkg.createPart(prtname, "application/vnd.openxmlformats-officedocument.custom-properties+xml");
             } catch (InvalidFormatException e){
                 throw new POIXMLException(e);

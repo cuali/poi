@@ -24,6 +24,7 @@ import java.util.Map;
 
 import org.apache.logging.log4j.Logger;
 import org.apache.poi.logging.PoiLogManager;
+import org.apache.poi.ooxml.OOXMLNamespaces;
 import org.apache.poi.ss.usermodel.DifferentialStyleProvider;
 import org.apache.poi.ss.usermodel.TableStyle;
 import org.apache.poi.ss.usermodel.TableStyleType;
@@ -61,7 +62,7 @@ public class XSSFTableStyle implements TableStyle {
         // CT* classes don't handle "mc:AlternateContent" elements, so get the Dxf instances manually
         try (XmlCursor cur = dxfs.newCursor()) {
             // sometimes there are namespaces sometimes not.
-            String xquery = "declare namespace x='"+XSSFRelation.NS_SPREADSHEETML+"' .//x:dxf | .//dxf";
+            String xquery = "declare namespace x='"+OOXMLNamespaces.NS_SPREADSHEETML+"' .//x:dxf | .//dxf";
             cur.selectPath(xquery);
             while (cur.toNextSelection()) {
                 XmlObject obj = cur.getObject();

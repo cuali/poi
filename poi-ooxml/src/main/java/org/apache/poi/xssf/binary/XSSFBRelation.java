@@ -35,7 +35,7 @@ public class XSSFBRelation extends POIXMLRelation {
 
     static final XSSFBRelation SHARED_STRINGS_BINARY = new XSSFBRelation(
             "application/vnd.ms-excel.sharedStrings",
-            "http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings",
+            PackageRelationshipTypes.SHARED_STRINGS,
             "/xl/sharedStrings.bin"
     );
 

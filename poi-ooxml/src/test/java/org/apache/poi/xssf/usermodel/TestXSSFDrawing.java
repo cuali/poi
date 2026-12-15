@@ -17,7 +17,7 @@
 package org.apache.poi.xssf.usermodel;
 
 import static org.apache.poi.POITestCase.assertContains;
-import static org.apache.poi.xssf.usermodel.XSSFRelation.NS_DRAWINGML;
+import static org.apache.poi.ooxml.OOXMLNamespaces.NS_DRAWINGML;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.awt.Color;

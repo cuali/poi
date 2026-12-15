@@ -42,6 +42,8 @@ import java.util.regex.Pattern;
 
 import org.apache.poi.POIDataSamples;
 import org.apache.poi.common.usermodel.PictureType;
+import org.apache.poi.ooxml.MicrosoftNamespaces;
+import org.apache.poi.ooxml.OOXMLNamespaces;
 import org.apache.poi.ooxml.POIXMLDocumentPart;
 import org.apache.poi.ooxml.POIXMLException;
 import org.apache.poi.ooxml.POIXMLProperties;
@@ -455,7 +457,7 @@ public final class TestXWPFDocument {
             XWPFParagraph vml = doc.createParagraph();
             vml.getCTP().addNewR().set(CTR.Factory.parse(
                 "<w:r xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\""
-                    + " xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\">"
+                    + " xmlns:v=\"" + MicrosoftNamespaces.URN_VML + "\" xmlns:o=\"" + MicrosoftNamespaces.URN_OFFICE + "\">"
                     + "<w:pict><v:shape style=\"width:10pt;height:10pt\"><v:imagedata o:relid=\"" + relId + "\"/>"
                     + "</v:shape></w:pict></w:r>"));
 
@@ -481,7 +483,7 @@ public final class TestXWPFDocument {
             // the only reference to the picture is the o:relid of a VML shape
             doc.createParagraph().getCTP().addNewR().set(CTR.Factory.parse(
                 "<w:r xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\""
-                    + " xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\">"
+                    + " xmlns:v=\"" + MicrosoftNamespaces.URN_VML + "\" xmlns:o=\"" + MicrosoftNamespaces.URN_OFFICE + "\">"
                     + "<w:pict><v:shape style=\"width:10pt;height:10pt\"><v:imagedata o:relid=\"" + relId + "\"/>"
                     + "</v:shape></w:pict></w:r>"));
             doc.createParagraph().createRun().setText("keep");
@@ -556,14 +558,14 @@ public final class TestXWPFDocument {
 
             doc.createParagraph().getCTP().addNewR().set(CTR.Factory.parse(
                 "<w:r xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\""
-                    + " xmlns:v=\"urn:schemas-microsoft-com:vml\""
-                    + " xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\">"
+                    + " xmlns:v=\"" + MicrosoftNamespaces.URN_VML + "\""
+                    + " xmlns:r=\"" + OOXMLNamespaces.NS_OFFICE_DOCUMENT_RELATIONSHIPS + "\">"
                     + "<w:pict><v:shape style=\"width:10pt;height:10pt\"><v:imagedata r:id=\"" + chartRelId + "\"/>"
                     + "</v:shape></w:pict></w:r>"));
             doc.createParagraph().getCTP().addNewR().set(CTR.Factory.parse(
                 "<w:r xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\""
-                    + " xmlns:v=\"urn:schemas-microsoft-com:vml\""
-                    + " xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\">"
+                    + " xmlns:v=\"" + MicrosoftNamespaces.URN_VML + "\""
+                    + " xmlns:r=\"" + OOXMLNamespaces.NS_OFFICE_DOCUMENT_RELATIONSHIPS + "\">"
                     + "<w:pict><v:shape style=\"width:10pt;height:10pt\"><v:imagedata r:id=\"" + sharedRelId + "\"/>"
                     + "</v:shape></w:pict></w:r>"));
 
@@ -973,14 +975,14 @@ public final class TestXWPFDocument {
             }
             String dmRelId = doc.getPackagePart().addRelationship(
                     dmName, TargetMode.INTERNAL,
-                    "http://schemas.openxmlformats.org/officeDocument/2006/relationships/diagramData").getId();
+                    PackageRelationshipTypes.DIAGRAM_DATA).getId();
 
             // Build a paragraph containing a textbox, mc:AlternateContent fallback, SmartArt relIds, and a linked image
             XWPFParagraph p = doc.createParagraph();
             String xml = "<w:r xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\""
                     + " xmlns:r=\"" + PackageRelationshipTypes.CORE_PROPERTIES_ECMA376_NS + "\""
                     + " xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\""
-                    + " xmlns:v=\"urn:schemas-microsoft-com:vml\""
+                    + " xmlns:v=\"" + MicrosoftNamespaces.URN_VML + "\""
                     + " xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\""
                     + " xmlns:dgm=\"http://schemas.openxmlformats.org/drawingml/2006/diagram\">"
                     + "<mc:AlternateContent>"

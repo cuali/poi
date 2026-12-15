@@ -23,16 +23,17 @@ import javax.xml.namespace.QName;
 import com.microsoft.schemas.office.office.CTSignatureLine;
 import com.microsoft.schemas.vml.CTImageData;
 import org.apache.poi.common.usermodel.PictureType;
+import org.apache.poi.ooxml.MicrosoftNamespaces;
 import org.apache.poi.ooxml.util.XPathHelper;
 import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
 import org.apache.poi.poifs.crypt.dsig.SignatureLine;
 import org.apache.xmlbeans.XmlException;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTPicture;
 
-import static org.apache.poi.xssf.usermodel.XSSFRelation.NS_WORDPROCESSINGML;
+import static org.apache.poi.ooxml.OOXMLNamespaces.NS_WORDPROCESSINGML;
 
 public class XWPFSignatureLine extends SignatureLine {
-    private static final String MS_VML_URN = "urn:schemas-microsoft-com:vml";
+    private static final String MS_VML_URN = MicrosoftNamespaces.URN_VML;
 
     private CTSignatureLine line;
 

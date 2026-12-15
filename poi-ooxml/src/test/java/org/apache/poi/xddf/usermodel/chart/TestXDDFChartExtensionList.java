@@ -24,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import javax.xml.namespace.QName;
 
+import org.apache.poi.ooxml.MicrosoftNamespaces;
 import org.apache.xmlbeans.XmlObject;
 import org.junit.jupiter.api.Test;
 import com.microsoft.schemas.office.drawing.x2012.chart.CTSeriesDataLabelsRange;
@@ -42,7 +43,7 @@ class TestXDDFChartExtensionList {
     }
 
     private static final QName DATALABELS_RANGE = new QName(
-        "http://schemas.microsoft.com/office/drawing/2012/chart", "datalabelsRange");
+        MicrosoftNamespaces.NS_DRAWING_2012_CHART, "datalabelsRange");
 
     @Test
     void findAndCreateExtensionContent() {
@@ -79,7 +80,7 @@ class TestXDDFChartExtensionList {
         XDDFChartExtensionList list = new XDDFChartExtensionList();
         var prototype = DatalabelsRangeDocument.Factory.newInstance().addNewDatalabelsRange();
 
-        QName otherName = new QName("http://schemas.microsoft.com/office/drawing/2012/chart", "showDataLabelsRange");
+        QName otherName = new QName(MicrosoftNamespaces.NS_DRAWING_2012_CHART, "showDataLabelsRange");
         assertThrows(IllegalStateException.class,
             () -> list.getOrCreateExtensionContent(otherName, "http://example.com/ext", prototype));
 

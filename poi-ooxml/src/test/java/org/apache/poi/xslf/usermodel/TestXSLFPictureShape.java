@@ -41,6 +41,8 @@ import javax.imageio.IIOException;
 import javax.xml.namespace.QName;
 
 import org.apache.poi.POIDataSamples;
+import org.apache.poi.ooxml.MicrosoftNamespaces;
+import org.apache.poi.ooxml.OOXMLNamespaces;
 import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
 import org.apache.poi.sl.usermodel.PictureData.PictureType;
 import org.apache.poi.util.IOUtils;
@@ -334,9 +336,9 @@ class TestXSLFPictureShape {
             String badId = missingRelation ? "rId99" : slide1.getRelationId(slide1.getSlideLayout());
             CTBlip blip = ((CTPicture) shape1.getXmlObject()).getBlipFill().getBlip();
             XmlObject[] svgBlips = blip.getExtLst().selectPath(
-                "declare namespace asvg='http://schemas.microsoft.com/office/drawing/2016/SVG/main' .//asvg:svgBlip");
+                "declare namespace asvg='" + MicrosoftNamespaces.NS_DRAWING_2016_SVG_MAIN + "' .//asvg:svgBlip");
             try (XmlCursor c = svgBlips[0].newCursor()) {
-                c.setAttributeText(new QName("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "embed"), badId);
+                c.setAttributeText(new QName(OOXMLNamespaces.NS_OFFICE_DOCUMENT_RELATIONSHIPS, "embed"), badId);
             }
 
             XSLFSlide slideCopy = ppt2.createSlide().importContent(slide1);

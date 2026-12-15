@@ -20,7 +20,7 @@
 package org.apache.poi.xslf.usermodel;
 
 import static org.apache.poi.openxml4j.opc.PackageRelationshipTypes.CORE_PROPERTIES_ECMA376_NS;
-import static org.apache.poi.xssf.usermodel.XSSFRelation.NS_PRESENTATIONML;
+import static org.apache.poi.ooxml.OOXMLNamespaces.NS_PRESENTATIONML;
 
 import java.awt.geom.Rectangle2D;
 import java.io.IOException;
@@ -29,6 +29,7 @@ import javax.xml.namespace.QName;
 
 import org.apache.logging.log4j.Logger;
 import org.apache.poi.logging.PoiLogManager;
+import org.apache.poi.ooxml.OOXMLNamespaces;
 import org.apache.poi.ooxml.POIXMLException;
 import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
 import org.apache.poi.openxml4j.opc.PackagePart;
@@ -55,7 +56,7 @@ import org.openxmlformats.schemas.presentationml.x2006.main.CTGroupShape;
 
 @Beta
 public class XSLFGraphicFrame extends XSLFShape implements GraphicalFrame<XSLFShape, XSLFTextParagraph> {
-    private static final String DRAWINGML_CHART_URI = "http://schemas.openxmlformats.org/drawingml/2006/chart";
+    private static final String DRAWINGML_CHART_URI = OOXMLNamespaces.NS_CHART;
     private static final Logger LOG = PoiLogManager.getLogger(XSLFGraphicFrame.class);
 
     /*package*/ XSLFGraphicFrame(CTGraphicalObjectFrame shape, XSLFSheet sheet){

@@ -37,12 +37,12 @@ public class XDGFRelation extends POIXMLRelation {
 
     public static final XDGFRelation MASTERS = new XDGFRelation(
         "application/vnd.ms-visio.masters+xml",
-        "http://schemas.microsoft.com/visio/2010/relationships/masters",
+        PackageRelationshipTypes.VISIO_MASTERS,
         "/visio/masters/masters.xml", XDGFMasters::new);
 
     public static final XDGFRelation MASTER = new XDGFRelation(
         "application/vnd.ms-visio.master+xml",
-        "http://schemas.microsoft.com/visio/2010/relationships/master",
+        PackageRelationshipTypes.VISIO_MASTER,
         "/visio/masters/master#.xml", XDGFMasterContents::new);
 
     public static final XDGFRelation IMAGES = new XDGFRelation(null,
@@ -51,17 +51,17 @@ public class XDGFRelation extends POIXMLRelation {
 
     public static final XDGFRelation PAGES = new XDGFRelation(
         "application/vnd.ms-visio.pages+xml",
-        "http://schemas.microsoft.com/visio/2010/relationships/pages",
+        PackageRelationshipTypes.VISIO_PAGES,
         "/visio/pages/pages.xml", XDGFPages::new);
 
     public static final XDGFRelation PAGE = new XDGFRelation(
         "application/vnd.ms-visio.page+xml",
-        "http://schemas.microsoft.com/visio/2010/relationships/page",
+        PackageRelationshipTypes.VISIO_PAGE,
         "/visio/pages/page#.xml", XDGFPageContents::new);
 
     public static final XDGFRelation WINDOW = new XDGFRelation(
         "application/vnd.ms-visio.windows+xml",
-        "http://schemas.microsoft.com/visio/2010/relationships/windows",
+        PackageRelationshipTypes.VISIO_WINDOWS,
         "/visio/windows.xml", null);
 
     private XDGFRelation(String type, String rel, String defaultName,

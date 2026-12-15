@@ -24,15 +24,12 @@ import org.apache.poi.common.usermodel.PictureType;
 import org.apache.poi.ooxml.POIXMLDocument;
 import org.apache.poi.ooxml.POIXMLRelation;
 import org.apache.poi.openxml4j.opc.PackageRelationshipTypes;
-import org.apache.poi.xssf.usermodel.XSSFRelation;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 import static org.apache.poi.openxml4j.opc.PackageRelationshipTypes.HDPHOTO_PART;
 import static org.apache.poi.openxml4j.opc.PackageRelationshipTypes.IMAGE_PART;
 
 public final class XWPFRelation extends POIXMLRelation {
-
-    /* package */ static final String NS_DRAWINGML = XSSFRelation.NS_DRAWINGML;
 
     /**
      * A map to lookup POIXMLRelation by its relation type
@@ -65,60 +62,60 @@ public final class XWPFRelation extends POIXMLRelation {
 
     public static final XWPFRelation GLOSSARY_DOCUMENT = new XWPFRelation(
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document.glossary+xml",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/glossaryDocument",
+        PackageRelationshipTypes.GLOSSARY_DOCUMENT,
         "/word/glossary/document.xml"
     );
 
     public static final XWPFRelation NUMBERING = new XWPFRelation(
         "application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering",
+        PackageRelationshipTypes.NUMBERING,
         "/word/numbering.xml",
         XWPFNumbering::new, XWPFNumbering::new
     );
 
     public static final XWPFRelation FONT_TABLE = new XWPFRelation(
             "application/vnd.openxmlformats-officedocument.wordprocessingml.fontTable+xml",
-            "http://schemas.openxmlformats.org/officeDocument/2006/relationships/fontTable",
+            PackageRelationshipTypes.FONT_TABLE,
             "/word/fontTable.xml"
     );
 
     public static final XWPFRelation SETTINGS = new XWPFRelation(
         "application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings",
+        PackageRelationshipTypes.SETTINGS,
         "/word/settings.xml",
         XWPFSettings::new, XWPFSettings::new
     );
 
     public static final XWPFRelation STYLES = new XWPFRelation(
         "application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles",
+        PackageRelationshipTypes.STYLE_PART,
         "/word/styles.xml",
         XWPFStyles::new, XWPFStyles::new
     );
 
     public static final XWPFRelation WEB_SETTINGS = new XWPFRelation(
         "application/vnd.openxmlformats-officedocument.wordprocessingml.webSettings+xml",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/webSettings",
+        PackageRelationshipTypes.WEB_SETTINGS,
         "/word/webSettings.xml"
     );
 
     public static final XWPFRelation HEADER = new XWPFRelation(
         "application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/header",
+        PackageRelationshipTypes.HEADER,
         "/word/header#.xml",
         XWPFHeader::new, XWPFHeader::new
     );
 
     public static final XWPFRelation FOOTER = new XWPFRelation(
         "application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer",
+        PackageRelationshipTypes.FOOTER,
         "/word/footer#.xml",
         XWPFFooter::new, XWPFFooter::new
     );
 
     public static final XWPFRelation THEME = new XWPFRelation(
         "application/vnd.openxmlformats-officedocument.theme+xml",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme",
+        PackageRelationshipTypes.THEME,
         "/word/theme/theme#.xml",
         XWPFTheme::new, XWPFTheme::new
     );
@@ -132,7 +129,7 @@ public final class XWPFRelation extends POIXMLRelation {
 
     public static final XWPFRelation CHART = new XWPFRelation(
         "application/vnd.openxmlformats-officedocument.drawingml.chart+xml",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart",
+        PackageRelationshipTypes.CHART,
         "/word/charts/chart#.xml",
         XWPFChart::new, XWPFChart::new
     );
@@ -143,19 +140,19 @@ public final class XWPFRelation extends POIXMLRelation {
     );
     public static final XWPFRelation COMMENT = new XWPFRelation(
         "application/vnd.openxmlformats-officedocument.wordprocessingml.comments+xml",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments",
+        PackageRelationshipTypes.COMMENTS,
         "/word/comments.xml",
         XWPFComments::new, XWPFComments::new
     );
     public static final XWPFRelation FOOTNOTE = new XWPFRelation(
         "application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes",
+        PackageRelationshipTypes.FOOTNOTES,
         "/word/footnotes.xml",
         XWPFFootnotes::new, XWPFFootnotes::new
     );
     public static final XWPFRelation ENDNOTE = new XWPFRelation(
         "application/vnd.openxmlformats-officedocument.wordprocessingml.endnotes+xml",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/endnotes",
+        PackageRelationshipTypes.ENDNOTES,
         "/word/endnotes.xml",
         XWPFEndnotes::new, XWPFEndnotes::new
     );

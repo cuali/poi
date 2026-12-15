@@ -24,6 +24,7 @@ import javax.xml.namespace.QName;
 
 import org.apache.logging.log4j.Logger;
 import org.apache.poi.logging.PoiLogManager;
+import org.apache.poi.ooxml.OOXMLNamespaces;
 import org.apache.poi.ooxml.util.POIXMLUnits;
 import org.apache.poi.sl.draw.DrawPaint;
 import org.apache.poi.sl.usermodel.AbstractColorStyle;
@@ -147,7 +148,7 @@ public class XSLFColor {
     }
 
     private static int getRawValue(CTSchemeColor phClr, XmlObject xmlObject, String elem) {
-        ColorTransformType type = ColorTransformType.valueOf(new QName(XSLFRelation.NS_DRAWINGML, elem));
+        ColorTransformType type = ColorTransformType.valueOf(new QName(OOXMLNamespaces.NS_DRAWINGML, elem));
         for (XmlObject obj : new XmlObject[]{xmlObject, phClr}) {
             XDDFColorTransform transform = XDDFColorTransform.find(obj, type);
             Integer value = transform == null ? null : transform.getValue();

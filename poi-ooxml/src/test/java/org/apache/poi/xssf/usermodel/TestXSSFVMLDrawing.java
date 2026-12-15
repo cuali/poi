@@ -50,6 +50,7 @@ import com.microsoft.schemas.vml.STStrokeJoinStyle;
 import com.microsoft.schemas.vml.impl.CTShapetypeImpl;
 import org.apache.commons.io.output.UnsynchronizedByteArrayOutputStream;
 import org.apache.poi.POIDataSamples;
+import org.apache.poi.ooxml.MicrosoftNamespaces;
 import org.apache.xmlbeans.XmlException;
 import org.apache.xmlbeans.XmlObject;
 import org.apache.xmlbeans.XmlOptions;
@@ -194,7 +195,7 @@ class TestXSSFVMLDrawing {
         // input has no <?xml... declaration - as in the sample file
         //noinspection HttpUrlsUsage
         String input =
-            "<xml xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:x=\"urn:schemas-microsoft-com:office:excel\">\n" +
+            "<xml xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" xmlns:o=\"" + MicrosoftNamespaces.URN_OFFICE + "\" xmlns:v=\"" + MicrosoftNamespaces.URN_VML + "\" xmlns:x=\"" + MicrosoftNamespaces.URN_EXCEL + "\">\n" +
             "<v:shapetype id=\"_x0000_t202\" coordsize=\"21600,21600\" path=\"m,l,21600r21600,l21600,xe\" o:spt=\"202\">\n" +
             "<v:stroke joinstyle=\"miter\"/>\n" +
             "<v:path o:connecttype=\"rect\" gradientshapeok=\"t\"/>\n" +

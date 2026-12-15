@@ -18,7 +18,7 @@
 package org.apache.poi.xssf.model;
 
 import static org.apache.poi.ooxml.POIXMLTypeLoader.DEFAULT_XML_OPTIONS;
-import static org.apache.poi.xssf.usermodel.XSSFRelation.NS_SPREADSHEETML;
+import static org.apache.poi.ooxml.OOXMLNamespaces.NS_SPREADSHEETML;
 
 import java.io.Closeable;
 import java.io.IOException;

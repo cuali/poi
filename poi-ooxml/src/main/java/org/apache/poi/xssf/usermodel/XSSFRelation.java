@@ -19,9 +19,11 @@ package org.apache.poi.xssf.usermodel;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.apache.poi.ooxml.OOXMLNamespaces;
 import org.apache.poi.ooxml.POIXMLDocument;
 import org.apache.poi.ooxml.POIXMLRelation;
 import org.apache.poi.openxml4j.opc.PackageRelationshipTypes;
+import org.apache.poi.util.Removal;
 import org.apache.poi.xssf.model.CalculationChain;
 import org.apache.poi.xssf.model.CommentsTable;
 import org.apache.poi.xssf.model.ExternalLinksTable;
@@ -45,7 +47,7 @@ public final class XSSFRelation extends POIXMLRelation {
 
     public static final XSSFRelation WORKBOOK = new XSSFRelation(
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/workbook",
+        PackageRelationshipTypes.WORKBOOK,
         "/xl/workbook.xml"
     );
 
@@ -81,26 +83,26 @@ public final class XSSFRelation extends POIXMLRelation {
 
     public static final XSSFRelation WORKSHEET = new XSSFRelation(
         "application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet",
+        PackageRelationshipTypes.WORKSHEET,
         "/xl/worksheets/sheet#.xml",
         XSSFSheet::new, XSSFSheet::new
     );
 
     public static final XSSFRelation CHARTSHEET = new XSSFRelation(
         "application/vnd.openxmlformats-officedocument.spreadsheetml.chartsheet+xml",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/chartsheet",
+        PackageRelationshipTypes.CHARTSHEET,
         "/xl/chartsheets/sheet#.xml",
         null, XSSFChartSheet::new
     );
 
     public static final XSSFRelation CHART_EX = new XSSFRelation(
         "application/vnd.ms-office.chartex+xml",
-        "http://schemas.microsoft.com/office/2014/relationships/chartEx",
+        PackageRelationshipTypes.CHART_EX,
         "/xl/charts/chartEx#.xml");
 
     public static final XSSFRelation SHARED_STRINGS = new XSSFRelation(
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings",
+        PackageRelationshipTypes.SHARED_STRINGS,
         "/xl/sharedStrings.xml",
         SharedStringsTable::new, SharedStringsTable::new
     );
@@ -114,42 +116,42 @@ public final class XSSFRelation extends POIXMLRelation {
 
     public static final XSSFRelation DRAWINGS = new XSSFRelation(
         "application/vnd.openxmlformats-officedocument.drawing+xml",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing",
+        PackageRelationshipTypes.DRAWING,
         "/xl/drawings/drawing#.xml",
         XSSFDrawing::new, XSSFDrawing::new
     );
 
     public static final XSSFRelation VML_DRAWINGS = new XSSFRelation(
         "application/vnd.openxmlformats-officedocument.vmlDrawing",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/vmlDrawing",
+        PackageRelationshipTypes.VML_DRAWING,
         "/xl/drawings/vmlDrawing#.vml",
         XSSFVMLDrawing::new, XSSFVMLDrawing::new
     );
 
     public static final XSSFRelation CHART = new XSSFRelation(
         "application/vnd.openxmlformats-officedocument.drawingml.chart+xml",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart",
+        PackageRelationshipTypes.CHART,
         "/xl/charts/chart#.xml",
         XSSFChart::new, XSSFChart::new
     );
 
     public static final XSSFRelation CUSTOM_XML_MAPPINGS = new XSSFRelation(
         "application/xml",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/xmlMaps",
+        PackageRelationshipTypes.XML_MAPS,
         "/xl/xmlMaps.xml",
         MapInfo::new, MapInfo::new
     );
 
     public static final XSSFRelation SINGLE_XML_CELLS = new XSSFRelation(
         "application/vnd.openxmlformats-officedocument.spreadsheetml.tableSingleCells+xml",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/tableSingleCells",
+        PackageRelationshipTypes.TABLE_SINGLE_CELLS,
         "/xl/tables/tableSingleCells#.xml",
         SingleXmlCells::new, SingleXmlCells::new
     );
 
     public static final XSSFRelation TABLE = new XSSFRelation(
         "application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/table",
+        PackageRelationshipTypes.TABLE,
         "/xl/tables/table#.xml",
         XSSFTable::new, XSSFTable::new
     );
@@ -247,7 +249,7 @@ public final class XSSFRelation extends POIXMLRelation {
 
     public static final XSSFRelation SHEET_COMMENTS = new XSSFRelation(
         "application/vnd.openxmlformats-officedocument.spreadsheetml.comments+xml",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments",
+        PackageRelationshipTypes.COMMENTS,
         "/xl/comments#.xml",
         CommentsTable::new, CommentsTable::new
     );
@@ -272,118 +274,147 @@ public final class XSSFRelation extends POIXMLRelation {
 
     public static final XSSFRelation VBA_MACROS = new XSSFRelation(
         "application/vnd.ms-office.vbaProject",
-        "http://schemas.microsoft.com/office/2006/relationships/vbaProject",
+        PackageRelationshipTypes.VBA_PROJECT,
         "/xl/vbaProject.bin",
         XSSFVBAPart::new, XSSFVBAPart::new
     );
 
     public static final XSSFRelation ACTIVEX_CONTROLS = new XSSFRelation(
         "application/vnd.ms-office.activeX+xml",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/control",
+        PackageRelationshipTypes.CONTROL,
         "/xl/activeX/activeX#.xml"
     );
 
     public static final XSSFRelation ACTIVEX_BINS = new XSSFRelation(
         "application/vnd.ms-office.activeX",
-        "http://schemas.microsoft.com/office/2006/relationships/activeXControlBinary",
+        PackageRelationshipTypes.ACTIVEX_CONTROL_BINARY,
         "/xl/activeX/activeX#.bin"
     );
 
     public static final XSSFRelation MACRO_SHEET_BIN = new XSSFRelation(
         "application/vnd.ms-excel.macrosheet",
-        "http://schemas.microsoft.com/office/2006/relationships/xlMacrosheet",
+        PackageRelationshipTypes.XL_MACROSHEET,
         "/xl/macroSheets/sheet#.bin"
     );
 
     public static final XSSFRelation MACRO_SHEET_XML = new XSSFRelation(
             "application/vnd.ms-excel.macrosheet+xml",
-            "http://schemas.microsoft.com/office/2006/relationships/xlMacrosheet",
+            PackageRelationshipTypes.XL_MACROSHEET,
             "/xl/macroSheets/sheet#.xml"
     );
 
     public static final XSSFRelation INTL_MACRO_SHEET_BIN = new XSSFRelation(
         "application/vnd.ms-excel.intlmacrosheet",
-        "http://schemas.microsoft.com/office/2006/relationships/xlIntlMacrosheet",
+        PackageRelationshipTypes.XL_INTL_MACROSHEET,
         "/xl/macroSheets/sheet#.bin"
     );
 
     public static final XSSFRelation INTL_MACRO_SHEET_XML = new XSSFRelation(
             "application/vnd.ms-excel.intlmacrosheet+xml",
-            "http://schemas.microsoft.com/office/2006/relationships/xlIntlMacrosheet",
+            PackageRelationshipTypes.XL_INTL_MACROSHEET,
             "/xl/macroSheets/sheet#.xml"
     );
 
     public static final XSSFRelation DIALOG_SHEET_BIN = new XSSFRelation(
         null,//TODO: figure out what this should be?
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/dialogsheet",
+        PackageRelationshipTypes.DIALOGSHEET,
         "/xl/dialogSheets/sheet#.bin"
     );
 
     public static final XSSFRelation THEME = new XSSFRelation(
         "application/vnd.openxmlformats-officedocument.theme+xml",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme",
+        PackageRelationshipTypes.THEME,
         "/xl/theme/theme#.xml",
         ThemesTable::new, ThemesTable::new
     );
 
     public static final XSSFRelation CALC_CHAIN = new XSSFRelation(
         "application/vnd.openxmlformats-officedocument.spreadsheetml.calcChain+xml",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/calcChain",
+        PackageRelationshipTypes.CALC_CHAIN,
         "/xl/calcChain.xml",
         CalculationChain::new, CalculationChain::new
     );
 
     public static final XSSFRelation EXTERNAL_LINKS = new XSSFRelation(
         "application/vnd.openxmlformats-officedocument.spreadsheetml.externalLink+xml",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/externalLink",
+        PackageRelationshipTypes.EXTERNAL_LINK,
         "/xl/externalLinks/externalLink#.xml",
         ExternalLinksTable::new, ExternalLinksTable::new
     );
 
     public static final XSSFRelation PRINTER_SETTINGS = new XSSFRelation(
         "application/vnd.openxmlformats-officedocument.spreadsheetml.printerSettings",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/printerSettings",
+        PackageRelationshipTypes.PRINTER_SETTINGS,
         "/xl/printerSettings/printerSettings#.bin"
    );
     public static final XSSFRelation PIVOT_TABLE = new XSSFRelation(
         "application/vnd.openxmlformats-officedocument.spreadsheetml.pivotTable+xml",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotTable",
+        PackageRelationshipTypes.PIVOT_TABLE,
         "/xl/pivotTables/pivotTable#.xml",
         XSSFPivotTable::new, XSSFPivotTable::new
     );
     public static final XSSFRelation PIVOT_CACHE_DEFINITION = new XSSFRelation(
         "application/vnd.openxmlformats-officedocument.spreadsheetml.pivotCacheDefinition+xml",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotCacheDefinition",
+        PackageRelationshipTypes.PIVOT_CACHE_DEFINITION,
         "/xl/pivotCache/pivotCacheDefinition#.xml",
         XSSFPivotCacheDefinition::new, XSSFPivotCacheDefinition::new
     );
     public static final XSSFRelation PIVOT_CACHE_RECORDS = new XSSFRelation(
         "application/vnd.openxmlformats-officedocument.spreadsheetml.pivotCacheRecords+xml",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotCacheRecords",
+        PackageRelationshipTypes.PIVOT_CACHE_RECORDS,
         "/xl/pivotCache/pivotCacheRecords#.xml",
         XSSFPivotCacheRecords::new, XSSFPivotCacheRecords::new
     );
 
     public static final XSSFRelation CTRL_PROP_RECORDS = new XSSFRelation(
         null,
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/ctrlProp",
+        PackageRelationshipTypes.CTRL_PROP,
         "/xl/ctrlProps/ctrlProp#.xml"
     );
 
     public static final XSSFRelation CUSTOM_PROPERTIES = new XSSFRelation(
         "application/vnd.openxmlformats-officedocument.spreadsheetml.customProperty",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/customProperty",
+        PackageRelationshipTypes.CUSTOM_PROPERTY,
         "/xl/customProperty#.bin"
     );
 
-    public static final String NS_PRESENTATIONML = "http://schemas.openxmlformats.org/presentationml/2006/main";
-    public static final String NS_WORDPROCESSINGML = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
-    public static final String NS_SPREADSHEETML = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
-    public static final String NS_DRAWINGML = "http://schemas.openxmlformats.org/drawingml/2006/main";
-    public static final String NS_CHART = "http://schemas.openxmlformats.org/drawingml/2006/chart";
+    /**
+     * @deprecated use {@link OOXMLNamespaces#NS_PRESENTATIONML}
+     */
+    @Deprecated
+    @Removal(version = "8.0.0")
+    public static final String NS_PRESENTATIONML = OOXMLNamespaces.NS_PRESENTATIONML;
+
+    /**
+     * @deprecated use {@link OOXMLNamespaces#NS_WORDPROCESSINGML}
+     */
+    @Deprecated
+    @Removal(version = "8.0.0")
+    public static final String NS_WORDPROCESSINGML = OOXMLNamespaces.NS_WORDPROCESSINGML;
+
+    /**
+     * @deprecated use {@link OOXMLNamespaces#NS_SPREADSHEETML}
+     */
+    @Deprecated
+    @Removal(version = "8.0.0")
+    public static final String NS_SPREADSHEETML = OOXMLNamespaces.NS_SPREADSHEETML;
+
+    /**
+     * @deprecated use {@link OOXMLNamespaces#NS_DRAWINGML}
+     */
+    @Deprecated
+    @Removal(version = "8.0.0")
+    public static final String NS_DRAWINGML = OOXMLNamespaces.NS_DRAWINGML;
+
+    /**
+     * @deprecated use {@link OOXMLNamespaces#NS_CHART}
+     */
+    @Deprecated
+    @Removal(version = "8.0.0")
+    public static final String NS_CHART = OOXMLNamespaces.NS_CHART;
 
     private static final String TRANSITIONAL_RELATIONSHIPS_NS =
-            "http://schemas.openxmlformats.org/officeDocument/2006/relationships/";
+            PackageRelationshipTypes.CORE_PROPERTIES_ECMA376_NS + "/";
     private static final String STRICT_RELATIONSHIPS_NS =
             "http://purl.oclc.org/ooxml/officeDocument/relationships/";
 

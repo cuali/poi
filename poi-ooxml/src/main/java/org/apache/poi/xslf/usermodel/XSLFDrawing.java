@@ -27,7 +27,7 @@ import org.openxmlformats.schemas.presentationml.x2006.main.CTGraphicalObjectFra
 import org.openxmlformats.schemas.presentationml.x2006.main.CTGroupShape;
 import org.openxmlformats.schemas.presentationml.x2006.main.CTShape;
 
-import static org.apache.poi.xssf.usermodel.XSSFRelation.NS_PRESENTATIONML;
+import static org.apache.poi.ooxml.OOXMLNamespaces.NS_PRESENTATIONML;
 
 @Beta
 public class XSLFDrawing {

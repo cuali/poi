@@ -18,7 +18,7 @@
 package org.apache.poi.xssf.extractor;
 
 import static java.util.concurrent.TimeUnit.SECONDS;
-import static org.apache.poi.xssf.usermodel.XSSFRelation.NS_SPREADSHEETML;
+import static org.apache.poi.ooxml.OOXMLNamespaces.NS_SPREADSHEETML;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;

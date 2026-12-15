@@ -36,7 +36,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
 import static org.apache.poi.POITestCase.assertContains;
-import static org.apache.poi.xssf.usermodel.XSSFRelation.NS_WORDPROCESSINGML;
+import static org.apache.poi.ooxml.OOXMLNamespaces.NS_WORDPROCESSINGML;
 
 class TestStreamHelper {
     @Test

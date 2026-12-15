@@ -27,13 +27,11 @@ import org.apache.poi.ooxml.POIXMLRelation;
 import org.apache.poi.openxml4j.opc.PackageRelationshipTypes;
 import org.apache.poi.sl.usermodel.PictureData.PictureType;
 import org.apache.poi.util.Beta;
-import org.apache.poi.xssf.usermodel.XSSFRelation;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 @SuppressWarnings({"unused", "WeakerAccess"})
 @Beta
 public final class XSLFRelation extends POIXMLRelation {
-    /* package */ static final String NS_DRAWINGML = XSSFRelation.NS_DRAWINGML;
 
     /**
      * A map to lookup POIXMLRelation by its relation type
@@ -70,49 +68,49 @@ public final class XSLFRelation extends POIXMLRelation {
 
     public static final XSLFRelation NOTES = new XSLFRelation(
         "application/vnd.openxmlformats-officedocument.presentationml.notesSlide+xml",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/notesSlide",
+        PackageRelationshipTypes.NOTES_SLIDE,
         "/ppt/notesSlides/notesSlide#.xml",
         XSLFNotes::new, XSLFNotes::new
     );
 
     public static final XSLFRelation SLIDE = new XSLFRelation(
         "application/vnd.openxmlformats-officedocument.presentationml.slide+xml",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide",
+        PackageRelationshipTypes.SLIDE,
         "/ppt/slides/slide#.xml",
         XSLFSlide::new, XSLFSlide::new
     );
 
     public static final XSLFRelation SLIDE_LAYOUT = new XSLFRelation(
         "application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout",
+        PackageRelationshipTypes.SLIDE_LAYOUT,
         "/ppt/slideLayouts/slideLayout#.xml",
         null, XSLFSlideLayout::new
     );
 
     public static final XSLFRelation SLIDE_MASTER = new XSLFRelation(
         "application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster",
+        PackageRelationshipTypes.SLIDE_MASTER,
         "/ppt/slideMasters/slideMaster#.xml",
         null, XSLFSlideMaster::new
     );
 
     public static final XSLFRelation NOTES_MASTER = new XSLFRelation(
         "application/vnd.openxmlformats-officedocument.presentationml.notesMaster+xml",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/notesMaster",
+        PackageRelationshipTypes.NOTES_MASTER,
         "/ppt/notesMasters/notesMaster#.xml",
         XSLFNotesMaster::new, XSLFNotesMaster::new
     );
 
     public static final XSLFRelation COMMENTS = new XSLFRelation(
         "application/vnd.openxmlformats-officedocument.presentationml.comments+xml",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments",
+        PackageRelationshipTypes.COMMENTS,
         "/ppt/comments/comment#.xml",
         XSLFComments::new, XSLFComments::new
     );
 
     public static final XSLFRelation COMMENT_AUTHORS = new XSLFRelation(
         "application/vnd.openxmlformats-officedocument.presentationml.commentAuthors+xml",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/commentAuthors",
+        PackageRelationshipTypes.COMMENT_AUTHORS,
         "/ppt/commentAuthors.xml",
         XSLFCommentAuthors::new, XSLFCommentAuthors::new
     );
@@ -125,14 +123,14 @@ public final class XSLFRelation extends POIXMLRelation {
 
     public static final XSLFRelation THEME = new XSLFRelation(
         "application/vnd.openxmlformats-officedocument.theme+xml",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme",
+        PackageRelationshipTypes.THEME,
         "/ppt/theme/theme#.xml",
         XSLFTheme::new, XSLFTheme::new
     );
 
     public static final XSLFRelation VML_DRAWING = new XSLFRelation(
         "application/vnd.openxmlformats-officedocument.vmlDrawing",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/vmlDrawing",
+        PackageRelationshipTypes.VML_DRAWING,
         "/ppt/drawings/vmlDrawing#.vml"
     );
 
@@ -147,14 +145,14 @@ public final class XSLFRelation extends POIXMLRelation {
 
     public static final XSLFRelation CHART = new XSLFRelation(
         "application/vnd.openxmlformats-officedocument.drawingml.chart+xml",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart",
+        PackageRelationshipTypes.CHART,
         "/ppt/charts/chart#.xml",
         XSLFChart::new, XSLFChart::new
     );
 
     public static final XSLFRelation DIAGRAM_DRAWING = new XSLFRelation(
             "application/vnd.ms-office.drawingml.diagramDrawing+xml",
-            "http://schemas.microsoft.com/office/2007/relationships/diagramDrawing",
+            PackageRelationshipTypes.DIAGRAM_DRAWING,
             "/ppt/diagrams/drawing#.xml",
             XSLFDiagramDrawing::new, XSLFDiagramDrawing::new
     );
@@ -253,21 +251,21 @@ public final class XSLFRelation extends POIXMLRelation {
 
     public static final XSLFRelation TABLE_STYLES = new XSLFRelation(
         "application/vnd.openxmlformats-officedocument.presentationml.tableStyles+xml",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/tableStyles",
+        PackageRelationshipTypes.TABLE_STYLES,
         "/ppt/tableStyles.xml",
         XSLFTableStyles::new, XSLFTableStyles::new
     );
 
     public static final XSLFRelation OLE_OBJECT = new XSLFRelation(
         "application/vnd.openxmlformats-officedocument.oleObject",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/oleObject",
+        PackageRelationshipTypes.OLE_OBJECT,
         "/ppt/embeddings/oleObject#.bin",
         XSLFObjectData::new, XSLFObjectData::new
     );
 
     public static final XSLFRelation FONT = new XSLFRelation(
         "application/x-fontdata",
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/font",
+        PackageRelationshipTypes.FONT,
         "/ppt/fonts/font#.fntdata",
         XSLFFontData::new, XSLFFontData::new
     );

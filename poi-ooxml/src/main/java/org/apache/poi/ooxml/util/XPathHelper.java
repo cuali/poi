@@ -26,6 +26,8 @@ import javax.xml.xpath.XPathFactory;
 import com.microsoft.schemas.compatibility.AlternateContentDocument;
 import org.apache.logging.log4j.Logger;
 import org.apache.poi.logging.PoiLogManager;
+import org.apache.poi.ooxml.MicrosoftNamespaces;
+import org.apache.poi.openxml4j.opc.PackageNamespaces;
 import org.apache.poi.util.Internal;
 import org.apache.poi.util.StringUtil;
 import org.apache.poi.xslf.usermodel.XSLFShape;
@@ -43,9 +45,8 @@ public final class XPathHelper {
                     "the xmlbeans classes - please either verify if the <XSB>.xsb is on the " +
                     "classpath or alternatively try to use the poi-ooxml-full-x.x.jar";
 
-    private static final String MC_NS = "http://schemas.openxmlformats.org/markup-compatibility/2006";
-    private static final String MAC_DML_NS = "http://schemas.microsoft.com/office/mac/drawingml/2008/main";
-    private static final QName ALTERNATE_CONTENT_TAG = new QName(MC_NS, "AlternateContent");
+    private static final String MAC_DML_NS = MicrosoftNamespaces.NS_MAC_DRAWINGML_2008_MAIN;
+    private static final QName ALTERNATE_CONTENT_TAG = new QName(PackageNamespaces.MARKUP_COMPATIBILITY, "AlternateContent");
     // AlternateContentDocument.AlternateContent.type.getName();
 
     private XPathHelper() {}

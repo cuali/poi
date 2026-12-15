@@ -48,6 +48,7 @@ import com.microsoft.schemas.vml.STExt;
 import org.apache.commons.io.output.UnsynchronizedByteArrayOutputStream;
 import org.apache.poi.common.usermodel.PictureType;
 import org.apache.poi.hpsf.ClassID;
+import org.apache.poi.ooxml.MicrosoftNamespaces;
 import org.apache.poi.ooxml.POIXMLException;
 import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
 import org.apache.poi.poifs.filesystem.FileMagic;
@@ -63,7 +64,7 @@ import org.openxmlformats.schemas.officeDocument.x2006.sharedTypes.STTrueFalse;
  */
 public abstract class SignatureLine {
 
-    private static final String MS_OFFICE_URN = "urn:schemas-microsoft-com:office:office";
+    private static final String MS_OFFICE_URN = MicrosoftNamespaces.URN_OFFICE;
     protected static final QName QNAME_SIGNATURE_LINE = new QName(MS_OFFICE_URN, "signatureline");
 
 
