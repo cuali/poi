@@ -18,6 +18,7 @@
 package org.apache.poi.xslf.usermodel;
 
 import java.awt.geom.Path2D;
+import java.util.List;
 
 import org.apache.poi.sl.draw.geom.AdjustPointIf;
 import org.apache.poi.sl.draw.geom.AdjustValueIf;
@@ -35,26 +36,18 @@ import org.apache.poi.sl.draw.geom.PathIf;
 import org.apache.poi.sl.draw.geom.QuadToCommandIf;
 import org.apache.poi.sl.usermodel.PaintStyle;
 import org.apache.poi.util.Beta;
+import org.apache.poi.xddf.usermodel.PathFillMode;
 import org.apache.poi.xddf.usermodel.XDDFAdjustHandlePolar;
 import org.apache.poi.xddf.usermodel.XDDFAdjustHandleXY;
+import org.apache.poi.xddf.usermodel.XDDFAdjustPoint2D;
 import org.apache.poi.xddf.usermodel.XDDFConnectionSite;
 import org.apache.poi.xddf.usermodel.XDDFCustomGeometry2D;
 import org.apache.poi.xddf.usermodel.XDDFGeometryGuide;
-import org.apache.poi.xddf.usermodel.PathFillMode;
 import org.apache.poi.xddf.usermodel.XDDFGeometryRectangle;
 import org.apache.poi.xddf.usermodel.XDDFPath;
+import org.apache.poi.xddf.usermodel.XDDFPathCommand;
 import org.apache.poi.xslf.draw.geom.XSLFPolarAdjustHandle;
 import org.apache.poi.xslf.draw.geom.XSLFXYAdjustHandle;
-import org.apache.xmlbeans.XmlCursor;
-import org.apache.xmlbeans.XmlObject;
-import org.openxmlformats.schemas.drawingml.x2006.main.CTAdjPoint2D;
-import org.openxmlformats.schemas.drawingml.x2006.main.CTGeomRect;
-import org.openxmlformats.schemas.drawingml.x2006.main.CTPath2DArcTo;
-import org.openxmlformats.schemas.drawingml.x2006.main.CTPath2DClose;
-import org.openxmlformats.schemas.drawingml.x2006.main.CTPath2DCubicBezierTo;
-import org.openxmlformats.schemas.drawingml.x2006.main.CTPath2DLineTo;
-import org.openxmlformats.schemas.drawingml.x2006.main.CTPath2DMoveTo;
-import org.openxmlformats.schemas.drawingml.x2006.main.CTPath2DQuadBezierTo;
 
 /**
  * Converts preset geometry definitions into XDDF geometry.
@@ -90,12 +83,7 @@ public final class XSLFGeometryConverter {
 
         XDDFGeometryRectangle r = custGeom.getRectangle();
         if (r != null) {
-            CTGeomRect rect = r.getXmlObject();
-            cg.setTextBounds(
-                rect.xgetL().getStringValue(),
-                rect.xgetT().getStringValue(),
-                rect.xgetR().getStringValue(),
-                rect.xgetB().getStringValue());
+            cg.setTextBounds(r.getLeft(), r.getTop(), r.getRight(), r.getBottom());
         }
 
         for (XDDFConnectionSite cxn : custGeom.getConnectionSites()) {
@@ -144,40 +132,40 @@ public final class XSLFGeometryConverter {
     }
 
     private static final class AdjustPoint implements AdjustPointIf {
-        private final CTAdjPoint2D pnt;
+        private final XDDFAdjustPoint2D point;
 
-        AdjustPoint(CTAdjPoint2D pnt) {
-            this.pnt = pnt;
+        AdjustPoint(XDDFAdjustPoint2D point) {
+            this.point = point;
         }
 
         @Override
         public String getX() {
-            return pnt.xgetX().getStringValue();
+            return point.getX();
         }
 
         @Override
         public void setX(String value) {
-            pnt.setX(value);
+            point.setX(value);
         }
 
         @Override
         public boolean isSetX() {
-            return pnt.xgetX() != null;
+            return point.isSetX();
         }
 
         @Override
         public String getY() {
-            return pnt.xgetY().getStringValue();
+            return point.getY();
         }
 
         @Override
         public void setY(String value) {
-            pnt.setY(value);
+            point.setY(value);
         }
 
         @Override
         public boolean isSetY() {
-            return pnt.xgetY() != null;
+            return point.isSetY();
         }
     }
 
@@ -190,32 +178,30 @@ public final class XSLFGeometryConverter {
 
         @Override
         public AdjustPointIf getPos() {
-            return new AdjustPoint(cxn.getXmlObject().getPos());
+            XDDFAdjustPoint2D pos = cxn.getPosition();
+            return pos == null ? null : new AdjustPoint(pos);
         }
 
         @Override
         public void setPos(AdjustPointIf pos) {
-            CTAdjPoint2D p = cxn.getXmlObject().getPos();
-            if (p == null) {
-                p = cxn.getXmlObject().addNewPos();
-            }
-            p.setX(pos.getX());
-            p.setY(pos.getY());
+            XDDFAdjustPoint2D xpos = cxn.getOrCreatePosition();
+            xpos.setX(pos.getX());
+            xpos.setY(pos.getY());
         }
 
         @Override
         public String getAng() {
-            return cxn.getXmlObject().xgetAng().getStringValue();
+            return cxn.getAngle();
         }
 
         @Override
         public void setAng(String value) {
-            cxn.getXmlObject().setAng(value);
+            cxn.setAngle(value);
         }
 
         @Override
         public boolean isSetAng() {
-            return cxn.getXmlObject().xgetAng() != null;
+            return cxn.getAngle() != null;
         }
     }
 
@@ -234,27 +220,16 @@ public final class XSLFGeometryConverter {
         @Override
         public Path2D.Double getPath(Context ctx) {
             Path2D.Double path2D = new Path2D.Double();
-            try (XmlCursor cur = path.getXmlObject().newCursor()) {
-                for (boolean hasNext = cur.toFirstChild(); hasNext; hasNext = cur.toNextSibling()) {
-                    XmlObject xo = cur.getObject();
-                    PathCommand pc;
-                    if (xo instanceof CTPath2DArcTo arcTo) {
-                        pc = new ArcTo(arcTo);
-                    } else if (xo instanceof CTPath2DCubicBezierTo cubicBezierTo) {
-                        pc = new CurveTo(cubicBezierTo);
-                    } else if (xo instanceof CTPath2DMoveTo moveTo) {
-                        pc = new MoveTo(moveTo);
-                    } else if (xo instanceof CTPath2DLineTo lineTo) {
-                        pc = new LineTo(lineTo);
-                    } else if (xo instanceof CTPath2DQuadBezierTo quadBezierTo) {
-                        pc = new QuadTo(quadBezierTo);
-                    } else if (xo instanceof CTPath2DClose) {
-                        pc = new ClosePathCommand();
-                    } else {
-                        continue;
-                    }
-                    pc.execute(path2D, ctx);
-                }
+            for (XDDFPathCommand xcmd : path.getCommands()) {
+                PathCommand pc = switch (xcmd.getType()) {
+                    case ARC_TO -> new ArcTo(xcmd);
+                    case CUBIC_BEZIER_TO -> new CurveTo(xcmd);
+                    case MOVE_TO -> new MoveTo(xcmd);
+                    case LINE_TO -> new LineTo(xcmd);
+                    case QUAD_BEZIER_TO -> new QuadTo(xcmd);
+                    case CLOSE -> new ClosePathCommand();
+                };
+                pc.execute(path2D, ctx);
             }
             return path2D;
         }
@@ -333,185 +308,194 @@ public final class XSLFGeometryConverter {
             path.getXmlObject().setExtrusionOk(extrusionOk);
         }
 
-        private static final class MoveTo implements MoveToCommandIf {
-            private final CTPath2DMoveTo moveTo;
+        private static XDDFAdjustPoint2D getPoint(XDDFPathCommand command, int index) {
+            List<XDDFAdjustPoint2D> points = command.getPoints();
+            return index < points.size() ? points.get(index) : null;
+        }
 
-            private MoveTo(CTPath2DMoveTo moveTo) {
-                this.moveTo = moveTo;
+        private static final class MoveTo implements MoveToCommandIf {
+            private final XDDFPathCommand command;
+
+            private MoveTo(XDDFPathCommand command) {
+                this.command = command;
             }
 
             @Override
             public AdjustPointIf getPt() {
-                return new AdjustPoint(moveTo.getPt());
+                XDDFAdjustPoint2D pt = getPoint(command, 0);
+                return pt == null ? null : new AdjustPoint(pt);
             }
 
             @Override
             public void setPt(AdjustPointIf pt) {
-                CTAdjPoint2D xpt = moveTo.getPt();
-                if (xpt == null) {
-                    xpt = moveTo.addNewPt();
+                XDDFAdjustPoint2D xpt = getPoint(command, 0);
+                if (xpt != null) {
+                    xpt.setX(pt.getX());
+                    xpt.setY(pt.getY());
                 }
-                xpt.setX(pt.getX());
-                xpt.setY(pt.getY());
             }
         }
 
         private static final class LineTo implements LineToCommandIf {
-            private final CTPath2DLineTo lineTo;
+            private final XDDFPathCommand command;
 
-            private LineTo(CTPath2DLineTo lineTo) {
-                this.lineTo = lineTo;
+            private LineTo(XDDFPathCommand command) {
+                this.command = command;
             }
 
             @Override
             public AdjustPointIf getPt() {
-                return new AdjustPoint(lineTo.getPt());
+                XDDFAdjustPoint2D pt = getPoint(command, 0);
+                return pt == null ? null : new AdjustPoint(pt);
             }
 
             @Override
             public void setPt(AdjustPointIf pt) {
-                CTAdjPoint2D xpt = lineTo.getPt();
-                if (xpt == null) {
-                    xpt = lineTo.addNewPt();
+                XDDFAdjustPoint2D xpt = getPoint(command, 0);
+                if (xpt != null) {
+                    xpt.setX(pt.getX());
+                    xpt.setY(pt.getY());
                 }
-                xpt.setX(pt.getX());
-                xpt.setY(pt.getY());
             }
         }
 
         private static final class QuadTo implements QuadToCommandIf {
-            private final CTPath2DQuadBezierTo bezier;
+            private final XDDFPathCommand command;
 
-            private QuadTo(CTPath2DQuadBezierTo bezier) {
-                this.bezier = bezier;
+            private QuadTo(XDDFPathCommand command) {
+                this.command = command;
             }
 
             @Override
             public AdjustPointIf getPt1() {
-                return new AdjustPoint(bezier.getPtArray(0));
+                return getAdjustPoint(0);
             }
 
             @Override
             public void setPt1(AdjustPointIf pt1) {
-                setPoint(0, pt1);
+                setAdjustPoint(0, pt1);
             }
 
             @Override
             public AdjustPointIf getPt2() {
-                return new AdjustPoint(bezier.getPtArray(1));
+                return getAdjustPoint(1);
             }
 
             @Override
             public void setPt2(AdjustPointIf pt2) {
-                setPoint(1, pt2);
+                setAdjustPoint(1, pt2);
             }
 
-            private void setPoint(int idx, AdjustPointIf pt) {
-                for (int i = (idx + 1) - bezier.sizeOfPtArray(); i > 0; i--) {
-                    bezier.addNewPt();
+            private AdjustPointIf getAdjustPoint(int idx) {
+                XDDFAdjustPoint2D pt = getPoint(command, idx);
+                return pt == null ? null : new AdjustPoint(pt);
+            }
+
+            private void setAdjustPoint(int idx, AdjustPointIf pt) {
+                XDDFAdjustPoint2D xpt = getPoint(command, idx);
+                if (xpt != null) {
+                    xpt.setX(pt.getX());
+                    xpt.setY(pt.getY());
                 }
-                CTAdjPoint2D xpt = bezier.getPtArray(idx);
-                xpt.setX(pt.getX());
-                xpt.setY(pt.getY());
             }
         }
 
         private static final class CurveTo implements CurveToCommandIf {
-            private final CTPath2DCubicBezierTo bezier;
+            private final XDDFPathCommand command;
 
-            private CurveTo(CTPath2DCubicBezierTo bezier) {
-                this.bezier = bezier;
+            private CurveTo(XDDFPathCommand command) {
+                this.command = command;
             }
 
             @Override
             public AdjustPointIf getPt1() {
-                return new AdjustPoint(bezier.getPtArray(0));
+                return getAdjustPoint(0);
             }
 
             @Override
             public void setPt1(AdjustPointIf pt1) {
-                CTAdjPoint2D xpt = getOrCreate(0);
-                xpt.setX(pt1.getX());
-                xpt.setY(pt1.getY());
+                setAdjustPoint(0, pt1);
             }
 
             @Override
             public AdjustPointIf getPt2() {
-                return new AdjustPoint(bezier.getPtArray(1));
+                return getAdjustPoint(1);
             }
 
             @Override
             public void setPt2(AdjustPointIf pt2) {
-                CTAdjPoint2D xpt = getOrCreate(1);
-                xpt.setX(pt2.getX());
-                xpt.setY(pt2.getY());
+                setAdjustPoint(1, pt2);
             }
 
             @Override
             public AdjustPointIf getPt3() {
-                return new AdjustPoint(bezier.getPtArray(2));
+                return getAdjustPoint(2);
             }
 
             @Override
             public void setPt3(AdjustPointIf pt3) {
-                CTAdjPoint2D xpt = getOrCreate(2);
-                xpt.setX(pt3.getX());
-                xpt.setY(pt3.getY());
+                setAdjustPoint(2, pt3);
             }
 
-            private CTAdjPoint2D getOrCreate(int idx) {
-                for (int i = (idx + 1) - bezier.sizeOfPtArray(); i > 0; i--) {
-                    bezier.addNewPt();
+            private AdjustPointIf getAdjustPoint(int idx) {
+                XDDFAdjustPoint2D pt = getPoint(command, idx);
+                return pt == null ? null : new AdjustPoint(pt);
+            }
+
+            private void setAdjustPoint(int idx, AdjustPointIf pt) {
+                XDDFAdjustPoint2D xpt = getPoint(command, idx);
+                if (xpt != null) {
+                    xpt.setX(pt.getX());
+                    xpt.setY(pt.getY());
                 }
-                return bezier.getPtArray(idx);
             }
         }
 
         private static final class ArcTo implements ArcToCommandIf {
-            private final CTPath2DArcTo arc;
+            private final XDDFPathCommand command;
 
-            private ArcTo(CTPath2DArcTo arc) {
-                this.arc = arc;
+            private ArcTo(XDDFPathCommand command) {
+                this.command = command;
             }
 
             @Override
             public String getHR() {
-                return arc.xgetHR().getStringValue();
+                return command.getHorizontalRadius();
             }
 
             @Override
             public void setHR(String hr) {
-                arc.setHR(hr);
+                command.setHorizontalRadius(hr);
             }
 
             @Override
             public String getWR() {
-                return arc.xgetWR().getStringValue();
+                return command.getVerticalRadius();
             }
 
             @Override
             public void setWR(String wr) {
-                arc.setWR(wr);
+                command.setVerticalRadius(wr);
             }
 
             @Override
             public String getStAng() {
-                return arc.xgetStAng().getStringValue();
+                return command.getStartAngle();
             }
 
             @Override
             public void setStAng(String stAng) {
-                arc.setStAng(stAng);
+                command.setStartAngle(stAng);
             }
 
             @Override
             public String getSwAng() {
-                return arc.xgetSwAng().getStringValue();
+                return command.getSwingAngle();
             }
 
             @Override
             public void setSwAng(String swAng) {
-                arc.setSwAng(swAng);
+                command.setSwingAngle(swAng);
             }
         }
     }

@@ -65,6 +65,15 @@ public class XDDFPresetGeometry2D {
         return new XDDFGeometryGuide(geometry.getAvLst().addNewGd());
     }
 
+    /**
+     * Adds an empty adjust value list to this geometry, if none is set.
+     */
+    public void addAdjustmentList() {
+        if (!geometry.isSetAvLst()) {
+            geometry.addNewAvLst();
+        }
+    }
+
     public XDDFGeometryGuide insertAdjustValue(int index) {
         if (!geometry.isSetAvLst()) {
             geometry.addNewAvLst();

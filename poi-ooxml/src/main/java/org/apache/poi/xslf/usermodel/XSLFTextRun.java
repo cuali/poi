@@ -37,6 +37,7 @@ import org.apache.poi.util.Beta;
 import org.apache.poi.util.Removal;
 import org.apache.poi.util.Units;
 import org.apache.poi.xddf.usermodel.XDDFColor;
+import org.apache.poi.xddf.usermodel.XDDFFillProperties;
 import org.apache.poi.xddf.usermodel.XDDFFontCollection;
 import org.apache.poi.xddf.usermodel.XDDFFontScheme;
 import org.apache.poi.xddf.usermodel.XDDFShapeStyle;
@@ -48,7 +49,6 @@ import org.apache.poi.xddf.usermodel.text.XDDFNormalAutoFit;
 import org.apache.poi.xddf.usermodel.text.XDDFTextRun;
 import org.apache.poi.xslf.model.CharacterPropertyFetcher;
 import org.apache.poi.xslf.model.CharacterPropertyFetcher.CharPropFetcher;
-import org.apache.poi.xslf.usermodel.XSLFPropertiesDelegate.XSLFFillProperties;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTHyperlink;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTRegularTextRun;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTSchemeColor;
@@ -114,11 +114,11 @@ public class XSLFTextRun extends XDDFTextRun implements TextRun, HighlightColorS
             phClr = style.getFontReference().getXmlObject().getSchemeClr();
         }
 
-        XSLFFillProperties fp = XSLFPropertiesDelegate.getFillDelegate(props);
+        XDDFFillProperties fill = XDDFFillProperties.of(props);
         XSLFSheet sheet = shape.getSheet();
         PackagePart pp = sheet.getPackagePart();
         XSLFTheme theme = sheet.getTheme();
-        PaintStyle ps = shape.selectPaint(fp, phClr, pp, theme, hasPlaceholder);
+        PaintStyle ps = shape.selectPaint(fill, phClr, pp, theme, hasPlaceholder);
 
         if (ps != null)  {
             val.accept(ps);

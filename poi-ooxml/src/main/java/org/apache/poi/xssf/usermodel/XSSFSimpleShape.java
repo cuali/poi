@@ -37,6 +37,7 @@ import org.apache.poi.xddf.usermodel.XDDFPoint2D;
 import org.apache.poi.xddf.usermodel.XDDFPositiveSize2D;
 import org.apache.poi.xddf.usermodel.XDDFShapeProperties;
 import org.apache.poi.xddf.usermodel.XDDFSolidFillProperties;
+import org.apache.poi.xddf.usermodel.XDDFTransform2D;
 import org.apache.poi.xddf.usermodel.text.AnchorType;
 import org.apache.poi.xddf.usermodel.text.TextContainer;
 import org.apache.poi.xddf.usermodel.text.TextVerticalType;
@@ -110,8 +111,9 @@ public class XSSFSimpleShape extends XSSFShape implements Iterable<XSSFTextParag
             var t2d = props.getOrCreateTransform2D();
             t2d.setExtension(new XDDFPositiveSize2D(0, 0));
             t2d.setOffset(new XDDFPoint2D(0, 0));
-            props.getOrCreatePresetGeometry2D().setGeometry(PresetGeometry.RECTANGLE);
-            spPr.getPrstGeom().addNewAvLst();
+            var prstGeom = props.getOrCreatePresetGeometry2D();
+            prstGeom.setGeometry(PresetGeometry.RECTANGLE);
+            prstGeom.addAdjustmentList();
 
             XDDFTextBody body = new XDDFTextBody(null, shape.addNewTxBody());
             XDDFTextParagraph p = body.initialize();
@@ -186,7 +188,14 @@ public class XSSFSimpleShape extends XSSFShape implements Iterable<XSSFTextParag
     }
 
     protected void setXfrm(CTTransform2D t2d) {
-        ctShape.getSpPr().setXfrm(t2d);
+        setXfrm(XDDFTransform2D.of(t2d));
+    }
+
+    protected void setXfrm(XDDFTransform2D t2d) {
+        XDDFShapeProperties props = getDrawingShapeProperties();
+        if (props != null) {
+            props.setTransform2D(t2d);
+        }
     }
 
     @Override

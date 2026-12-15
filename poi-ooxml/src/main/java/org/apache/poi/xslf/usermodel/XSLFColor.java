@@ -35,15 +35,14 @@ import org.apache.poi.util.MathUtil;
 import org.apache.xmlbeans.XmlCursor;
 import org.apache.xmlbeans.XmlObject;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTColor;
-import org.openxmlformats.schemas.drawingml.x2006.main.CTFontReference;
-import org.openxmlformats.schemas.drawingml.x2006.main.CTHslColor;
+import org.apache.poi.xddf.usermodel.ColorTransformType;
+import org.apache.poi.xddf.usermodel.XDDFColor;
+import org.apache.poi.xddf.usermodel.XDDFColorSchemeBased;
+import org.apache.poi.xddf.usermodel.XDDFSolidFillProperties;
+import org.apache.poi.xddf.usermodel.XDDFColorTransform;
 import org.apache.poi.xddf.usermodel.XDDFPositiveFixedPercentage;
-import org.openxmlformats.schemas.drawingml.x2006.main.CTPresetColor;
-import org.openxmlformats.schemas.drawingml.x2006.main.CTSRgbColor;
-import org.openxmlformats.schemas.drawingml.x2006.main.CTScRgbColor;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTSchemeColor;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTSolidColorFillProperties;
-import org.openxmlformats.schemas.drawingml.x2006.main.CTSystemColor;
 
 /**
  * Encapsulates logic to read color definitions from DrawingML and convert them to java.awt.Color
@@ -52,7 +51,6 @@ import org.openxmlformats.schemas.drawingml.x2006.main.CTSystemColor;
 @Internal
 public class XSLFColor {
     private static final Logger LOGGER = PoiLogManager.getLogger(XSLFColor.class);
-    private static final QName VAL_ATTR = new QName("val");
 
     private final XmlObject _xmlObject;
     private final Color _color;
@@ -87,19 +85,7 @@ public class XSLFColor {
         return new XSLFColorStyle(_xmlObject, _color, _phClr);
     }
 
-    private Color toColor(CTHslColor hsl) {
-        return DrawPaint.HSL2RGB(
-            hsl.getHue2() / 60000d,
-            POIXMLUnits.parsePercent(hsl.xgetSat2()) / 1000d,
-            POIXMLUnits.parsePercent(hsl.xgetLum2()) / 1000d,
-            1d);
-    }
 
-    private Color toColor(CTPresetColor prst) {
-        String colorName = prst.getVal().toString();
-        PresetColor pc = PresetColor.valueOfOoxmlId(colorName);
-        return (pc != null) ? pc.color : null;
-    }
 
     private Color toColor(CTSchemeColor schemeColor, XSLFTheme theme) {
         String colorRef = schemeColor.getVal().toString();
@@ -112,73 +98,31 @@ public class XSLFColor {
         return (ctColor != null) ? toColor(ctColor, null) : null;
     }
 
-    private Color toColor(CTScRgbColor scrgb) {
-        // percental [0..100000] scRGB color space  needs to be gamma corrected for AWT/sRGB colorspace
-        return DrawPaint.SCRGB2RGB(
-            POIXMLUnits.parsePercent(scrgb.xgetR())/100_000d,
-            POIXMLUnits.parsePercent(scrgb.xgetG())/100_000d,
-            POIXMLUnits.parsePercent(scrgb.xgetB())/100_000d);
-    }
 
-    private Color toColor(CTSRgbColor srgb) {
-        // color in sRGB color space, i.e. same as AWT Color
-        byte[] val = srgb.getVal();
-        if (val == null || val.length < 3) {
-            return null;
-        }
-        // older POI versions wrote the alpha as leading byte of the value
-        if (val.length == 4) {
-            return new Color(0xFF & val[1], 0xFF & val[2], 0xFF & val[3], 0xFF & val[0]);
-        }
-        return new Color(0xFF & val[0], 0xFF & val[1], 0xFF & val[2]);
-    }
 
-    private Color toColor(CTSystemColor sys) {
-        if (sys.isSetLastClr()) {
-            byte[] val = sys.getLastClr();
-            return new Color(0xFF & val[0], 0xFF & val[1], 0xFF & val[2]);
-        } else {
-            String colorName = sys.getVal().toString();
-            PresetColor pc = PresetColor.valueOfOoxmlId(colorName);
-            return (pc != null && pc.color != null) ? pc.color : Color.black;
-        }
-    }
 
     private Color toColor(XmlObject obj, XSLFTheme theme) {
         if (obj == null) {
             return _phClr == null ? null : toColor(_phClr, theme);
         }
 
-        Color color = null;
-        try (XmlCursor cur = obj.newCursor()) {
-            XmlObject ch;
-            for (int idx=0; color == null && (ch = nextObject(obj, cur, idx)) != null; idx++) {
-                if (ch instanceof CTHslColor hsl) {
-                    color = toColor(hsl);
-                } else if (ch instanceof CTPresetColor prst) {
-                    color = toColor(prst);
-                } else if (ch instanceof CTSchemeColor scheme) {
-                    color = toColor(scheme, theme);
-                } else if (ch instanceof CTScRgbColor scrgb) {
-                    color = toColor(scrgb);
-                } else if (ch instanceof CTSRgbColor srgb) {
-                    color = toColor(srgb);
-                } else if (ch instanceof CTSystemColor sys) {
-                    color = toColor(sys);
-                } else if (!(ch instanceof CTFontReference) && idx > 0) {
-                    throw new IllegalArgumentException("Unexpected color choice: " + ch.getClass());
+        // the color choice is either the object itself or one of its children
+        XDDFColor color = XDDFColor.forColorChoice(obj);
+        if (color == null) {
+            try (XmlCursor cur = obj.newCursor()) {
+                for (boolean hasNext = cur.toFirstChild(); hasNext && color == null; hasNext = cur.toNextSibling()) {
+                    color = XDDFColor.forColorChoice(cur.getObject());
                 }
             }
         }
-        return color;
-    }
 
-    private static XmlObject nextObject(XmlObject obj, XmlCursor cur, int idx) {
-        return switch (idx) {
-            case 0 -> obj;
-            case 1 -> cur.toFirstChild() ? cur.getObject() : null;
-            default -> cur.toNextSibling() ? cur.getObject() : null;
-        };
+        if (color instanceof XDDFColorSchemeBased scheme) {
+            // scheme colors are resolved against the theme
+            return toColor(scheme.getSchemeColor(), theme);
+        } else if (color == null) {
+            return null;
+        }
+        return color.getAWTColor();
     }
 
     /**
@@ -192,55 +136,7 @@ public class XSLFColor {
             LOGGER.atError().log("XSLFColor.setColor currently only supports CTSolidColorFillProperties");
             return;
         }
-        if (fill.isSetSrgbClr()) {
-            fill.unsetSrgbClr();
-        }
-
-        if (fill.isSetScrgbClr()) {
-            fill.unsetScrgbClr();
-        }
-
-        if (fill.isSetHslClr()) {
-            fill.unsetHslClr();
-        }
-
-        if (fill.isSetPrstClr()) {
-            fill.unsetPrstClr();
-        }
-
-        if (fill.isSetSchemeClr()) {
-            fill.unsetSchemeClr();
-        }
-
-        if (fill.isSetSysClr()) {
-            fill.unsetSysClr();
-        }
-
-        float[] rgbaf = color.getRGBComponents(null);
-        boolean addAlpha = (rgbaf.length == 4 && rgbaf[3] < 1f);
-        XDDFPositiveFixedPercentage alphaPct;
-
-        // see office open xml part 4 - 5.1.2.2.30 and 5.1.2.2.32
-        if (isInt(rgbaf[0]) && isInt(rgbaf[1]) && isInt(rgbaf[2])) {
-            // sRGB has a gamma of 2.2
-            CTSRgbColor rgb = fill.addNewSrgbClr();
-
-            byte[] rgbBytes = {(byte) color.getRed(), (byte) color.getGreen(), (byte) color.getBlue()};
-            rgb.setVal(rgbBytes);
-            alphaPct = (addAlpha) ? XDDFPositiveFixedPercentage.of(rgb.addNewAlpha()) : null;
-        } else {
-            CTScRgbColor rgb = fill.addNewScrgbClr();
-            double[] scRGB = DrawPaint.RGB2SCRGB(color);
-            rgb.setR(MathUtil.safeDoubleToInt(Math.rint(scRGB[0]*100_000d)));
-            rgb.setG(MathUtil.safeDoubleToInt(Math.rint(scRGB[1]*100_000d)));
-            rgb.setB(MathUtil.safeDoubleToInt(Math.rint(scRGB[2]*100_000d)));
-            alphaPct = (addAlpha) ? XDDFPositiveFixedPercentage.of(rgb.addNewAlpha()) : null;
-        }
-
-        // alpha (%)
-        if (alphaPct != null) {
-            alphaPct.setValue(rgbaf[3]);
-        }
+        new XDDFSolidFillProperties(fill).setColor(XDDFColor.from(color));
     }
 
     /**
@@ -251,21 +147,12 @@ public class XSLFColor {
     }
 
     private static int getRawValue(CTSchemeColor phClr, XmlObject xmlObject, String elem) {
-        for (XmlObject obj : new XmlObject[]{xmlObject,phClr}) {
-            if (obj == null) {
-                continue;
-            }
-            try (XmlCursor cur = obj.newCursor()) {
-                if (!(
-                        cur.toChild(XSLFRelation.NS_DRAWINGML, elem) ||
-                        (cur.toFirstChild() && cur.toChild(XSLFRelation.NS_DRAWINGML, elem))
-                    )) {
-                    continue;
-                }
-                String str = cur.getAttributeText(VAL_ATTR);
-                if (str != null && !"".equals(str)) {
-                    return Integer.parseInt(str);
-                }
+        ColorTransformType type = ColorTransformType.valueOf(new QName(XSLFRelation.NS_DRAWINGML, elem));
+        for (XmlObject obj : new XmlObject[]{xmlObject, phClr}) {
+            XDDFColorTransform transform = XDDFColorTransform.find(obj, type);
+            Integer value = transform == null ? null : transform.getValue();
+            if (value != null) {
+                return value;
             }
         }
         return -1;

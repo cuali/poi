@@ -38,6 +38,7 @@ import org.apache.poi.sl.usermodel.ShapeType;
 import org.apache.poi.util.Beta;
 import org.apache.poi.util.NotImplemented;
 import org.apache.poi.util.Units;
+import org.apache.poi.xddf.usermodel.XDDFFillProperties;
 import org.apache.poi.xddf.usermodel.XDDFGraphicalObject;
 import org.apache.poi.xddf.usermodel.XDDFGraphicalObjectData;
 import org.apache.poi.xddf.usermodel.XDDFPicture;
@@ -249,8 +250,8 @@ public class XSLFGraphicFrame extends XSLFShape implements GraphicalFrame<XSLFSh
                 // duplicate the blip fill if set
                 CTChartSpace chartSpaceCopy = chartCopy.getCTChartSpace();
                 if (chartSpaceCopy != null) {
-                    XSLFPropertiesDelegate.XSLFFillProperties fp = XSLFPropertiesDelegate.getFillDelegate(chartSpaceCopy.getSpPr());
-                    if (fp != null && fp.getFill() instanceof XDDFPictureFillProperties pictureFill) {
+                    XDDFFillProperties fill = XDDFFillProperties.of(chartSpaceCopy.getSpPr());
+                    if (fill instanceof XDDFPictureFillProperties pictureFill) {
                         XDDFPicture picture = pictureFill.getPicture();
                         String blipId = picture.getEmbedId();
                         String relId = slide.getSlideShow().importBlip(blipId, srcChart, chartCopy);

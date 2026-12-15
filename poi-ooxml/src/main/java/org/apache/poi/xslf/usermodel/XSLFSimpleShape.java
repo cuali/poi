@@ -76,9 +76,6 @@ import org.apache.poi.xddf.usermodel.XDDFStyleMatrixReference;
 import org.apache.poi.xddf.usermodel.XDDFThemeElements;
 import org.apache.poi.xddf.usermodel.XDDFTransform2D;
 import org.apache.poi.xslf.model.PropertyFetcher;
-import org.apache.poi.xslf.usermodel.XSLFPropertiesDelegate.XSLFEffectProperties;
-import org.apache.poi.xslf.usermodel.XSLFPropertiesDelegate.XSLFFillProperties;
-import org.apache.poi.xslf.usermodel.XSLFPropertiesDelegate.XSLFGeometryProperties;
 import org.apache.xmlbeans.XmlObject;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTShapeProperties;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTransform2D;
@@ -97,25 +94,22 @@ public abstract class XSLFSimpleShape extends XSLFShape
 
     @Override
     public void setShapeType(ShapeType type) {
-        XSLFGeometryProperties gp = XSLFPropertiesDelegate.getGeometryDelegate(getShapeProperties());
-        if (gp == null) {
+        XDDFShapeProperties props = getDrawingShapeProperties();
+        if (props == null) {
             return;
         }
-        if (gp.isSetCustGeom()) {
-            // TODO: remove when XSLFGeometryProperties.unsetCustGeom is removed,
-            //  getOrCreatePresetGeometry unsets the rival geometry as well
-            gp.unsetCustGeom();
-        }
+        // keep the geometry choice exclusive
+        props.setCustomGeometry2D(null);
         PresetGeometry preset = (type == null) ? null : PresetGeometry.fromOoxmlId(type.ooxmlId);
         if (preset != null) {
-            gp.getOrCreatePresetGeometry().setGeometry(preset);
+            props.getOrCreatePresetGeometry2D().setGeometry(preset);
         }
     }
 
     @Override
     public ShapeType getShapeType(){
-        XSLFGeometryProperties gp = XSLFPropertiesDelegate.getGeometryDelegate(getShapeProperties());
-        XDDFPresetGeometry2D presetGeom = gp == null ? null : gp.getPresetGeometry();
+        XDDFShapeProperties props = getDrawingShapeProperties();
+        XDDFPresetGeometry2D presetGeom = props == null ? null : props.getPresetGeometry2D();
         if (presetGeom == null || presetGeom.getGeometry() == null) {
             return null;
         }
@@ -320,15 +314,15 @@ public abstract class XSLFSimpleShape extends XSLFShape
             @Override
             public boolean fetch(XSLFShape shape) {
                 XDDFLineProperties ln = getLn(shape, false);
-                XSLFFillProperties fp = XSLFPropertiesDelegate.getFillDelegate(ln == null ? null : ln.getXmlObject());
+                XDDFFillProperties fill = ln == null ? null : XDDFFillProperties.of(ln.getXmlObject());
 
-                if (fp != null && fp.isSetNoFill()) {
+                if (fill instanceof XDDFNoFillProperties) {
                     setValue(null);
                     return true;
                 }
 
                 PackagePart pp = shape.getSheet().getPackagePart();
-                PaintStyle paint = selectPaint(fp, null, pp, theme, hasPlaceholder);
+                PaintStyle paint = selectPaint(fill, null, pp, theme, hasPlaceholder);
                 if (paint != null) {
                     setValue(paint);
                     return true;
@@ -336,8 +330,7 @@ public abstract class XSLFSimpleShape extends XSLFShape
 
                 XDDFShapeStyle style = shape.getDrawingSpStyle();
                 if (style != null && style.getLineReference() != null) {
-                    fp = XSLFPropertiesDelegate.getFillDelegate(style.getLineReference().getXmlObject());
-                    paint = selectPaint(fp, null, pp, theme, hasPlaceholder);
+                    paint = selectPaint(style.getLineReference(), theme, true, hasPlaceholder);
 
                     // line color was not found, check if it is defined in the theme
                     if (paint == null) {
@@ -367,8 +360,8 @@ public abstract class XSLFSimpleShape extends XSLFShape
 
                 XDDFLineProperties props = theme.getDrawingTheme().getThemeElements().getFormatScheme()
                     .getLineStyleList().getLine(idx - 1);
-                XSLFFillProperties fp = XSLFPropertiesDelegate.getFillDelegate(props.getXmlObject());
-                return selectPaint(fp, phClr, pp, theme, hasPlaceholder);
+                XDDFFillProperties fill = XDDFFillProperties.of(props.getXmlObject());
+                return selectPaint(fill, phClr, pp, theme, hasPlaceholder);
             }
         };
         fetchShapeProperty(fetcher);
@@ -602,8 +595,7 @@ public abstract class XSLFSimpleShape extends XSLFShape
         PropertyFetcher<Optional<XDDFOuterShadowEffect>> fetcher = new PropertyFetcher<>() {
             @Override
             public boolean fetch(XSLFShape shape) {
-                XSLFEffectProperties ep = XSLFPropertiesDelegate.getEffectDelegate(shape.getShapeProperties());
-                XDDFEffectList effectList = ep == null ? null : ep.getEffectList();
+                XDDFEffectList effectList = shape.getShapeEffectList();
                 if (effectList != null) {
                     XDDFOuterShadowEffect obj = effectList.getOuterShadow();
                     setValue(obj == null ? Optional.empty() : Optional.of(obj));
@@ -644,22 +636,24 @@ public abstract class XSLFSimpleShape extends XSLFShape
      */
     @Override
     public CustomGeometry getGeometry() {
-        XSLFGeometryProperties gp = XSLFPropertiesDelegate.getGeometryDelegate(getShapeProperties());
+        XDDFShapeProperties props = getDrawingShapeProperties();
 
-        if (gp == null) {
+        if (props == null) {
             return null;
         }
 
         CustomGeometry geom;
         PresetGeometries dict = PresetGeometries.getInstance();
-        if(gp.isSetPrstGeom()){
-            String name = gp.getPresetGeometry().getGeometry().getOoxmlName();
+        XDDFPresetGeometry2D prstGeom = props.getPresetGeometry2D();
+        XDDFCustomGeometry2D custGeom = props.getCustomGeometry2D();
+        if (prstGeom != null) {
+            String name = prstGeom.getGeometry().getOoxmlName();
             geom = dict.get(name);
             if(geom == null) {
                 throw new IllegalStateException("Unknown shape geometry: " + name + ", available geometries are: " + dict.keySet());
             }
-        } else if (gp.isSetCustGeom()){
-            geom = XSLFGeometryConverter.convert(XDDFCustomGeometry2D.of(gp.getCustGeom()));
+        } else if (custGeom != null){
+            geom = XSLFGeometryConverter.convert(custGeom);
         } else {
             geom = dict.get("rect");
         }
@@ -865,9 +859,9 @@ public abstract class XSLFSimpleShape extends XSLFShape
 
     @Override
     public Guide getAdjustValue(String name) {
-        XSLFGeometryProperties gp = XSLFPropertiesDelegate.getGeometryDelegate(getShapeProperties());
+        XDDFShapeProperties props = getDrawingShapeProperties();
 
-        XDDFPresetGeometry2D presetGeom = gp == null ? null : gp.getPresetGeometry();
+        XDDFPresetGeometry2D presetGeom = props == null ? null : props.getPresetGeometry2D();
         if (presetGeom != null) {
             for (XDDFGeometryGuide g : presetGeom.getAdjustValues()) {
                 if (g.getName().equals(name)) {

@@ -17,6 +17,8 @@
 
 package org.apache.poi.xddf.usermodel;
 
+import org.apache.poi.sl.draw.DrawPaint;
+import java.awt.Color;
 import org.apache.poi.ooxml.util.POIXMLUnits;
 import org.apache.poi.util.Beta;
 import org.apache.poi.util.Internal;
@@ -34,6 +36,9 @@ public class XDDFColorHsl extends XDDFColor {
         setSaturation(saturation);
         setLuminance(luminance);
         container.setHslClr(this.color);
+        // XmlBeans copies the element when it is attached, so operate on the
+        // stored copy from here on instead of the detached original
+        this.color = container.getHslClr();
     }
 
     @Internal
@@ -75,5 +80,9 @@ public class XDDFColorHsl extends XDDFColor {
 
     public void setLuminance(int lightness) {
         color.setLum2(lightness);
+    }
+
+    public Color toAWTColor() {
+        return DrawPaint.HSL2RGB(getHue() / 60_000d, getSaturation(), getLuminance(), 1d);
     }
 }

@@ -36,10 +36,6 @@ import org.apache.poi.xddf.usermodel.XDDFCustomGeometry2D;
 import org.apache.poi.xddf.usermodel.XDDFPath;
 import org.apache.poi.xddf.usermodel.XDDFPathCommand;
 import org.apache.poi.xddf.usermodel.XDDFShapeProperties;
-import org.apache.xmlbeans.XmlObject;
-import org.openxmlformats.schemas.drawingml.x2006.main.CTCustomGeometry2D;
-import org.openxmlformats.schemas.drawingml.x2006.main.CTGeomRect;
-import org.openxmlformats.schemas.drawingml.x2006.main.CTShapeProperties;
 import org.openxmlformats.schemas.presentationml.x2006.main.CTShape;
 import org.openxmlformats.schemas.presentationml.x2006.main.CTShapeNonVisual;
 
@@ -112,24 +108,21 @@ public class XSLFFreeformShape extends XSLFAutoShape
      */
     @Override
     public CustomGeometry getGeometry() {
-        final XmlObject xo = getShapeProperties();
-        if (!(xo instanceof CTShapeProperties spr)) {
-            return null;
-        }
-
-        return XSLFGeometryConverter.convert(XDDFCustomGeometry2D.of(spr.getCustGeom()));
+        final XDDFShapeProperties props = getDrawingShapeProperties();
+        final XDDFCustomGeometry2D geom = props == null ? null : props.getCustomGeometry2D();
+        return geom == null ? null : XSLFGeometryConverter.convert(geom);
     }
 
     @Override
     public Path2D.Double getPath() {
         final Path2D.Double path = new Path2D.Double();
 
-        final XmlObject xo = getShapeProperties();
-        if (!(xo instanceof CTShapeProperties spr)) {
+        final XDDFShapeProperties props = getDrawingShapeProperties();
+        if (props == null) {
             return null;
         }
 
-        final XDDFCustomGeometry2D geom = XDDFCustomGeometry2D.of(spr.getCustGeom());
+        final XDDFCustomGeometry2D geom = props.getCustomGeometry2D();
         if (geom != null) {
             for (XDDFPath spPath : geom.getPaths()) {
                 for (XDDFPathCommand command : spPath.getCommands()) {
@@ -186,18 +179,8 @@ public class XSLFFreeformShape extends XSLFAutoShape
         cnv.setId(shapeId);
         nvSpPr.addNewCNvSpPr();
         nvSpPr.addNewNvPr();
-        CTShapeProperties spPr = ct.addNewSpPr();
-        CTCustomGeometry2D geom = spPr.addNewCustGeom();
-        geom.addNewAvLst();
-        geom.addNewGdLst();
-        geom.addNewAhLst();
-        geom.addNewCxnLst();
-        CTGeomRect rect = geom.addNewRect();
-        rect.setR("r");
-        rect.setB("b");
-        rect.setT("t");
-        rect.setL("l");
-        geom.addNewPathLst();
+        XDDFShapeProperties props = new XDDFShapeProperties(ct.addNewSpPr());
+        props.setCustomGeometry2D(XDDFCustomGeometry2D.newInstance());
         return ct;
     }
 }

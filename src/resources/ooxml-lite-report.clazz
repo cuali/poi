@@ -2814,3 +2814,6 @@ org/openxmlformats/schemas/drawingml/x2006/main/CTGvmlConnector
 org/openxmlformats/schemas/drawingml/x2006/main/impl/CTGvmlConnectorImpl
 org/openxmlformats/schemas/drawingml/x2006/main/CTGvmlGroupShape
 org/openxmlformats/schemas/drawingml/x2006/main/impl/CTGvmlGroupShapeImpl
+org/openxmlformats/schemas/drawingml/x2006/main/impl/CTPositiveFixedAngleImpl
+org/openxmlformats/schemas/drawingml/x2006/main/impl/CTAngleImpl
+org/openxmlformats/schemas/drawingml/x2006/main/CTAngle

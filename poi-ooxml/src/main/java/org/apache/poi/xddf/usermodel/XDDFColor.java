@@ -17,10 +17,25 @@
 
 package org.apache.poi.xddf.usermodel;
 
+import java.awt.Color;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.function.Function;
+
+import org.apache.poi.sl.draw.DrawPaint;
+import org.apache.poi.util.MathUtil;
 import org.apache.poi.util.Beta;
 import org.apache.poi.util.Internal;
+import org.apache.xmlbeans.XmlCursor;
 import org.apache.xmlbeans.XmlObject;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTColor;
+import org.openxmlformats.schemas.drawingml.x2006.main.CTHslColor;
+import org.openxmlformats.schemas.drawingml.x2006.main.CTPresetColor;
+import org.openxmlformats.schemas.drawingml.x2006.main.CTSRgbColor;
+import org.openxmlformats.schemas.drawingml.x2006.main.CTScRgbColor;
+import org.openxmlformats.schemas.drawingml.x2006.main.CTSchemeColor;
+import org.openxmlformats.schemas.drawingml.x2006.main.CTSystemColor;
 
 @Beta
 public abstract class XDDFColor {
@@ -51,6 +66,51 @@ public abstract class XDDFColor {
         return new XDDFColorSystemDefined(color);
     }
 
+    /**
+     * Creates a DrawingML colour from an AWT colour. Integer byte components
+     * are written as sRGB, other colours as scRGB. The alpha value is preserved
+     * as alpha transform if it isn't opaque.
+     *
+     * @param color the AWT colour
+     * @return the DrawingML colour, or null if the colour is null
+     */
+    public static XDDFColor from(Color color) {
+        if (color == null) {
+            return null;
+        }
+        float[] rgbaf = color.getRGBComponents(null);
+        boolean addAlpha = (rgbaf.length == 4 && rgbaf[3] < 1f);
+        XDDFColor result;
+        // see office open xml part 4 - 5.1.2.2.30 and 5.1.2.2.32
+        if (isInt(rgbaf[0]) && isInt(rgbaf[1]) && isInt(rgbaf[2])) {
+            // sRGB has a gamma of 2.2
+            result = new XDDFColorRgbBinary(
+                new byte[]{(byte) color.getRed(), (byte) color.getGreen(), (byte) color.getBlue()});
+        } else {
+            XDDFColorRgbPercent rgb = new XDDFColorRgbPercent(0, 0, 0);
+            double[] scRGB = DrawPaint.RGB2SCRGB(color);
+            rgb.setRed(percent(scRGB[0]));
+            rgb.setGreen(percent(scRGB[1]));
+            rgb.setBlue(percent(scRGB[2]));
+            result = rgb;
+        }
+        if (addAlpha) {
+            result.addTransform(ColorTransformType.ALPHA).setPercentValue(rgbaf[3] * 100d);
+        }
+        return result;
+    }
+
+    private static int percent(double value) {
+        return MathUtil.safeDoubleToInt(Math.rint(value * 100_000d));
+    }
+
+    /**
+     * @return true, if this is an integer color value
+     */
+    private static boolean isInt(float f) {
+        return Math.abs((f * 255d) - Math.rint(f * 255d)) < 0.00001;
+    }
+
     @Internal
     public static XDDFColor forColorContainer(CTColor container) {
         if (container.isSetHslClr()) {
@@ -69,6 +129,31 @@ public abstract class XDDFColor {
         return null;
     }
 
+    /**
+     * Wraps a bare colour choice element, e.g. {@code <a:srgbClr>} without the
+     * surrounding colour container.
+     *
+     * @param choice the colour choice element
+     * @return the wrapped colour, or null if the element isn't a colour choice
+     */
+    @Internal
+    public static XDDFColor forColorChoice(XmlObject choice) {
+        if (choice instanceof CTHslColor hsl) {
+            return new XDDFColorHsl(hsl);
+        } else if (choice instanceof CTPresetColor prst) {
+            return new XDDFColorPreset(prst);
+        } else if (choice instanceof CTSchemeColor scheme) {
+            return new XDDFColorSchemeBased(scheme);
+        } else if (choice instanceof CTScRgbColor scrgb) {
+            return new XDDFColorRgbPercent(scrgb);
+        } else if (choice instanceof CTSRgbColor srgb) {
+            return new XDDFColorRgbBinary(srgb);
+        } else if (choice instanceof CTSystemColor sys) {
+            return new XDDFColorSystemDefined(sys);
+        }
+        return null;
+    }
+
     @Internal
     public CTColor getColorContainer() {
         return container;
@@ -76,4 +161,113 @@ public abstract class XDDFColor {
 
     @Internal
     protected abstract XmlObject getXmlObject();
+
+    /**
+     * @return the colour transforms of this colour, in document order
+     */
+    public List<XDDFColorTransform> getTransforms() {
+        List<XDDFColorTransform> result = new ArrayList<>();
+        try (XmlCursor cur = getXmlObject().newCursor()) {
+            for (boolean hasNext = cur.toFirstChild(); hasNext; hasNext = cur.toNextSibling()) {
+                ColorTransformType type = ColorTransformType.valueOf(cur.getName());
+                if (type != null) {
+                    result.add(new XDDFColorTransform(type, cur.getObject()));
+                }
+            }
+        }
+        return Collections.unmodifiableList(result);
+    }
+
+    /**
+     * @param type the transform type
+     * @return the first transform of the given type, or null if unset
+     */
+    public XDDFColorTransform getTransform(ColorTransformType type) {
+        for (XDDFColorTransform transform : getTransforms()) {
+            if (transform.getType() == type) {
+                return transform;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Appends a transform of the given type.
+     *
+     * @param type the transform type
+     * @return the new transform
+     */
+    public XDDFColorTransform addTransform(ColorTransformType type) {
+        if (type == null) {
+            throw new IllegalArgumentException("type must not be null");
+        }
+        try (XmlCursor cur = getXmlObject().newCursor()) {
+            cur.toEndToken();
+            cur.insertElement(type.getQName());
+        }
+        List<XDDFColorTransform> transforms = getTransforms();
+        return transforms.get(transforms.size() - 1);
+    }
+
+    /**
+     * Removes the first transform of the given type.
+     *
+     * @param type the transform type
+     */
+    public void removeTransform(ColorTransformType type) {
+        XDDFColorTransform transform = getTransform(type);
+        if (transform != null) {
+            try (XmlCursor cur = transform.getXmlObject().newCursor()) {
+                cur.removeXml();
+            }
+        }
+    }
+
+    /**
+     * Removes all colour transforms.
+     */
+    public void clearTransforms() {
+        for (XDDFColorTransform transform : getTransforms()) {
+            try (XmlCursor cur = transform.getXmlObject().newCursor()) {
+                cur.removeXml();
+            }
+        }
+    }
+
+    /**
+     * @return the colour as AWT colour, or null if it can't be resolved
+     *     (e.g. a scheme colour without a resolver)
+     */
+    public Color getAWTColor() {
+        return getAWTColor(null);
+    }
+
+    /**
+     * Resolves the colour to an AWT colour, applying the colour space
+     * conversions of the DrawingML colour variants.
+     *
+     * @param schemeResolver resolves a scheme colour to its theme colour,
+     *     may be null if no scheme colours are expected
+     * @return the AWT colour, or null if it can't be resolved
+     */
+    public Color getAWTColor(Function<SchemeColor, XDDFColor> schemeResolver) {
+        if (this instanceof XDDFColorRgbBinary rgb) {
+            return rgb.toAWTColor();
+        } else if (this instanceof XDDFColorRgbPercent scrgb) {
+            return scrgb.toAWTColor();
+        } else if (this instanceof XDDFColorHsl hsl) {
+            return hsl.toAWTColor();
+        } else if (this instanceof XDDFColorPreset preset) {
+            return preset.toAWTColor();
+        } else if (this instanceof XDDFColorSystemDefined system) {
+            return system.toAWTColor();
+        } else if (this instanceof XDDFColorSchemeBased scheme) {
+            if (schemeResolver == null) {
+                return null;
+            }
+            XDDFColor resolved = schemeResolver.apply(scheme.getValue());
+            return resolved == null ? null : resolved.getAWTColor(schemeResolver);
+        }
+        return null;
+    }
 }

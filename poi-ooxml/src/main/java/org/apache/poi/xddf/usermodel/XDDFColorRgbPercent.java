@@ -17,6 +17,8 @@
 
 package org.apache.poi.xddf.usermodel;
 
+import org.apache.poi.sl.draw.DrawPaint;
+import java.awt.Color;
 import java.util.Locale;
 
 import org.apache.poi.ooxml.util.POIXMLUnits;
@@ -29,14 +31,17 @@ import org.openxmlformats.schemas.drawingml.x2006.main.STPercentage;
 
 @Beta
 public class XDDFColorRgbPercent extends XDDFColor {
-    private final CTScRgbColor color;
+    private CTScRgbColor color;
 
     public XDDFColorRgbPercent(int red, int green, int blue) {
         this(CTScRgbColor.Factory.newInstance(), CTColor.Factory.newInstance());
+        container.setScrgbClr(this.color);
+        // XmlBeans copies the element when it is attached, so operate on the
+        // stored copy from here on instead of the detached original
+        this.color = container.getScrgbClr();
         setRed(red);
         setGreen(green);
         setBlue(blue);
-        container.setScrgbClr(this.color);
     }
 
     @Internal
@@ -90,5 +95,9 @@ public class XDDFColorRgbPercent extends XDDFColor {
             c = c << 8 | ((POIXMLUnits.parsePercent(pct) * 255 / 100_000) & 0xFF);
         }
         return String.format(Locale.ROOT, "%06X", c);
+    }
+
+    public Color toAWTColor() {
+        return DrawPaint.SCRGB2RGB(getRed() / 100_000d, getGreen() / 100_000d, getBlue() / 100_000d);
     }
 }

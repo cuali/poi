@@ -70,7 +70,6 @@ import org.apache.poi.xddf.usermodel.text.AnchorType;
 import org.apache.poi.xddf.usermodel.text.TextVerticalType;
 import org.apache.poi.xddf.usermodel.text.XDDFRunProperties;
 import org.apache.poi.xddf.usermodel.text.XDDFTextBody;
-import org.apache.poi.xslf.usermodel.XSLFPropertiesDelegate.XSLFFillProperties;
 import org.apache.poi.xslf.usermodel.XSLFTableStyle.TablePartStyle;
 import org.apache.xmlbeans.XmlObject;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTRegularTextRun;
@@ -549,10 +548,10 @@ public class XSLFTableCell extends XSLFTextShape implements TableCell<XSLFShape,
         XSLFSheet sheet = getSheet();
         XSLFTheme theme = sheet.getTheme();
         final boolean hasPlaceholder = getPlaceholder() != null;
-        XmlObject props = getCellProperties(false);
-        XSLFFillProperties fp = XSLFPropertiesDelegate.getFillDelegate(props);
-        if (fp != null) {
-            PaintStyle paint = selectPaint(fp, null, sheet.getPackagePart(), theme, hasPlaceholder);
+        XDDFTableCellProperties cellProps = getDrawingCellProperties(false);
+        XDDFFillProperties fill = cellProps == null ? null : cellProps.getFillProperties();
+        if (fill != null) {
+            PaintStyle paint = selectPaint(fill, null, sheet.getPackagePart(), theme, hasPlaceholder);
             if (paint != null) {
                 return paint;
             }
@@ -569,24 +568,13 @@ public class XSLFTableCell extends XSLFTextShape implements TableCell<XSLFShape,
         }
 
         XMLSlideShow slideShow = sheet.getSlideShow();
-        // the properties delegate works on raw xml beans, so unwrap at this boundary
         if (tcStyle.isSetFill()) {
-            props = tcStyle.getXmlObject().getFill();
+            return selectPaint(tcStyle.getFillProperties(), null, slideShow.getPackagePart(), theme, hasPlaceholder);
         } else if (tcStyle.isSetFillReference()) {
-            props = tcStyle.getXmlObject().getFillRef();
+            return selectPaint(tcStyle.getFillReference(), theme, false, hasPlaceholder);
         } else {
             return null;
         }
-
-        fp = XSLFPropertiesDelegate.getFillDelegate(props);
-        if (fp != null) {
-            PaintStyle paint = selectPaint(fp, null, slideShow.getPackagePart(), theme, hasPlaceholder);
-            if (paint != null) {
-                return paint;
-            }
-        }
-
-        return null;
     }
 
     /**

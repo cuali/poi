@@ -26,6 +26,7 @@ import org.apache.poi.util.Internal;
 import org.apache.poi.xddf.usermodel.XDDFGroupShapeProperties;
 import org.apache.poi.xddf.usermodel.XDDFPoint2D;
 import org.apache.poi.xddf.usermodel.XDDFPositiveSize2D;
+import org.apache.poi.xddf.usermodel.XDDFShapeProperties;
 import org.apache.poi.xddf.usermodel.XDDFTransform2D;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTShapeProperties;
 import org.openxmlformats.schemas.drawingml.x2006.spreadsheetDrawing.CTConnector;
@@ -132,7 +133,10 @@ public final class XSSFShapeGroup extends XSSFShape implements ShapeContainer<XS
         XSSFConnector shape = new XSSFConnector(getDrawing(), ctShape);
         shape.parent = this;
         shape.anchor = anchor;
-        shape.getCTConnector().getSpPr().setXfrm(anchor.getCTTransform2D());
+        XDDFShapeProperties props = shape.getDrawingShapeProperties();
+        if (props != null) {
+            props.setTransform2D(XDDFTransform2D.of(anchor.getCTTransform2D()));
+        }
         return shape;
     }
 

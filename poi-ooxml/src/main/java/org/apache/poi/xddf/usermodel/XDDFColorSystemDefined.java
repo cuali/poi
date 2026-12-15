@@ -17,6 +17,8 @@
 
 package org.apache.poi.xddf.usermodel;
 
+import org.apache.poi.sl.usermodel.PresetColor;
+import java.awt.Color;
 import org.apache.poi.util.Beta;
 import org.apache.poi.util.Internal;
 import org.apache.xmlbeans.XmlObject;
@@ -31,6 +33,9 @@ public class XDDFColorSystemDefined extends XDDFColor {
         this(CTSystemColor.Factory.newInstance(), CTColor.Factory.newInstance());
         setValue(color);
         container.setSysClr(this.color);
+        // XmlBeans copies the element when it is attached, so operate on the
+        // stored copy from here on instead of the detached original
+        this.color = container.getSysClr();
     }
 
     @Internal
@@ -74,5 +79,15 @@ public class XDDFColorSystemDefined extends XDDFColor {
         } else {
             color.setLastClr(last);
         }
+    }
+
+    public Color toAWTColor() {
+        if (color.isSetLastClr()) {
+            byte[] last = color.getLastClr();
+            return new Color(0xFF & last[0], 0xFF & last[1], 0xFF & last[2]);
+        }
+        org.apache.poi.sl.usermodel.PresetColor preset =
+            org.apache.poi.sl.usermodel.PresetColor.valueOfOoxmlId(color.getVal().toString());
+        return (preset != null && preset.color != null) ? preset.color : Color.black;
     }
 }

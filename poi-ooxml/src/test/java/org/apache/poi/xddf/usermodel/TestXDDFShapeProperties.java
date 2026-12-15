@@ -25,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import org.apache.xmlbeans.XmlObject;
 import org.junit.jupiter.api.Test;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTCustomGeometry2D;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTEffectContainer;
@@ -160,6 +161,41 @@ class TestXDDFShapeProperties {
         XDDFShapeProperties props = new XDDFShapeProperties(CTShapeProperties.Factory.newInstance());
         XDDFPresetGeometry2D preset = props.getOrCreatePresetGeometry2D();
         assertThrows(IllegalArgumentException.class, () -> preset.setGeometry(null));
+    }
+
+    @Test
+    void testPresetGeometryAdjustmentList() {
+        XDDFPresetGeometry2D preset = XDDFPresetGeometry2D.of(CTPresetGeometry2D.Factory.newInstance());
+        preset.setGeometry(PresetGeometry.RECTANGLE);
+        assertNull(preset.getXmlObject().getAvLst());
+        assertTrue(preset.getAdjustValues().isEmpty());
+
+        preset.addAdjustmentList();
+        assertNotNull(preset.getXmlObject().getAvLst());
+        assertTrue(preset.getAdjustValues().isEmpty());
+
+        // adding the list again must not create a second element
+        XmlObject firstList = preset.getXmlObject().getAvLst();
+        preset.addAdjustmentList();
+        assertSame(firstList, preset.getXmlObject().getAvLst());
+    }
+
+    @Test
+    void testCustomGeometryNewInstance() {
+        XDDFCustomGeometry2D geom = XDDFCustomGeometry2D.newInstance();
+        XDDFGeometryRectangle rect = geom.getRectangle();
+        assertNotNull(rect);
+        assertEquals("l", rect.getLeft());
+        assertEquals("t", rect.getTop());
+        assertEquals("r", rect.getRight());
+        assertEquals("b", rect.getBottom());
+        assertNotNull(geom.getXmlObject().getPathLst());
+        assertTrue(geom.getPaths().isEmpty());
+        assertTrue(geom.getAdjustValues().isEmpty());
+        assertTrue(geom.getGuides().isEmpty());
+        assertTrue(geom.getConnectionSites().isEmpty());
+        assertTrue(geom.getXYAdjustHandles().isEmpty());
+        assertTrue(geom.getPolarAdjustHandles().isEmpty());
     }
 
     @Test
