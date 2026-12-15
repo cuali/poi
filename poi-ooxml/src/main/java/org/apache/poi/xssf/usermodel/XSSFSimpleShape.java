@@ -42,7 +42,6 @@ import org.apache.poi.xddf.usermodel.text.AnchorType;
 import org.apache.poi.xddf.usermodel.text.TextContainer;
 import org.apache.poi.xddf.usermodel.text.TextVerticalType;
 import org.apache.poi.xddf.usermodel.text.TextWrappingType;
-import org.apache.poi.xddf.usermodel.text.UnderlineType;
 import org.apache.poi.xddf.usermodel.text.XDDFAutoFit;
 import org.apache.poi.xddf.usermodel.text.XDDFBodyProperties;
 import org.apache.poi.xddf.usermodel.text.XDDFNoAutoFit;
@@ -59,7 +58,6 @@ import org.openxmlformats.schemas.drawingml.x2006.main.CTTextParagraphProperties
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTransform2D;
 import org.openxmlformats.schemas.drawingml.x2006.spreadsheetDrawing.CTShape;
 import org.openxmlformats.schemas.drawingml.x2006.spreadsheetDrawing.CTShapeNonVisual;
-import org.openxmlformats.schemas.spreadsheetml.x2006.main.STUnderlineValues;
 
 /**
  * Represents a shape with a predefined geometry in a SpreadsheetML drawing.
@@ -678,14 +676,14 @@ public class XSSFSimpleShape extends XSSFShape implements Iterable<XSSFTextParag
 
     @Override
     public <R> Optional<R> findDefinedParagraphProperty(Predicate<CTTextParagraphProperties> isSet,
-        Function<CTTextParagraphProperties, R> getter) {
+        Function<CTTextParagraphProperties, R> getter, int level) {
         // spreadsheet text has no master/theme style hierarchy beyond the text body
         return Optional.empty();
     }
 
     @Override
     public <R> Optional<R> findDefinedRunProperty(Predicate<CTTextCharacterProperties> isSet,
-        Function<CTTextCharacterProperties, R> getter) {
+        Function<CTTextCharacterProperties, R> getter, int level) {
         // spreadsheet text has no master/theme style hierarchy beyond the text body
         return Optional.empty();
     }

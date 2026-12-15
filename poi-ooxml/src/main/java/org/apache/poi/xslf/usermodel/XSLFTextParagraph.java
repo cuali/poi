@@ -22,10 +22,7 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
-import java.util.function.Consumer;
 import java.util.function.Function;
-import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 import org.apache.poi.common.usermodel.fonts.FontGroup;
@@ -51,11 +48,7 @@ import org.apache.poi.xddf.usermodel.text.XDDFFont;
 import org.apache.poi.xddf.usermodel.text.XDDFTabStop;
 import org.apache.poi.xddf.usermodel.text.XDDFTextParagraph;
 import org.apache.poi.xddf.usermodel.text.XDDFTextRun;
-import org.apache.poi.xslf.model.CharacterPropertyFetcher;
-import org.apache.poi.xslf.model.ParagraphPropertyFetcher;
-import org.apache.poi.xslf.model.ParagraphPropertyFetcher.ParaPropFetcher;
 import static org.apache.poi.xssf.usermodel.XSSFRelation.NS_PRESENTATIONML;
-import org.apache.xmlbeans.XmlCursor;
 import org.apache.xmlbeans.XmlObject;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTRegularTextRun;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTextCharacterProperties;
@@ -172,11 +165,10 @@ public class XSLFTextParagraph extends XDDFTextParagraph implements TextParagrap
 
     @Override
     public TextAlign getTextAlign() {
-        return fetchParagraphProperty((props,val) -> {
-            if (props.isSetAlgn()) {
-                val.accept(TextAlign.values()[props.getAlgn().intValue() - 1]);
-            }
-        });
+        return findDefinedParagraphProperty(
+                CTTextParagraphProperties::isSetAlgn,
+                props -> TextAlign.values()[props.getAlgn().intValue() - 1])
+            .orElse(null);
     }
 
     @Override
@@ -201,11 +193,10 @@ public class XSLFTextParagraph extends XDDFTextParagraph implements TextParagrap
 
     @Override
     public FontAlign getFontAlign() {
-        return fetchParagraphProperty((props,val) -> {
-            if (props.isSetFontAlgn()) {
-                val.accept(FontAlign.values()[props.getFontAlgn().intValue() - 1]);
-            }
-        });
+        return findDefinedParagraphProperty(
+                CTTextParagraphProperties::isSetFontAlgn,
+                props -> FontAlign.values()[props.getFontAlgn().intValue() - 1])
+            .orElse(null);
     }
 
     /**
@@ -240,11 +231,10 @@ public class XSLFTextParagraph extends XDDFTextParagraph implements TextParagrap
      */
     @SuppressWarnings("WeakerAccess")
     public String getBulletFont() {
-        return fetchParagraphProperty((props, val) -> {
-            if (props.isSetBuFont()) {
-                val.accept(props.getBuFont().getTypeface());
-            }
-        });
+        return findDefinedParagraphProperty(
+                CTTextParagraphProperties::isSetBuFont,
+                props -> props.getBuFont().getTypeface())
+            .orElse(null);
     }
 
     @SuppressWarnings("WeakerAccess")
@@ -258,11 +248,10 @@ public class XSLFTextParagraph extends XDDFTextParagraph implements TextParagrap
      */
     @SuppressWarnings("WeakerAccess")
     public String getBulletCharacter() {
-        return fetchParagraphProperty((props, val) -> {
-            if (props.isSetBuChar()) {
-                val.accept(props.getBuChar().getChar());
-            }
-        });
+        return findDefinedParagraphProperty(
+                CTTextParagraphProperties::isSetBuChar,
+                props -> props.getBuChar().getChar())
+            .orElse(null);
     }
 
     @SuppressWarnings("WeakerAccess")
@@ -277,17 +266,18 @@ public class XSLFTextParagraph extends XDDFTextParagraph implements TextParagrap
      */
     @SuppressWarnings("WeakerAccess")
     public PaintStyle getBulletFontColor() {
-        Color col = fetchParagraphProperty(this::fetchBulletFontColor);
+        Color col = findDefinedParagraphProperty(
+                CTTextParagraphProperties::isSetBuClr,
+                this::fetchBulletFontColor)
+            .orElse(null);
         return (col == null) ? null : DrawPaint.createSolidPaint(col);
     }
 
-    private void fetchBulletFontColor(CTTextParagraphProperties props, Consumer<Color> val) {
+    private Color fetchBulletFontColor(CTTextParagraphProperties props) {
         final XSLFSheet sheet = getParentShape().getSheet();
         final XSLFTheme theme = sheet.getTheme();
-        if (props.isSetBuClr()) {
-            XSLFColor c = new XSLFColor(props.getBuClr(), theme, null, sheet);
-            val.accept(c.getColor());
-        }
+        XSLFColor c = new XSLFColor(props.getBuClr(), theme, null, sheet);
+        return c.getColor();
     }
 
     /**
@@ -331,16 +321,21 @@ public class XSLFTextParagraph extends XDDFTextParagraph implements TextParagrap
      */
     @SuppressWarnings("WeakerAccess")
     public Double getBulletFontSize() {
-        return fetchParagraphProperty(XSLFTextParagraph::fetchBulletFontSize);
+        return findDefinedParagraphProperty(
+                props -> props.isSetBuSzPct() || props.isSetBuSzPts(),
+                XSLFTextParagraph::fetchBulletFontSize)
+            .orElse(null);
     }
 
-    private static void fetchBulletFontSize(CTTextParagraphProperties props, Consumer<Double> val) {
+    private static Double fetchBulletFontSize(CTTextParagraphProperties props) {
+        Double val = null;
         if (props.isSetBuSzPct()) {
-            val.accept(POIXMLUnits.parsePercent(props.getBuSzPct().xgetVal()) * 0.001);
+            val = POIXMLUnits.parsePercent(props.getBuSzPct().xgetVal()) * 0.001;
         }
         if (props.isSetBuSzPts()) {
-            val.accept( - props.getBuSzPts().getVal() * 0.01);
+            val = -props.getBuSzPts().getVal() * 0.01;
         }
+        return val;
     }
 
 
@@ -366,16 +361,11 @@ public class XSLFTextParagraph extends XDDFTextParagraph implements TextParagrap
      */
     @SuppressWarnings("WeakerAccess")
     public AutoNumberingScheme getAutoNumberingScheme() {
-        return fetchParagraphProperty(XSLFTextParagraph::fetchAutoNumberingScheme);
-    }
-
-    private static void fetchAutoNumberingScheme(CTTextParagraphProperties props, Consumer<AutoNumberingScheme> val) {
-        if (props.isSetBuAutoNum()) {
-            AutoNumberingScheme ans = AutoNumberingScheme.forOoxmlID(props.getBuAutoNum().getType().intValue());
-            if (ans != null) {
-                val.accept(ans);
-            }
-        }
+        return findDefinedParagraphProperty(
+                props -> props.isSetBuAutoNum()
+                    && AutoNumberingScheme.forOoxmlID(props.getBuAutoNum().getType().intValue()) != null,
+                props -> AutoNumberingScheme.forOoxmlID(props.getBuAutoNum().getType().intValue()))
+            .orElse(null);
     }
 
 
@@ -384,11 +374,10 @@ public class XSLFTextParagraph extends XDDFTextParagraph implements TextParagrap
      */
     @SuppressWarnings("WeakerAccess")
     public Integer getAutoNumberingStartAt() {
-        return fetchParagraphProperty((props, val) -> {
-            if (props.isSetBuAutoNum() && props.getBuAutoNum().isSetStartAt()) {
-                val.accept(props.getBuAutoNum().getStartAt());
-            }
-        });
+        return findDefinedParagraphProperty(
+                props -> props.isSetBuAutoNum() && props.getBuAutoNum().isSetStartAt(),
+                props -> props.getBuAutoNum().getStartAt())
+            .orElse(null);
     }
 
     @Override
@@ -408,11 +397,10 @@ public class XSLFTextParagraph extends XDDFTextParagraph implements TextParagrap
 
     @Override
     public Double getIndent() {
-        return fetchParagraphProperty((props, val) -> {
-            if (props.isSetIndent()) {
-                val.accept(Units.toPoints(props.getIndent()));
-            }
-        });
+        return findDefinedParagraphProperty(
+                CTTextParagraphProperties::isSetIndent,
+                props -> Units.toPoints(props.getIndent()))
+            .orElse(null);
     }
 
     /**
@@ -420,18 +408,14 @@ public class XSLFTextParagraph extends XDDFTextParagraph implements TextParagrap
      */
     @SuppressWarnings("WeakerAccess")
     public double getStopPoints(final int idx) {
-        Double d = fetchParagraphProperty((props,val) -> fetchTabStop(idx,props,val));
+        Double d = findDefinedParagraphProperty(
+                props -> props.isSetTabLst() && idx < props.getTabLst().sizeOfTabArray(),
+                props -> {
+                    Double pos = XDDFTabStop.of(props.getTabLst().getTabArray(idx)).getPosition();
+                    return pos == null ? 0d : pos;
+                })
+            .orElse(null);
         return (d == null) ? 0. : d;
-    }
-
-    private static void fetchTabStop(final int idx, CTTextParagraphProperties props, Consumer<Double> val) {
-        if (props.isSetTabLst()) {
-            var tabStops = props.getTabLst();
-            if (idx < tabStops.sizeOfTabArray() ) {
-                Double pos = XDDFTabStop.of(tabStops.getTabArray(idx)).getPosition();
-                val.accept(pos == null ? 0d : pos);
-            }
-        }
     }
 
     @SuppressWarnings("WeakerAccess")
@@ -484,19 +468,24 @@ public class XSLFTextParagraph extends XDDFTextParagraph implements TextParagrap
     }
 
     private Double getSpacing(final Function<CTTextParagraphProperties,Supplier<CTTextSpacing>> getSpc) {
-        return fetchParagraphProperty((props,val) -> fetchSpacing(getSpc,props,val));
+        return findDefinedParagraphProperty(
+                props -> {
+                    CTTextSpacing spc = getSpc.apply(props).get();
+                    return spc != null && (spc.isSetSpcPct() || spc.isSetSpcPts());
+                },
+                props -> fetchSpacing(getSpc, props))
+            .orElse(null);
     }
 
-    private static void fetchSpacing(final Function<CTTextParagraphProperties,Supplier<CTTextSpacing>> getSpc,
-                                        CTTextParagraphProperties props, Consumer<Double> val) {
+    private static Double fetchSpacing(final Function<CTTextParagraphProperties,Supplier<CTTextSpacing>> getSpc,
+                                        CTTextParagraphProperties props) {
         final CTTextSpacing spc = getSpc.apply(props).get();
-        if (spc != null) {
-            if (spc.isSetSpcPct()) {
-                val.accept( POIXMLUnits.parsePercent(spc.getSpcPct().xgetVal())*0.001 );
-            } else if (spc.isSetSpcPts()) {
-                val.accept( -spc.getSpcPts().getVal()*0.01 );
-            }
+        if (spc.isSetSpcPct()) {
+            return POIXMLUnits.parsePercent(spc.getSpcPct().xgetVal())*0.001;
+        } else if (spc.isSetSpcPts()) {
+            return -spc.getSpcPts().getVal()*0.01;
         }
+        return null;
     }
 
 
@@ -520,16 +509,11 @@ public class XSLFTextParagraph extends XDDFTextParagraph implements TextParagrap
      * Returns whether this paragraph has bullets
      */
     public boolean isBullet() {
-        Boolean b = fetchParagraphProperty(XSLFTextParagraph::fetchIsBullet);
-        return b == null ? false : b;
-    }
-
-    private static void fetchIsBullet(CTTextParagraphProperties props, Consumer<Boolean> val) {
-        if (props.isSetBuNone()) {
-            val.accept(false);
-        } else if (props.isSetBuFont() || props.isSetBuChar()) {
-            val.accept(true);
-        }
+        Boolean b = findDefinedParagraphProperty(
+                props -> props.isSetBuNone() || props.isSetBuFont() || props.isSetBuChar(),
+                props -> !props.isSetBuNone())
+            .orElse(null);
+        return b != null && b;
     }
 
 
@@ -613,74 +597,9 @@ public class XSLFTextParagraph extends XDDFTextParagraph implements TextParagrap
      */
     @Internal
     public CTTextParagraphProperties getDefaultMasterStyle() {
-        CTPlaceholder ph = getParentShape().getPlaceholderDetails().getCTPlaceholder(false);
-        String defaultStyleSelector = switch (ph == null ? -1 : ph.getType().intValue()) {
-            case STPlaceholderType.INT_TITLE, STPlaceholderType.INT_CTR_TITLE ->
-                    "titleStyle"; // no placeholder means plain text box
-            case -1, STPlaceholderType.INT_FTR, STPlaceholderType.INT_SLD_NUM, STPlaceholderType.INT_DT -> "otherStyle";
-            default -> "bodyStyle";
-        };
-        int level = getIndentLevel();
-
-        // wind up and find the root master sheet which must be slide master
-        final String nsPML = NS_PRESENTATIONML;
-        XSLFSheet masterSheet = getParentShape().getSheet();
-        for (XSLFSheet m = masterSheet; m != null; m = (XSLFSheet)m.getMasterSheet()) {
-            masterSheet = m;
-            XmlObject xo = masterSheet.getXmlObject();
-            try (XmlCursor cur = xo.newCursor()) {
-                cur.push();
-                if ((cur.toChild(nsPML, "txStyles") && cur.toChild(nsPML, defaultStyleSelector)) ||
-                    (cur.pop() && cur.toChild(nsPML, "notesStyle"))) {
-                    while (level >= 0) {
-                        cur.push();
-                        if (cur.toChild(XSLFRelation.NS_DRAWINGML, "lvl" +(level+1)+ "pPr")) {
-                            return (CTTextParagraphProperties)cur.getObject();
-                        }
-                        cur.pop();
-                        level--;
-                    }
-                }
-            }
-        }
-
-        return null;
+        return getParentShape().getDefaultMasterStyle(getIndentLevel());
     }
 
-    private <T> T fetchParagraphProperty(ParaPropFetcher<T> fetcher) {
-        final XSLFTextShape shape = getParentShape();
-        return new ParagraphPropertyFetcher<>(this, fetcher).fetchProperty(shape);
-    }
-
-    @Override
-    protected <R> Optional<R> findDefinedParagraphProperty(Predicate<CTTextParagraphProperties> isSet,
-        Function<CTTextParagraphProperties, R> getter) {
-        Optional<R> value = super.findDefinedParagraphProperty(isSet, getter);
-        if (value.isPresent()) {
-            return value;
-        }
-        // fall back to the legacy style hierarchy: shape, theme and master styles
-        return Optional.ofNullable(fetchParagraphProperty((props, val) -> {
-            if (isSet.test(props)) {
-                val.accept(getter.apply(props));
-            }
-        }));
-    }
-
-    @Override
-    protected <R> Optional<R> findDefinedRunProperty(Predicate<CTTextCharacterProperties> isSet,
-        Function<CTTextCharacterProperties, R> getter) {
-        Optional<R> value = super.findDefinedRunProperty(isSet, getter);
-        if (value.isPresent()) {
-            return value;
-        }
-        // fall back to the legacy style hierarchy: shape, theme and master styles
-        return Optional.ofNullable(new CharacterPropertyFetcher<R>(this, (props, val) -> {
-            if (isSet.test(props)) {
-                val.accept(getter.apply(props));
-            }
-        }).fetchProperty(getParentShape()));
-    }
 
 
     void copy(XSLFTextParagraph other) {
@@ -893,18 +812,19 @@ public class XSLFTextParagraph extends XDDFTextParagraph implements TextParagrap
 
     @Override
     public List<XSLFTabStop> getTabStops() {
-        return fetchParagraphProperty(XSLFTextParagraph::fetchTabStops);
+        return findDefinedParagraphProperty(
+                CTTextParagraphProperties::isSetTabLst,
+                XSLFTextParagraph::fetchTabStops)
+            .orElse(null);
     }
 
-    private static void fetchTabStops(CTTextParagraphProperties props, Consumer<List<XSLFTabStop>> val) {
-        if (props.isSetTabLst()) {
-            final List<XSLFTabStop> list = new ArrayList<>();
-            //noinspection deprecation
-            for (final var ta : props.getTabLst().getTabArray()) {
-                list.add(new XSLFTabStop(ta));
-            }
-            val.accept(list);
+    private static List<XSLFTabStop> fetchTabStops(CTTextParagraphProperties props) {
+        final List<XSLFTabStop> list = new ArrayList<>();
+        //noinspection deprecation
+        for (final var ta : props.getTabLst().getTabArray()) {
+            list.add(new XSLFTabStop(ta));
         }
+        return list;
     }
 
 

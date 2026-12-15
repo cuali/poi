@@ -44,11 +44,18 @@ public final class XDDFChartLegend implements TextContainer {
      * Underlying CTLegend bean
      */
     private CTLegend legend;
+    private final XDDFChart parent;
 
     /**
      * Create a new DrawingML chart legend
      */
     public XDDFChartLegend(CTChart ctChart) {
+        this(null, ctChart);
+    }
+
+    @Internal
+    protected XDDFChartLegend(XDDFChart parent, CTChart ctChart) {
+        this.parent = parent;
         this.legend = (ctChart.isSetLegend()) ? ctChart.getLegend() : ctChart.addNewLegend();
 
         setDefaults();
@@ -113,17 +120,17 @@ public final class XDDFChartLegend implements TextContainer {
     }
 
     public XDDFLegendEntry addEntry() {
-        return new XDDFLegendEntry(legend.addNewLegendEntry());
+        return new XDDFLegendEntry(this, legend.addNewLegendEntry());
     }
 
     public XDDFLegendEntry getEntry(int index) {
-        return new XDDFLegendEntry(legend.getLegendEntryArray(index));
+        return new XDDFLegendEntry(this, legend.getLegendEntryArray(index));
     }
 
     public List<XDDFLegendEntry> getEntries() {
         return Arrays.stream(legend
             .getLegendEntryArray())
-            .map(entry -> new XDDFLegendEntry(entry))
+            .map(entry -> new XDDFLegendEntry(this, entry))
             .collect(Collectors.toList());
     }
 
@@ -199,14 +206,16 @@ public final class XDDFChartLegend implements TextContainer {
     @Override
     public <R> Optional<R> findDefinedParagraphProperty(
             Predicate<CTTextParagraphProperties> isSet,
-            Function<CTTextParagraphProperties, R> getter) {
-        return Optional.empty(); // chart legend has no (indirect) paragraph properties
+            Function<CTTextParagraphProperties, R> getter, int level) {
+        return parent == null ? Optional.empty()
+            : parent.findDefinedParagraphProperty(isSet, getter, level);
     }
 
     @Override
     public <R> Optional<R> findDefinedRunProperty(
             Predicate<CTTextCharacterProperties> isSet,
-            Function<CTTextCharacterProperties, R> getter) {
-        return Optional.empty(); // chart legend has no (indirect) paragraph properties
+            Function<CTTextCharacterProperties, R> getter, int level) {
+        return parent == null ? Optional.empty()
+            : parent.findDefinedRunProperty(isSet, getter, level);
     }
 }

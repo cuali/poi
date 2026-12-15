@@ -47,7 +47,9 @@ import org.apache.poi.xslf.XSLFTestDataSamples;
 import org.apache.poi.xslf.util.DummyGraphics2d;
 import org.junit.jupiter.api.Test;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTextField;
+import org.openxmlformats.schemas.drawingml.x2006.main.CTTextListStyle;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTextParagraph;
+import org.openxmlformats.schemas.drawingml.x2006.main.STTextAlignType;
 
 class TestXSLFTextParagraph {
     static class DrawTextParagraphProxy extends DrawTextParagraph {
@@ -313,6 +315,38 @@ class TestXSLFTextParagraph {
         assertEquals("Foundation", sh3.getText());
         assertEquals(TextAlign.CENTER, sh3.getTextParagraphs().get(0).getTextAlign());
         ppt.close();
+    }
+
+    @Test
+    void testListStyleLevelDoesNotShadowContainer() throws IOException {
+        try (XMLSlideShow ppt = new XMLSlideShow()) {
+            XSLFSlide slide = ppt.createSlide();
+            XSLFTextShape sh = slide.createTextBox();
+            sh.setText("test");
+
+            XSLFTextParagraph p = sh.getTextParagraphs().get(0);
+            p.setIndentLevel(1);
+            // the text box prototype sets a default alignment, which would shadow the inheritance
+            if (p.getXmlObject().isSetPPr() && p.getXmlObject().getPPr().isSetAlgn()) {
+                p.getXmlObject().getPPr().unsetAlgn();
+            }
+
+            // a lower level in the shape's list style ...
+            CTTextListStyle lstStyle = sh.getTextBody().getXmlObject().getLstStyle();
+            if (lstStyle == null) {
+                lstStyle = sh.getTextBody().getXmlObject().addNewLstStyle();
+            }
+            lstStyle.addNewLvl1PPr().setAlgn(STTextAlignType.CTR);
+
+            // ... must not shadow the level-specific default of the presentation
+            CTTextListStyle dts = ppt.getCTPresentation().getDefaultTextStyle();
+            dts.getLvl2PPr().setAlgn(STTextAlignType.L);
+            assertEquals(TextAlign.LEFT, p.getTextAlign());
+
+            // the default paragraph properties of the shape are nearer than the presentation default
+            lstStyle.addNewDefPPr().setAlgn(STTextAlignType.JUST);
+            assertEquals(TextAlign.JUSTIFY, p.getTextAlign());
+        }
     }
 
     @Test

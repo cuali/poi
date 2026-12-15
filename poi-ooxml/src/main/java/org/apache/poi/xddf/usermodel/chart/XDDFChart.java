@@ -91,6 +91,7 @@ import org.openxmlformats.schemas.drawingml.x2006.chart.CTValAx;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTView3D;
 import org.openxmlformats.schemas.drawingml.x2006.chart.ChartSpaceDocument;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTShapeProperties;
+import org.openxmlformats.schemas.drawingml.x2006.main.CTTextBody;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTextCharacterProperties;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTextParagraphProperties;
 
@@ -484,16 +485,22 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
 
     @Override
     public <R> Optional<R> findDefinedParagraphProperty(Predicate<CTTextParagraphProperties> isSet,
-        Function<CTTextParagraphProperties, R> getter) {
-        // TODO Auto-generated method stub
-        return Optional.empty();
+        Function<CTTextParagraphProperties, R> getter, int level) {
+        // chart level text defaults are defined in chartSpace/txPr
+        CTTextBody body = getCTChartSpace() == null ? null : getCTChartSpace().getTxPr();
+        return body == null
+            ? Optional.empty()
+            : XDDFTextBody.findDefinedParagraphProperty(body, null, isSet, getter, level);
     }
 
     @Override
     public <R> Optional<R> findDefinedRunProperty(Predicate<CTTextCharacterProperties> isSet,
-        Function<CTTextCharacterProperties, R> getter) {
-        // TODO Auto-generated method stub
-        return Optional.empty();
+        Function<CTTextCharacterProperties, R> getter, int level) {
+        // chart level text defaults are defined in chartSpace/txPr
+        CTTextBody body = getCTChartSpace() == null ? null : getCTChartSpace().getTxPr();
+        return body == null
+            ? Optional.empty()
+            : XDDFTextBody.findDefinedRunProperty(body, null, isSet, getter, level);
     }
 
     public XDDFShapeProperties getOrAddShapeProperties() {
@@ -514,7 +521,7 @@ public abstract class XDDFChart extends POIXMLDocumentPart implements TextContai
     }
 
     public XDDFChartLegend getOrAddLegend() {
-        return new XDDFChartLegend(getCTChart());
+        return new XDDFChartLegend(this, getCTChart());
     }
 
     public void deleteLegend() {

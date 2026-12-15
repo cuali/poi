@@ -17,7 +17,6 @@
 package org.apache.poi.xslf.usermodel;
 
 import java.awt.Color;
-import java.util.function.Consumer;
 
 import org.apache.logging.log4j.Logger;
 import org.apache.poi.common.usermodel.fonts.FontCharset;
@@ -47,8 +46,6 @@ import org.apache.poi.xddf.usermodel.text.UnderlineType;
 import org.apache.poi.xddf.usermodel.text.XDDFBodyProperties;
 import org.apache.poi.xddf.usermodel.text.XDDFNormalAutoFit;
 import org.apache.poi.xddf.usermodel.text.XDDFTextRun;
-import org.apache.poi.xslf.model.CharacterPropertyFetcher;
-import org.apache.poi.xslf.model.CharacterPropertyFetcher.CharPropFetcher;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTHyperlink;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTRegularTextRun;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTSchemeColor;
@@ -100,14 +97,13 @@ public class XSLFTextRun extends XDDFTextRun implements TextRun, HighlightColorS
     public PaintStyle getFontColor() {
         XSLFShape shape = getParagraph().getParentShape();
         final boolean hasPlaceholder = shape.getPlaceholder() != null;
-        return fetchCharacterProperty((props, val) -> fetchFontColor(props, val, shape, hasPlaceholder));
+        return findDefinedProperty(
+                props -> fetchFontColor(props, shape, hasPlaceholder) != null,
+                props -> fetchFontColor(props, shape, hasPlaceholder))
+            .orElse(null);
     }
 
-    private static void fetchFontColor(CTTextCharacterProperties props, Consumer<PaintStyle> val, XSLFShape shape, boolean hasPlaceholder) {
-        if (props == null) {
-            return;
-        }
-
+    private static PaintStyle fetchFontColor(CTTextCharacterProperties props, XSLFShape shape, boolean hasPlaceholder) {
         XDDFShapeStyle style = shape.getDrawingSpStyle();
         CTSchemeColor phClr = null;
         if (style != null && style.getFontReference() != null) {
@@ -118,11 +114,7 @@ public class XSLFTextRun extends XDDFTextRun implements TextRun, HighlightColorS
         XSLFSheet sheet = shape.getSheet();
         PackagePart pp = sheet.getPackagePart();
         XSLFTheme theme = sheet.getTheme();
-        PaintStyle ps = shape.selectPaint(fill, phClr, pp, theme, hasPlaceholder);
-
-        if (ps != null)  {
-            val.accept(ps);
-        }
+        return shape.selectPaint(fill, phClr, pp, theme, hasPlaceholder);
     }
 
 
@@ -139,30 +131,22 @@ public class XSLFTextRun extends XDDFTextRun implements TextRun, HighlightColorS
     @Override
     public PaintStyle getHighlightColor() {
         XSLFShape shape = getParagraph().getParentShape();
-        final boolean hasPlaceholder = shape.getPlaceholder() != null;
-        return fetchCharacterProperty((props, highlightColor) -> fetchHighlightColor(props, highlightColor, shape, hasPlaceholder));
+        return findDefinedProperty(
+                props -> fetchHighlightColor(props, shape) != null,
+                props -> fetchHighlightColor(props, shape))
+            .orElse(null);
     }
 
-
-    private static void fetchHighlightColor(CTTextCharacterProperties props, Consumer<PaintStyle> highlightColor, XSLFShape shape, boolean hasPlaceholder) {
-        if (props == null) {
-            return;
-        }
-
+    private static PaintStyle fetchHighlightColor(CTTextCharacterProperties props, XSLFShape shape) {
         final var col = props.getHighlight();
         if (col == null) {
-            return;
+            return null;
         }
-
         XSLFSheet sheet = shape.getSheet();
         XSLFTheme theme = sheet.getTheme();
         XSLFColor xslfCol = new XSLFColor(col, theme, null, sheet);
         Color javaCol = xslfCol.getColor();
-        if (javaCol == null) {
-            return;
-        }
-
-        highlightColor.accept(DrawPaint.createSolidPaint(javaCol));
+        return javaCol == null ? null : DrawPaint.createSolidPaint(javaCol);
     }
 
     /**
@@ -211,12 +195,11 @@ public class XSLFTextRun extends XDDFTextRun implements TextRun, HighlightColorS
             }
         }
 
-        Double d = fetchCharacterProperty((props, val) -> {
-            if (props.isSetSz()) {
-                val.accept(props.getSz()*0.01);
-            }
-        });
-        return d == null ? null : d*scale;
+        Double d = findDefinedProperty(
+                CTTextCharacterProperties::isSetSz,
+                props -> props.getSz() * 0.01)
+            .orElse(null);
+        return d == null ? null : d * scale;
     }
 
     /**
@@ -228,12 +211,10 @@ public class XSLFTextRun extends XDDFTextRun implements TextRun, HighlightColorS
     @Override
     @SuppressWarnings("WeakerAccess")
     public Double getCharacterSpacing(){
-        Double d = fetchCharacterProperty((props, val) -> {
-            if (props.isSetSpc()) {
-                val.accept(Units.toPoints(POIXMLUnits.parseLength(props.xgetSpc())));
-            }
-        });
-        return d == null ? 0 : d;
+        return findDefinedProperty(
+                CTTextCharacterProperties::isSetSpc,
+                props -> Units.toPoints(POIXMLUnits.parseLength(props.xgetSpc())))
+            .orElse(0d);
     }
 
     /**
@@ -388,11 +369,6 @@ public class XSLFTextRun extends XDDFTextRun implements TextRun, HighlightColorS
         return new XSLFHyperlink(hl, getParagraph().getParentShape().getSheet());
     }
 
-    private <T> T fetchCharacterProperty(CharPropFetcher<T> fetcher){
-        final XSLFTextShape shape = getParagraph().getParentShape();
-        return new CharacterPropertyFetcher<>(this, fetcher).fetchProperty(shape);
-    }
-
     void copy(XSLFTextRun r){
         String srcFontFamily = r.getFontFamily();
         if(srcFontFamily != null && !srcFontFamily.equals(getFontFamily())){
@@ -545,12 +521,10 @@ public class XSLFTextRun extends XDDFTextRun implements TextRun, HighlightColorS
                 return getCTTextFont(getRPr(true), true);
             }
 
-            return fetchCharacterProperty((props, val) -> {
-                CTTextFont font = getCTTextFont(props, false);
-                if (font != null) {
-                    val.accept(font);
-                }
-            });
+            return findDefinedProperty(
+                    props -> getCTTextFont(props, false) != null,
+                    props -> getCTTextFont(props, false))
+                .orElse(null);
         }
 
         private CTTextFont getCTTextFont(CTTextCharacterProperties props, boolean create) {

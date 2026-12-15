@@ -29,6 +29,11 @@ import java.awt.Color;
 import java.io.IOException;
 import java.io.InputStream;
 
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
+import java.util.function.Predicate;
+
 import org.apache.poi.POIDataSamples;
 import org.apache.poi.xddf.usermodel.XDDFColor;
 import org.apache.poi.xddf.usermodel.XDDFLineProperties;
@@ -39,8 +44,11 @@ import org.apache.poi.xslf.usermodel.XSLFTextParagraph;
 import org.apache.poi.xslf.usermodel.XSLFTextShape;
 import org.junit.jupiter.api.Test;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTextBody;
+import org.openxmlformats.schemas.drawingml.x2006.main.CTTextCharacterProperties;
+import org.openxmlformats.schemas.drawingml.x2006.main.CTTextListStyle;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTextParagraph;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTextParagraphProperties;
+import org.openxmlformats.schemas.drawingml.x2006.main.STTextAlignType;
 
 class TestXDDFTextParagraph {
 
@@ -398,5 +406,125 @@ class TestXDDFTextParagraph {
             read.removeAdjustValue(0);
             assertEquals(1, bodyProps.getPresetTextShape().getAdjustValues().size());
         });
+    }
+
+    @Test
+    void testExactLevelAndDefaultFallbackInListStyle() {
+        CTTextBody body = CTTextBody.Factory.newInstance();
+        body.addNewBodyPr();
+        CTTextListStyle listStyle = body.addNewLstStyle();
+        CTTextParagraphProperties lvl2 = listStyle.addNewLvl2PPr();
+        lvl2.setAlgn(STTextAlignType.R);
+        lvl2.addNewDefRPr().setSz(2000);
+        CTTextParagraphProperties defPPr = listStyle.addNewDefPPr();
+        defPPr.setAlgn(STTextAlignType.CTR);
+        defPPr.addNewDefRPr().setSz(1200);
+
+        XDDFTextBody textBody = new XDDFTextBody(null, body);
+        XDDFTextParagraph para = textBody.addNewParagraph();
+        XDDFTextRun run = para.appendRegularRun("test");
+
+        // level 2 is defined directly
+        para.setIndentationLevel(2);
+        assertEquals(TextAlignment.RIGHT, para.getTextAlignment());
+        assertEquals(20.0, run.getFontSize(), 0);
+
+        // the levels are independent definitions, only the default paragraph
+        // properties are inherited
+        para.setIndentationLevel(5);
+        assertEquals(TextAlignment.CENTER, para.getTextAlignment());
+        assertEquals(12.0, run.getFontSize(), 0);
+    }
+
+    @Test
+    void testLowerLevelDoesNotShadowParentContainer() {
+        TextContainer parent = createParentContainer();
+        CTTextBody body = CTTextBody.Factory.newInstance();
+        body.addNewBodyPr();
+        body.addNewLstStyle().addNewLvl1PPr().setAlgn(STTextAlignType.CTR);
+
+        XDDFTextBody textBody = new XDDFTextBody(parent, body);
+        XDDFTextParagraph para = textBody.addNewParagraph();
+        para.setIndentationLevel(4);
+
+        // lvl1 doesn't leak into level 4, the parent container is asked instead
+        assertEquals(TextAlignment.JUSTIFIED, para.getTextAlignment());
+    }
+
+    @Test
+    void testDefaultParagraphPropertiesBeforeParentContainer() {
+        TextContainer parent = createParentContainer();
+        CTTextBody body = CTTextBody.Factory.newInstance();
+        body.addNewBodyPr();
+        body.addNewLstStyle().addNewDefPPr().setAlgn(STTextAlignType.CTR);
+
+        XDDFTextBody textBody = new XDDFTextBody(parent, body);
+        XDDFTextParagraph para = textBody.addNewParagraph();
+        para.setIndentationLevel(4);
+
+        // the default paragraph properties are nearer than the parent container
+        assertEquals(TextAlignment.CENTER, para.getTextAlignment());
+    }
+
+    private static TextContainer createParentContainer() {
+        return new TextContainer() {
+            @Override
+            public <R> Optional<R> findDefinedParagraphProperty(Predicate<CTTextParagraphProperties> isSet,
+                    Function<CTTextParagraphProperties, R> getter, int level) {
+                CTTextParagraphProperties props = CTTextParagraphProperties.Factory.newInstance();
+                props.setAlgn(STTextAlignType.JUST);
+                return isSet.test(props) ? Optional.ofNullable(getter.apply(props)) : Optional.empty();
+            }
+
+            @Override
+            public <R> Optional<R> findDefinedRunProperty(Predicate<CTTextCharacterProperties> isSet,
+                    Function<CTTextCharacterProperties, R> getter, int level) {
+                return Optional.empty();
+            }
+        };
+    }
+
+    @Test
+    void testDefaultParagraphFallbackInListStyle() {
+        CTTextBody body = CTTextBody.Factory.newInstance();
+        body.addNewBodyPr();
+        CTTextListStyle listStyle = body.addNewLstStyle();
+        listStyle.addNewDefPPr().setAlgn(STTextAlignType.CTR);
+
+        XDDFTextBody textBody = new XDDFTextBody(null, body);
+        XDDFTextParagraph para = textBody.addNewParagraph();
+        para.setIndentationLevel(9);
+
+        assertEquals(TextAlignment.CENTER, para.getTextAlignment());
+    }
+
+    @Test
+    void testParentContainerReceivesLevel() {
+        AtomicInteger levelSeen = new AtomicInteger();
+        TextContainer parent = new TextContainer() {
+            @Override
+            public <R> Optional<R> findDefinedParagraphProperty(Predicate<CTTextParagraphProperties> isSet,
+                    Function<CTTextParagraphProperties, R> getter, int level) {
+                levelSeen.set(level);
+                CTTextParagraphProperties props = CTTextParagraphProperties.Factory.newInstance();
+                props.setAlgn(STTextAlignType.JUST);
+                return isSet.test(props) ? Optional.ofNullable(getter.apply(props)) : Optional.empty();
+            }
+
+            @Override
+            public <R> Optional<R> findDefinedRunProperty(Predicate<CTTextCharacterProperties> isSet,
+                    Function<CTTextCharacterProperties, R> getter, int level) {
+                return Optional.empty();
+            }
+        };
+
+        CTTextBody body = CTTextBody.Factory.newInstance();
+        body.addNewBodyPr();
+        XDDFTextBody textBody = new XDDFTextBody(parent, body);
+        XDDFTextParagraph para = textBody.addNewParagraph();
+        para.setIndentationLevel(4);
+
+        assertEquals(TextAlignment.JUSTIFIED, para.getTextAlignment());
+        assertEquals(4, levelSeen.get());
     }
 }

@@ -858,7 +858,8 @@ public class XDDFTextRun {
         return create ? getOrCreateProps() : getOwnProperties();
     }
 
-    private <R> Optional<R> findDefinedProperty(Predicate<CTTextCharacterProperties> isSet, Function<CTTextCharacterProperties, R> getter) {
+    @Internal
+    protected <R> Optional<R> findDefinedProperty(Predicate<CTTextCharacterProperties> isSet, Function<CTTextCharacterProperties, R> getter) {
         CTTextCharacterProperties props = getProperties();
         if (props != null && isSet.test(props)) {
             return Optional.ofNullable(getter.apply(props));

@@ -953,40 +953,92 @@ public class XDDFTextBody {
     @Internal
     protected <R> Optional<R> findDefinedParagraphProperty(Predicate<CTTextParagraphProperties> isSet,
         Function<CTTextParagraphProperties, R> getter, int level) {
-        if (_body.isSetLstStyle() && level >= 0) {
-            CTTextListStyle list = _body.getLstStyle();
-            CTTextParagraphProperties props = level == 0 ? list.getDefPPr() : retrieveProperties(list, level);
-            if (props != null && isSet.test(props)) {
-                return Optional.of(getter.apply(props));
-            } else {
-                return findDefinedParagraphProperty(isSet, getter, level - 1);
-            }
-        } else if (_parent != null) {
-            return _parent.findDefinedParagraphProperty(isSet, getter);
-        } else {
-            return Optional.empty();
-        }
+        return findDefinedParagraphProperty(_body, _parent, isSet, getter, level);
     }
 
     @Internal
     protected <R> Optional<R> findDefinedRunProperty(Predicate<CTTextCharacterProperties> isSet,
         Function<CTTextCharacterProperties, R> getter, int level) {
-        if (_body.isSetLstStyle() && level >= 0) {
-            CTTextListStyle list = _body.getLstStyle();
-            CTTextParagraphProperties props = level == 0 ? list.getDefPPr() : retrieveProperties(list, level);
-            if (props != null && props.isSetDefRPr() && isSet.test(props.getDefRPr())) {
-                return Optional.of(getter.apply(props.getDefRPr()));
-            } else {
-                return findDefinedRunProperty(isSet, getter, level - 1);
-            }
-        } else if (_parent != null) {
-            return _parent.findDefinedRunProperty(isSet, getter);
-        } else {
-            return Optional.empty();
-        }
+        return findDefinedRunProperty(_body, _parent, isSet, getter, level);
     }
 
-    private CTTextParagraphProperties retrieveProperties(CTTextListStyle list, int level) {
+    /**
+     * Searches the list style of the given text body for a paragraph property,
+     * starting at the given level and falling back to the default paragraph
+     * properties. The levels are independent definitions and are not inherited
+     * from each other. Note that the master text styles intentionally walk
+     * down the levels, but this is handled by the container, not here.
+     *
+     * @param body the text body to search
+     * @param parent the container to ask if the property isn't defined in the list style
+     * @param isSet tests if the property is defined
+     * @param getter reads the property
+     * @param level the 1-based paragraph level
+     * @return the property value, or empty if it isn't defined
+     */
+    @Internal
+    public static <R> Optional<R> findDefinedParagraphProperty(CTTextBody body, TextContainer parent,
+        Predicate<CTTextParagraphProperties> isSet, Function<CTTextParagraphProperties, R> getter, int level) {
+        if (body.isSetLstStyle() && level >= 0) {
+            CTTextListStyle list = body.getLstStyle();
+            int lvl = Math.min(level, 9);
+            CTTextParagraphProperties props = getLevelProperties(list, lvl);
+            if (props != null && isSet.test(props)) {
+                return Optional.ofNullable(getter.apply(props));
+            }
+            if (lvl > 0) {
+                props = list.getDefPPr();
+                if (props != null && isSet.test(props)) {
+                    return Optional.ofNullable(getter.apply(props));
+                }
+            }
+        }
+        return parent == null
+            ? Optional.empty()
+            : parent.findDefinedParagraphProperty(isSet, getter, level);
+    }
+
+    /**
+     * Searches the list style of the given text body for a run property,
+     * starting at the given level and falling back to the default paragraph
+     * properties. The levels are independent definitions and are not inherited
+     * from each other. Note that the master text styles intentionally walk
+     * down the levels, but this is handled by the container, not here.
+     *
+     * @param body the text body to search
+     * @param parent the container to ask if the property isn't defined in the list style
+     * @param isSet tests if the property is defined
+     * @param getter reads the property
+     * @param level the 1-based paragraph level
+     * @return the property value, or empty if it isn't defined
+     */
+    @Internal
+    public static <R> Optional<R> findDefinedRunProperty(CTTextBody body, TextContainer parent,
+        Predicate<CTTextCharacterProperties> isSet, Function<CTTextCharacterProperties, R> getter, int level) {
+        if (body.isSetLstStyle() && level >= 0) {
+            CTTextListStyle list = body.getLstStyle();
+            int lvl = Math.min(level, 9);
+            CTTextParagraphProperties props = getLevelProperties(list, lvl);
+            if (props != null && props.isSetDefRPr() && isSet.test(props.getDefRPr())) {
+                return Optional.ofNullable(getter.apply(props.getDefRPr()));
+            }
+            if (lvl > 0) {
+                props = list.getDefPPr();
+                if (props != null && props.isSetDefRPr() && isSet.test(props.getDefRPr())) {
+                    return Optional.ofNullable(getter.apply(props.getDefRPr()));
+                }
+            }
+        }
+        return parent == null
+            ? Optional.empty()
+            : parent.findDefinedRunProperty(isSet, getter, level);
+    }
+
+    private static CTTextParagraphProperties getLevelProperties(CTTextListStyle list, int level) {
+        return level == 0 ? list.getDefPPr() : retrieveProperties(list, level);
+    }
+
+    private static CTTextParagraphProperties retrieveProperties(CTTextListStyle list, int level) {
         switch (level) {
         case 1:
             if (list.isSetLvl1PPr()) {

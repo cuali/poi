@@ -32,9 +32,16 @@ import org.openxmlformats.schemas.drawingml.x2006.main.CTTextParagraphProperties
 @Beta
 public class XDDFLegendEntry implements TextContainer {
     private CTLegendEntry entry;
+    private final XDDFChartLegend parent;
 
     @Internal
     protected XDDFLegendEntry(CTLegendEntry entry) {
+        this(null, entry);
+    }
+
+    @Internal
+    protected XDDFLegendEntry(XDDFChartLegend parent, CTLegendEntry entry) {
+        this.parent = parent;
         this.entry = entry;
         if (entry.getIdx() == null) {
             entry.addNewIdx().setVal(0);
@@ -115,14 +122,16 @@ public class XDDFLegendEntry implements TextContainer {
     @Override
     public <R> Optional<R> findDefinedParagraphProperty(
             Predicate<CTTextParagraphProperties> isSet,
-            Function<CTTextParagraphProperties, R> getter) {
-        return Optional.empty(); // legend entry has no (indirect) paragraph properties
+            Function<CTTextParagraphProperties, R> getter, int level) {
+        return parent == null ? Optional.empty()
+            : parent.findDefinedParagraphProperty(isSet, getter, level);
     }
 
     @Override
     public <R> Optional<R> findDefinedRunProperty(
             Predicate<CTTextCharacterProperties> isSet,
-            Function<CTTextCharacterProperties, R> getter) {
-        return Optional.empty(); // legend entry has no (indirect) paragraph properties
+            Function<CTTextCharacterProperties, R> getter, int level) {
+        return parent == null ? Optional.empty()
+            : parent.findDefinedRunProperty(isSet, getter, level);
     }
 }

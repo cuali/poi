@@ -244,7 +244,9 @@ public abstract class XDDFColor {
 
     /**
      * Resolves the colour to an AWT colour, applying the colour space
-     * conversions of the DrawingML colour variants.
+     * conversions of the DrawingML colour variants. The DrawingML colour
+     * transforms (alpha, tint, shade, hue, saturation, luminance) are not
+     * applied, they are handled by the renderers.
      *
      * @param schemeResolver resolves a scheme colour to its theme colour,
      *     may be null if no scheme colours are expected
@@ -252,7 +254,7 @@ public abstract class XDDFColor {
      */
     public Color getAWTColor(Function<SchemeColor, XDDFColor> schemeResolver) {
         if (this instanceof XDDFColorRgbBinary rgb) {
-            return rgb.toAWTColor();
+            return rgb.toAWTColorBase();
         } else if (this instanceof XDDFColorRgbPercent scrgb) {
             return scrgb.toAWTColor();
         } else if (this instanceof XDDFColorHsl hsl) {
