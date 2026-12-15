@@ -21,7 +21,9 @@ import static org.apache.poi.xssf.usermodel.XSSFRelation.NS_DRAWINGML;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
+import java.awt.Color;
 import java.io.IOException;
 
 import org.apache.poi.xslf.usermodel.XMLSlideShow;
@@ -100,6 +102,25 @@ class TestXDDFColor {
     }
 
     @Test
+    void testSystemDefinedLastColor() {
+        XDDFColorSystemDefined color = (XDDFColorSystemDefined) XDDFColor.from(SystemColor.WINDOW);
+
+        assertEquals(Color.WHITE, color.toAWTColor());
+        color.setLastColor(new byte[]{1, 2, 3});
+        assertEquals(new Color(1, 2, 3), color.toAWTColor());
+        // a malformed last color falls back to the preset of the system color
+        color.setLastColor(new byte[0]);
+        assertEquals(Color.WHITE, color.toAWTColor());
+        color.setLastColor(new byte[]{1});
+        assertEquals(Color.WHITE, color.toAWTColor());
+        color.setLastColor(new byte[]{1, 2});
+        assertEquals(Color.WHITE, color.toAWTColor());
+        // longer values are read as the leading RGB value
+        color.setLastColor(new byte[]{9, 8, 7, 6});
+        assertEquals(new Color(9, 8, 7), color.toAWTColor());
+    }
+
+    @Test
     void testRgbBinary() {
         CTColor xml = CTColor.Factory.newInstance();
         CTSRgbColor color = xml.addNewSrgbClr();
@@ -112,6 +133,32 @@ class TestXDDFColor {
         XDDFColor built = XDDFColor.from(bs);
         assertEquals(expected, built.getXmlObject().toString());
         assertEquals("FFFFFF", ((XDDFColorRgbBinary)built).toRGBHex());
+    }
+
+    @Test
+    void testRgbBinaryColorTransforms() {
+        CTSRgbColor xml = CTSRgbColor.Factory.newInstance();
+        xml.setVal(new byte[]{(byte) 0xFF, 0, 0});
+        xml.addNewAlpha().setVal(50_000);
+        XDDFColorRgbBinary color = new XDDFColorRgbBinary(xml);
+
+        // the base colour ignores the alpha transform ...
+        assertEquals(new Color(0xFF, 0, 0), color.toAWTColorBase());
+        // ... which is applied by toAWTColor
+        assertEquals(new Color(0xFF, 0, 0, 128), color.toAWTColor());
+        // the generic accessor returns the untransformed colour,
+        // because the renderers apply the transforms themselves
+        XDDFColor choice = XDDFColor.forColorChoice(xml);
+        assertNotNull(choice);
+        assertEquals(new Color(0xFF, 0, 0), choice.getAWTColor());
+
+        // malformed values must not throw
+        CTSRgbColor shortXml = CTSRgbColor.Factory.newInstance();
+        shortXml.setVal(new byte[]{1, 2});
+        assertNull(new XDDFColorRgbBinary(shortXml).toAWTColorBase());
+        CTSRgbColor longXml = CTSRgbColor.Factory.newInstance();
+        longXml.setVal(new byte[]{9, 8, 7, 6, 5});
+        assertEquals(new Color(9, 8, 7), new XDDFColorRgbBinary(longXml).toAWTColorBase());
     }
 
     @Test

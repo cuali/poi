@@ -19,6 +19,8 @@ package org.apache.poi.xddf.usermodel;
 
 import java.util.HashMap;
 
+import org.apache.poi.util.Internal;
+
 import org.openxmlformats.schemas.drawingml.x2006.main.STCompoundLine;
 
 public enum CompoundLine {
@@ -43,5 +45,13 @@ public enum CompoundLine {
 
     static CompoundLine valueOf(STCompoundLine.Enum LineEndWidth) {
         return reverse.get(LineEndWidth);
+    }
+
+    /**
+     * @since 6.1.0
+     */
+    @Internal
+    public STCompoundLine.Enum toOoxml() {
+        return underlying;
     }
 }

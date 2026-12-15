@@ -100,8 +100,9 @@ public final class XSSFPicture extends XSSFShape implements Picture {
             //should be original picture width and height expressed in EMUs
             t2d.setExtension(new XDDFPositiveSize2D(0, 0));
             t2d.setOffset(new XDDFPoint2D(0, 0));
-            props.getOrCreatePresetGeometry2D().setGeometry(PresetGeometry.RECTANGLE);
-            spPr.getPrstGeom().addNewAvLst();
+            var prstGeom = props.getOrCreatePresetGeometry2D();
+            prstGeom.setGeometry(PresetGeometry.RECTANGLE);
+            prstGeom.addAdjustmentList();
 
             prototype = pic;
         }
@@ -215,9 +216,13 @@ public final class XSSFPicture extends XSSFShape implements Picture {
     @Override
     public XSSFClientAnchor getPreferredSize(double scaleX, double scaleY){
         Dimension dim = ImageUtils.setPreferredSize(this, scaleX, scaleY);
-        var size2d =  ctPicture.getSpPr().getXfrm().getExt();
-        size2d.setCx(MathUtil.safeDoubleToInt(dim.getWidth()));
-        size2d.setCy(MathUtil.safeDoubleToInt(dim.getHeight()));
+        XDDFShapeProperties props = getDrawingShapeProperties();
+        if (props != null) {
+            props.getOrCreateTransform2D().setExtension(
+                new XDDFPositiveSize2D(
+                    MathUtil.safeDoubleToInt(dim.getWidth()),
+                    MathUtil.safeDoubleToInt(dim.getHeight())));
+        }
         return getClientAnchor();
     }
 

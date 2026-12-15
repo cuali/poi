@@ -39,7 +39,6 @@ import org.apache.poi.util.Units;
 import org.apache.poi.xddf.usermodel.XDDFColor;
 import org.apache.poi.xddf.usermodel.XDDFFillProperties;
 import org.apache.poi.xddf.usermodel.XDDFLineProperties;
-import org.apache.poi.xddf.usermodel.XDDFPositiveFixedPercentage;
 import org.apache.poi.xddf.usermodel.XDDFSolidFillProperties;
 import org.apache.xmlbeans.XmlObject;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTRegularTextRun;
@@ -196,6 +195,23 @@ public class XDDFTextRun {
 
     public boolean isField() {
         return _tf != null;
+    }
+
+    /**
+     * @return the id of this text field, or null if this is not a field
+     * @since 6.1.0
+     */
+    public String getFieldId() {
+        return isField() ? _tf.getId() : null;
+    }
+
+    /**
+     * @return the raw type attribute of this text field (e.g. "slidenum",
+     *     "datetime" or "datetimeFigureOut"), or null if this is not a field
+     * @since 6.1.0
+     */
+    public String getRawFieldType() {
+        return isField() ? _tf.getType() : null;
     }
 
     public boolean isRegularRun() {
@@ -437,6 +453,20 @@ public class XDDFTextRun {
     }
 
     /**
+     * @return the baseline offset in percent (positive for superscript, negative for subscript),
+     *         or null if unset
+     * @since 6.1.0
+     */
+    public Double getBaseline() {
+        return findDefinedProperty(
+                CTTextCharacterProperties::isSetBaseline,
+                CTTextCharacterProperties::xgetBaseline)
+            .map(POIXMLUnits::parsePercent)
+            .map(baseline -> baseline / 1000.0)
+            .orElse(null);
+    }
+
+    /**
      *  Set the baseline for both the superscript and subscript fonts.
      *  <p>
      *     The size is specified using a percentage.
@@ -482,6 +512,15 @@ public class XDDFTextRun {
 
     public void setFillProperties(XDDFFillProperties properties) {
         getOrCreateProperties().setFillProperties(properties);
+    }
+
+    /**
+     * @return the fill properties of this run, or null if no fill is set
+     * @since 6.1.0
+     */
+    public XDDFFillProperties getFillProperties() {
+        CTTextCharacterProperties rPr = getProperties();
+        return rPr == null ? null : new XDDFRunProperties(rPr).getFillProperties();
     }
 
     /**
@@ -822,7 +861,11 @@ public class XDDFTextRun {
         return create ? getOrCreateProps() : getOwnProperties();
     }
 
-    private <R> Optional<R> findDefinedProperty(Predicate<CTTextCharacterProperties> isSet, Function<CTTextCharacterProperties, R> getter) {
+    /**
+     * @since 6.1.0
+     */
+    @Internal
+    protected <R> Optional<R> findDefinedProperty(Predicate<CTTextCharacterProperties> isSet, Function<CTTextCharacterProperties, R> getter) {
         CTTextCharacterProperties props = getProperties();
         if (props != null && isSet.test(props)) {
             return Optional.ofNullable(getter.apply(props));
@@ -861,6 +904,18 @@ public class XDDFTextRun {
         } else {
             return null;
         }
+    }
+
+    /**
+     * Returns the character properties of this run, without inheriting, as XDDF holder.
+     *
+     * @return the run's own character properties or {@code null} if not set
+     * @since 6.1.0
+     */
+    @Internal
+    public XDDFRunProperties getOwnRunProperties() {
+        CTTextCharacterProperties props = getOwnProperties();
+        return props == null ? null : new XDDFRunProperties(props);
     }
 
     /**
@@ -919,14 +974,7 @@ public class XDDFTextRun {
         if (color == null) {
             return;
         }
-        XDDFSolidFillProperties props = new XDDFSolidFillProperties(
-            XDDFColor.from(new byte[]{(byte) color.getRed(), (byte) color.getGreen(), (byte) color.getBlue()}));
-        if (color.getAlpha() < 255) {
-            // keep the opacity, DrawingML stores the alpha as a fraction between 0 and 1
-            XDDFPositiveFixedPercentage.of(props.getXmlObject().getSrgbClr().addNewAlpha())
-                .setValue(color.getAlpha() / 255.0d);
-        }
-        setFillProperties(props);
+        setFillProperties(new XDDFSolidFillProperties(XDDFColor.from(color)));
     }
 
     /**

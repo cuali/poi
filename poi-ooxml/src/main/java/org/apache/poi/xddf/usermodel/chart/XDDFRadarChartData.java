@@ -76,6 +76,15 @@ public class XDDFRadarChartData extends XDDFChartData {
         }
     }
 
+    /**
+     * @return the chart level data labels, creating them if necessary
+     * @since 6.1.0
+     */
+    public XDDFDataLabels getOrCreateDataLabels() {
+        return XDDFDataLabels.getOrCreate(chart.isSetDLbls(), chart::getDLbls, chart::addNewDLbls, parent);
+    }
+
+
     public RadarStyle getStyle() {
         return RadarStyle.valueOf(chart.getRadarStyle().getVal());
     }
@@ -123,6 +132,39 @@ public class XDDFRadarChartData extends XDDFChartData {
             return series;
         }
 
+        /**
+         * @return the extension list of this series, or null if none is set
+         * @since 6.1.0
+         */
+        public XDDFChartExtensionList getExtensionList() {
+            return getExtLst(series.isSetExtLst(), series::getExtLst);
+        }
+
+        /**
+         * @return the extension list of this series, creating it if necessary
+         * @since 6.1.0
+         */
+        public XDDFChartExtensionList getOrCreateExtensionList() {
+            return getOrCreateExtLst(series.isSetExtLst(), series::getExtLst, series::addNewExtLst);
+        }
+
+        /**
+         * @param list the new extension list, or null to remove it
+         * @since 6.1.0
+         */
+        public void setExtensionList(XDDFChartExtensionList list) {
+            setExtLst(list, series.isSetExtLst(), series::getExtLst, series::addNewExtLst, series::unsetExtLst);
+        }
+
+        /**
+         * Removes the extension list from this series.
+         *
+         * @since 6.1.0
+         */
+        public void removeExtensionList() {
+            removeExtLst(series.isSetExtLst(), series::unsetExtLst);
+        }
+
         @Override
         protected CTSerTx getSeriesText() {
             if (series.isSetTx()) {
@@ -131,41 +173,26 @@ public class XDDFRadarChartData extends XDDFChartData {
                 return series.addNewTx();
             }
         }
-
         @Override
         public void setShowLeaderLines(boolean showLeaderLines) {
-            if (!series.isSetDLbls()) {
-                series.addNewDLbls();
-            }
-            if (series.getDLbls().isSetShowLeaderLines()) {
-                series.getDLbls().getShowLeaderLines().setVal(showLeaderLines);
-            } else {
-                series.getDLbls().addNewShowLeaderLines().setVal(showLeaderLines);
-            }
+            getOrCreateDataLabels().setShowLeaderLines(showLeaderLines);
+        }
+
+        /**
+         * @return the data labels of this series, creating them if necessary
+         */
+        public XDDFDataLabels getOrCreateDataLabels() {
+            return XDDFDataLabels.getOrCreate(series.isSetDLbls(), series::getDLbls, series::addNewDLbls, XDDFRadarChartData.this.parent);
         }
 
         @Override
         public XDDFShapeProperties getShapeProperties() {
-            if (series.isSetSpPr()) {
-                return new XDDFShapeProperties(series.getSpPr());
-            } else {
-                return null;
-            }
+            return getSpPr(series.isSetSpPr(), series::getSpPr);
         }
 
         @Override
         public void setShapeProperties(XDDFShapeProperties properties) {
-            if (properties == null) {
-                if (series.isSetSpPr()) {
-                    series.unsetSpPr();
-                }
-            } else {
-                if (series.isSetSpPr()) {
-                    series.setSpPr(properties.getXmlObject());
-                } else {
-                    series.addNewSpPr().set(properties.getXmlObject());
-                }
-            }
+            setSpPr(properties, series.isSetSpPr(), series::getSpPr, series::addNewSpPr, series::unsetSpPr);
         }
 
         @Override

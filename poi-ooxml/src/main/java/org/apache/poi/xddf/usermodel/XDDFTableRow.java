@@ -19,6 +19,7 @@ package org.apache.poi.xddf.usermodel;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Iterator;
 import java.util.List;
 
 import org.apache.poi.ooxml.util.POIXMLUnits;
@@ -32,7 +33,7 @@ import org.openxmlformats.schemas.drawingml.x2006.main.CTTableRow;
  * @since 6.1.0
  */
 @Beta
-public class XDDFTableRow {
+public class XDDFTableRow implements Iterable<XDDFTableCell> {
     private final CTTableRow row;
 
     @Internal
@@ -51,10 +52,10 @@ public class XDDFTableRow {
     }
 
     /**
-     * @return the row height in EMUs
+     * @return the row height in EMUs, or 0 if unset
      */
     public long getHeight() {
-        return POIXMLUnits.parseLength(row.xgetH());
+        return row.xgetH() == null ? 0L : POIXMLUnits.parseLength(row.xgetH());
     }
 
     /**
@@ -66,6 +67,11 @@ public class XDDFTableRow {
 
     public int getCellCount() {
         return row.sizeOfTcArray();
+    }
+
+    @Override
+    public Iterator<XDDFTableCell> iterator() {
+        return getCells().iterator();
     }
 
     public List<XDDFTableCell> getCells() {
@@ -91,5 +97,54 @@ public class XDDFTableRow {
 
     public void removeCell(int idx) {
         row.removeTc(idx);
+    }
+
+    /**
+     * Merges the cells in the given range. The first cell gets the column span,
+     * the other cells are marked as merged.
+     *
+     * @param firstCol the first column index (0-based, inclusive)
+     * @param lastCol the last column index (0-based, inclusive)
+     * @since 6.1.0
+     */
+    public void mergeCells(int firstCol, int lastCol) {
+        if (firstCol >= lastCol) {
+            throw new IllegalArgumentException(
+                "Cannot merge, first column >= last column : " + firstCol + " >= " + lastCol);
+        }
+        final int colSpan = lastCol - firstCol + 1;
+        getCell(firstCol).setGridSpan(colSpan);
+        for (int colIdx = firstCol + 1; colIdx <= lastCol; colIdx++) {
+            getCell(colIdx).setHMerge(true);
+        }
+    }
+
+    /**
+     * @since 6.1.0
+     */
+    public XDDFExtensionList getExtensionList() {
+        return XDDFExtensionListSupport.get(row.isSetExtLst(), row::getExtLst);
+    }
+
+    /**
+     * @since 6.1.0
+     */
+    public XDDFExtensionList getOrCreateExtensionList() {
+        return XDDFExtensionListSupport.getOrCreate(row.isSetExtLst(), row::getExtLst, row::addNewExtLst);
+    }
+
+    /**
+     * @since 6.1.0
+     */
+    public void setExtensionList(XDDFExtensionList list) {
+        XDDFExtensionListSupport.set(list, row.isSetExtLst(), row::getExtLst, row::addNewExtLst,
+            row::unsetExtLst);
+    }
+
+    /**
+     * @since 6.1.0
+     */
+    public void removeExtensionList() {
+        XDDFExtensionListSupport.remove(row.isSetExtLst(), row::unsetExtLst);
     }
 }

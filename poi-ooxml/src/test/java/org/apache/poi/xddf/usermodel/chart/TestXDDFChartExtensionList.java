@@ -17,9 +17,17 @@
 package org.apache.poi.xddf.usermodel.chart;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import javax.xml.namespace.QName;
+
+import org.apache.xmlbeans.XmlObject;
 import org.junit.jupiter.api.Test;
+import com.microsoft.schemas.office.drawing.x2012.chart.CTSeriesDataLabelsRange;
+import com.microsoft.schemas.office.drawing.x2012.chart.DatalabelsRangeDocument;
 
 class TestXDDFChartExtensionList {
 
@@ -32,4 +40,52 @@ class TestXDDFChartExtensionList {
         XDDFChartExtensionList list2 = new XDDFChartExtensionList(list.getXmlObject());
         assertEquals(list.getXmlObject(), list2.getXmlObject());
     }
+
+    private static final QName DATALABELS_RANGE = new QName(
+        "http://schemas.microsoft.com/office/drawing/2012/chart", "datalabelsRange");
+
+    @Test
+    void findAndCreateExtensionContent() {
+        XDDFChartExtensionList list = new XDDFChartExtensionList();
+        assertTrue(list.findExtensionContent(DATALABELS_RANGE).isEmpty());
+        assertTrue(list.findExtension(DATALABELS_RANGE).isEmpty());
+
+        var prototype = DatalabelsRangeDocument.Factory.newInstance().addNewDatalabelsRange();
+        prototype.setF("Sheet1!$B$2:$B$5");
+        XmlObject content = list.getOrCreateExtensionContent(DATALABELS_RANGE, "http://example.com/ext", prototype);
+
+        assertTrue(content instanceof CTSeriesDataLabelsRange);
+        assertEquals("Sheet1!$B$2:$B$5", ((CTSeriesDataLabelsRange) content).getF());
+        assertTrue(list.findExtension(DATALABELS_RANGE).isPresent());
+        assertEquals(content, list.findExtensionContent(DATALABELS_RANGE).orElseThrow());
+        assertEquals(1, list.getExtensions().size());
+
+        // removing the content leaves the (now empty) extension in place
+        assertTrue(list.removeExtensionContent(DATALABELS_RANGE));
+        assertTrue(list.findExtensionContent(DATALABELS_RANGE).isEmpty());
+        assertEquals(1, list.getExtensions().size());
+        assertFalse(list.removeExtensionContent(DATALABELS_RANGE));
+
+        // removing the extension removes it from the list, the empty one is kept
+        list.getOrCreateExtensionContent(DATALABELS_RANGE, "http://example.com/ext", prototype);
+        assertEquals(2, list.getExtensions().size());
+        assertTrue(list.removeExtension(DATALABELS_RANGE));
+        assertEquals(1, list.getExtensions().size());
+        assertFalse(list.removeExtension(DATALABELS_RANGE));
+    }
+
+    @Test
+    void getOrCreateExtensionContentRequiresMatchingPrototype() {
+        XDDFChartExtensionList list = new XDDFChartExtensionList();
+        var prototype = DatalabelsRangeDocument.Factory.newInstance().addNewDatalabelsRange();
+
+        QName otherName = new QName("http://schemas.microsoft.com/office/drawing/2012/chart", "showDataLabelsRange");
+        assertThrows(IllegalStateException.class,
+            () -> list.getOrCreateExtensionContent(otherName, "http://example.com/ext", prototype));
+
+        // the prototype content was inserted under its real name
+        assertTrue(list.findExtensionContent(DATALABELS_RANGE).isPresent());
+        assertTrue(list.findExtensionContent(otherName).isEmpty());
+    }
+
 }

@@ -17,6 +17,7 @@
 
 package org.apache.poi.xddf.usermodel.chart;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -26,6 +27,7 @@ import org.apache.poi.util.Internal;
 import org.apache.poi.util.MathUtil;
 import org.apache.poi.xddf.usermodel.XDDFShapeProperties;
 import org.openxmlformats.schemas.drawingml.x2006.chart.*;
+import org.openxmlformats.schemas.drawingml.x2006.chart.CTChartLines;
 
 @Beta
 public class XDDFBarChartData extends XDDFChartData {
@@ -66,6 +68,33 @@ public class XDDFBarChartData extends XDDFChartData {
         chart.removeSer(n);
     }
 
+    /**
+     * @return the shape properties of the series lines, creating them if necessary
+     * @since 6.1.0
+     */
+    public XDDFShapeProperties getOrAddSeriesLines() {
+        CTChartLines lines = chart.sizeOfSerLinesArray() == 0
+            ? chart.addNewSerLines()
+            : chart.getSerLinesArray(0);
+        return getOrAddLinesProperties(lines);
+    }
+
+    /**
+     * @return the number of series lines elements
+     * @since 6.1.0
+     */
+    public int getSeriesLinesCount() {
+        return chart.sizeOfSerLinesArray();
+    }
+
+    /**
+     * @param index the index of the series lines to remove
+     * @since 6.1.0
+     */
+    public void removeSeriesLines(int index) {
+        chart.removeSerLines(index);
+    }
+
     @Override
     public void setVaryColors(Boolean varyColors) {
         if (varyColors == null) {
@@ -80,6 +109,15 @@ public class XDDFBarChartData extends XDDFChartData {
             }
         }
     }
+
+    /**
+     * @return the chart level data labels, creating them if necessary
+     * @since 6.1.0
+     */
+    public XDDFDataLabels getOrCreateDataLabels() {
+        return XDDFDataLabels.getOrCreate(chart.isSetDLbls(), chart::getDLbls, chart::addNewDLbls, parent);
+    }
+
 
     public BarDirection getBarDirection() {
         return BarDirection.valueOf(chart.getBarDir().getVal());
@@ -195,6 +233,39 @@ public class XDDFBarChartData extends XDDFChartData {
             return series;
         }
 
+        /**
+         * @return the extension list of this series, or null if none is set
+         * @since 6.1.0
+         */
+        public XDDFChartExtensionList getExtensionList() {
+            return getExtLst(series.isSetExtLst(), series::getExtLst);
+        }
+
+        /**
+         * @return the extension list of this series, creating it if necessary
+         * @since 6.1.0
+         */
+        public XDDFChartExtensionList getOrCreateExtensionList() {
+            return getOrCreateExtLst(series.isSetExtLst(), series::getExtLst, series::addNewExtLst);
+        }
+
+        /**
+         * @param list the new extension list, or null to remove it
+         * @since 6.1.0
+         */
+        public void setExtensionList(XDDFChartExtensionList list) {
+            setExtLst(list, series.isSetExtLst(), series::getExtLst, series::addNewExtLst, series::unsetExtLst);
+        }
+
+        /**
+         * Removes the extension list from this series.
+         *
+         * @since 6.1.0
+         */
+        public void removeExtensionList() {
+            removeExtLst(series.isSetExtLst(), series::unsetExtLst);
+        }
+
         @Override
         protected CTSerTx getSeriesText() {
             if (series.isSetTx()) {
@@ -212,7 +283,7 @@ public class XDDFBarChartData extends XDDFChartData {
         }
 
         /**
-         * @since 4.1.2
+         * @since 6.1.0
          */
         public XDDFErrorBars getErrorBars() {
                 if (series.isSetErrBars()) {
@@ -240,6 +311,79 @@ public class XDDFBarChartData extends XDDFChartData {
         }
 
         /**
+         * @return the number of error bar definitions (0 or 1)
+         * @since 6.1.0
+         */
+        public int getErrorBarsCount() {
+            return series.isSetErrBars() ? 1 : 0;
+        }
+
+        /**
+         * @param index must be 0
+         * @return the error bars
+         * @since 6.1.0
+         */
+        public XDDFErrorBars getErrorBars(int index) {
+            if (index != 0 || !series.isSetErrBars()) {
+                throw new IndexOutOfBoundsException("Only one error bar definition is supported");
+            }
+            return new XDDFErrorBars(series.getErrBars());
+        }
+
+        /**
+         * @return the error bars as a list of at most one element
+         * @since 6.1.0
+         */
+        public List<XDDFErrorBars> getErrorBarsList() {
+            return series.isSetErrBars()
+                ? Arrays.asList(new XDDFErrorBars(series.getErrBars()))
+                : Arrays.asList();
+        }
+
+        /**
+         * Adds error bars, replacing an existing definition because this chart
+         * type supports only one.
+         *
+         * @return the new error bars
+         * @since 6.1.0
+         */
+        public XDDFErrorBars addNewErrorBars() {
+            if (series.isSetErrBars()) {
+                series.unsetErrBars();
+            }
+            return new XDDFErrorBars(series.addNewErrBars());
+        }
+
+        /**
+         * @param index must be 0
+         * @since 6.1.0
+         */
+        public void removeErrorBars(int index) {
+            if (index != 0 || !series.isSetErrBars()) {
+                throw new IndexOutOfBoundsException("Only one error bar definition is supported");
+            }
+            series.unsetErrBars();
+        }
+
+        /**
+         * @return the picture options, or null if unset
+         * @since 6.1.0
+         */
+        public XDDFPictureOptions getPictureOptions() {
+            return XDDFPictureOptions.of(series.getPictureOptions());
+        }
+
+        /**
+         * @return the picture options, creating them if necessary
+         * @since 6.1.0
+         */
+        public XDDFPictureOptions getOrCreatePictureOptions() {
+            return XDDFPictureOptions.of(series.isSetPictureOptions()
+                ? series.getPictureOptions()
+                : series.addNewPictureOptions());
+        }
+
+        /**
          * @since 4.1.2
          */
         public boolean getInvertIfNegative() {
@@ -260,40 +404,74 @@ public class XDDFBarChartData extends XDDFChartData {
             }
         }
 
+        /**
+         * @return the 3D shape of the bars, or null if unset
+         * @since 6.1.0
+         */
+        public Shape getShape() {
+            return series.isSetShape() ? Shape.valueOf(series.getShape().getVal()) : null;
+        }
+
+        /**
+         * @param shape the 3D shape of the bars, or null to unset it
+         * @since 6.1.0
+         */
+        public void setShape(Shape shape) {
+            if (shape == null) {
+                if (series.isSetShape()) {
+                    series.unsetShape();
+                }
+            } else if (series.isSetShape()) {
+                series.getShape().setVal(shape.underlying);
+            } else {
+                series.addNewShape().setVal(shape.underlying);
+            }
+        }
+
         @Override
         public void setShowLeaderLines(boolean showLeaderLines) {
-            if (!series.isSetDLbls()) {
-                series.addNewDLbls();
-            }
-            if (series.getDLbls().isSetShowLeaderLines()) {
-                series.getDLbls().getShowLeaderLines().setVal(showLeaderLines);
-            } else {
-                series.getDLbls().addNewShowLeaderLines().setVal(showLeaderLines);
-            }
+            getOrCreateDataLabels().setShowLeaderLines(showLeaderLines);
+        }
+
+        /**
+         * @return the data labels of this series, creating them if necessary
+         */
+        public XDDFDataLabels getOrCreateDataLabels() {
+            return XDDFDataLabels.getOrCreate(series.isSetDLbls(), series::getDLbls, series::addNewDLbls, XDDFBarChartData.this.parent);
+        }
+
+        /**
+         * @return the trendlines of this series
+         * @since 6.1.0
+         */
+        public List<XDDFTrendline> getTrendlines() {
+            return XDDFTrendline.list(series.getTrendlineArray(), XDDFBarChartData.this.parent);
+        }
+
+        /**
+         * @return a new trendline added to this series
+         * @since 6.1.0
+         */
+        public XDDFTrendline addNewTrendline() {
+            return XDDFTrendline.of(series.addNewTrendline(), XDDFBarChartData.this.parent);
+        }
+
+        /**
+         * @param index the index of the trendline to remove
+         * @since 6.1.0
+         */
+        public void removeTrendline(int index) {
+            series.removeTrendline(index);
         }
 
         @Override
         public XDDFShapeProperties getShapeProperties() {
-            if (series.isSetSpPr()) {
-                return new XDDFShapeProperties(series.getSpPr());
-            } else {
-                return null;
-            }
+            return getSpPr(series.isSetSpPr(), series::getSpPr);
         }
 
         @Override
         public void setShapeProperties(XDDFShapeProperties properties) {
-            if (properties == null) {
-                if (series.isSetSpPr()) {
-                    series.unsetSpPr();
-                }
-            } else {
-                if (series.isSetSpPr()) {
-                    series.setSpPr(properties.getXmlObject());
-                } else {
-                    series.addNewSpPr().set(properties.getXmlObject());
-                }
-            }
+            setSpPr(properties, series.isSetSpPr(), series::getSpPr, series::addNewSpPr, series::unsetSpPr);
         }
 
         @Override

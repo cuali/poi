@@ -34,6 +34,9 @@ public class XDDFColorRgbBinary extends XDDFColor {
         this(CTSRgbColor.Factory.newInstance(), CTColor.Factory.newInstance());
         setValue(color);
         container.setSrgbClr(this.color);
+        // XmlBeans copies the element when it is attached, so operate on the
+        // stored copy from here on instead of the detached original
+        this.color = container.getSrgbClr();
     }
 
     @Internal
@@ -70,20 +73,34 @@ public class XDDFColorRgbBinary extends XDDFColor {
     }
 
     /**
+     * @return the colour as AWT colour without applying the DrawingML colour
+     *     transforms, or null if the value is not set
+     * @since 6.1.0
+     */
+    Color toAWTColorBase() {
+        return toAWTColorBase(getValue());
+    }
+
+    private static Color toAWTColorBase(byte[] rgb) {
+        if (rgb == null || rgb.length < 3) {
+            return null;
+        }
+        if (rgb.length == 4) {
+            // older POI versions wrote the alpha as leading byte of the value
+            return new Color(0xFF & rgb[1], 0xFF & rgb[2], 0xFF & rgb[3], 0xFF & rgb[0]);
+        }
+        return new Color(0xFF & rgb[0], 0xFF & rgb[1], 0xFF & rgb[2]);
+    }
+
+    /**
+     * @return the colour as AWT colour, applying the {@code a:alpha} colour
+     *     transforms
      * @since 6.1.0
      */
     public Color toAWTColor() {
         byte[] rgb = getValue();
-        if (rgb == null) {
-            return null;
-        }
-        final Color awtColor;
-        if (rgb.length == 3) {
-            awtColor = new Color(0xFF & rgb[0], 0xFF & rgb[1], 0xFF & rgb[2]);
-        } else {
-            return new Color(0xFF & rgb[1], 0xFF & rgb[2], 0xFF & rgb[3], 0xFF & rgb[0]);
-        }
-        if (color.sizeOfAlphaArray() == 0) {
+        Color awtColor = toAWTColorBase(rgb);
+        if (awtColor == null || rgb.length != 3 || color.sizeOfAlphaArray() == 0) {
             return awtColor;
         }
         // apply the alpha transforms, DrawingML stores them as a fraction between 0 and 1

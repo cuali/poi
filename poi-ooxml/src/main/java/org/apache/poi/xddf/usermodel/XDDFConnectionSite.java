@@ -21,6 +21,7 @@ package org.apache.poi.xddf.usermodel;
 
 import org.apache.poi.util.Beta;
 import org.apache.poi.util.Internal;
+import org.openxmlformats.schemas.drawingml.x2006.main.CTAdjPoint2D;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTConnectionSite;
 
 @Beta
@@ -35,5 +36,40 @@ public class XDDFConnectionSite {
     @Internal
     public CTConnectionSite getXmlObject() {
         return site;
+    }
+
+    /**
+     * @return the position of the connection site, or null if unset
+     * @since 6.1.0
+     */
+    public XDDFAdjustPoint2D getPosition() {
+        CTAdjPoint2D pos = site.getPos();
+        return pos == null ? null : new XDDFAdjustPoint2D(pos);
+    }
+
+    /**
+     * @return the position of the connection site, creating it if necessary
+     * @since 6.1.0
+     */
+    public XDDFAdjustPoint2D getOrCreatePosition() {
+        return new XDDFAdjustPoint2D(site.getPos() == null ? site.addNewPos() : site.getPos());
+    }
+
+    /**
+     * @return the angle of the connection site, or null if unset
+     * @since 6.1.0
+     */
+    public String getAngle() {
+        return site.xgetAng() == null ? null : site.xgetAng().getStringValue();
+    }
+
+    /**
+     * @param angle the angle of the connection site, a null value is ignored
+     * @since 6.1.0
+     */
+    public void setAngle(String angle) {
+        if (angle != null) {
+            site.setAng(angle);
+        }
     }
 }

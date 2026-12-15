@@ -25,6 +25,8 @@ import org.openxmlformats.schemas.drawingml.x2006.chart.CTBoolean;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTCatAx;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTChartLines;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTCrosses;
+import org.openxmlformats.schemas.drawingml.x2006.chart.CTExtensionList;
+import org.openxmlformats.schemas.drawingml.x2006.chart.CTDouble;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTNumFmt;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTPlotArea;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTScaling;
@@ -97,12 +99,20 @@ public class XDDFCategoryAxis extends XDDFChartAxis {
     /**
      * @since 4.0.1
      */
+    /**
+     * @return the title of the axis, or null if unset
+     * @since 6.1.0
+     */
+    public XDDFTitle getTitle() {
+        return ctCatAx.isSetTitle() ? new XDDFTitle(parent, ctCatAx.getTitle()) : null;
+    }
+
     @Override
     public void setTitle(String text) {
         if (!ctCatAx.isSetTitle()) {
             ctCatAx.addNewTitle();
         }
-        XDDFTitle title = new XDDFTitle(null, ctCatAx.getTitle());
+        XDDFTitle title = new XDDFTitle(parent, ctCatAx.getTitle());
         title.setOverlay(false);
         title.setText(text);
     }
@@ -181,6 +191,28 @@ public class XDDFCategoryAxis extends XDDFChartAxis {
     }
 
     @Override
+    protected CTDouble getCTCrossesAt(boolean create) {
+        if (ctCatAx.isSetCrossesAt()) {
+            return ctCatAx.getCrossesAt();
+        }
+        return create ? ctCatAx.addNewCrossesAt() : null;
+    }
+
+    @Override
+    protected void unsetCrossesAt() {
+        if (ctCatAx.isSetCrossesAt()) {
+            ctCatAx.unsetCrossesAt();
+        }
+    }
+
+    @Override
+    protected void unsetCrosses() {
+        if (ctCatAx.isSetCrosses()) {
+            ctCatAx.unsetCrosses();
+        }
+    }
+
+    @Override
     protected CTBoolean getDelete() {
         return ctCatAx.getDelete();
     }
@@ -201,11 +233,152 @@ public class XDDFCategoryAxis extends XDDFChartAxis {
     }
 
     public AxisLabelAlignment getLabelAlignment() {
-        return AxisLabelAlignment.valueOf(ctCatAx.getLblAlgn().getVal());
+        return ctCatAx.isSetLblAlgn()
+            ? AxisLabelAlignment.valueOf(ctCatAx.getLblAlgn().getVal())
+            : AxisLabelAlignment.CENTER;
     }
 
     public void setLabelAlignment(AxisLabelAlignment labelAlignment) {
-        ctCatAx.getLblAlgn().setVal(labelAlignment.underlying);
+        (ctCatAx.isSetLblAlgn() ? ctCatAx.getLblAlgn() : ctCatAx.addNewLblAlgn())
+            .setVal(labelAlignment.underlying);
+    }
+
+    /**
+     * @return whether the axis is automatically scaled, or null if unset
+     * @since 6.1.0
+     */
+    public Boolean getAuto() {
+        return ctCatAx.isSetAuto() ? ctCatAx.getAuto().getVal() : null;
+    }
+
+    /**
+     * @param auto whether the axis is automatically scaled, or null to unset
+     * @since 6.1.0
+     */
+    public void setAuto(Boolean auto) {
+        if (auto == null) {
+            if (ctCatAx.isSetAuto()) {
+                ctCatAx.unsetAuto();
+            }
+        } else {
+            (ctCatAx.isSetAuto() ? ctCatAx.getAuto() : ctCatAx.addNewAuto()).setVal(auto);
+        }
+    }
+
+    /**
+     * @return the label offset as percentage, or null if unset
+     * @since 6.1.0
+     */
+    public Integer getLabelOffset() {
+        if (!ctCatAx.isSetLblOffset() || ctCatAx.getLblOffset().xgetVal() == null) {
+            return null;
+        }
+        String value = ctCatAx.getLblOffset().xgetVal().getStringValue();
+        return Integer.valueOf(value.endsWith("%") ? value.substring(0, value.length() - 1) : value);
+    }
+
+    /**
+     * @param percent the label offset as percentage (0-1000), or null to unset
+     * @since 6.1.0
+     */
+    public void setLabelOffset(Integer percent) {
+        if (percent == null) {
+            if (ctCatAx.isSetLblOffset()) {
+                ctCatAx.unsetLblOffset();
+            }
+        } else if (percent < 0 || 1000 < percent) {
+            throw new IllegalArgumentException("Minimum inclusive: 0. Maximum inclusive: 1000.");
+        } else {
+            (ctCatAx.isSetLblOffset() ? ctCatAx.getLblOffset() : ctCatAx.addNewLblOffset())
+                .setVal(percent + "%");
+        }
+    }
+
+    /**
+     * @return the tick label skip, or null if unset
+     * @since 6.1.0
+     */
+    public Long getTickLabelSkip() {
+        return ctCatAx.isSetTickLblSkip() ? ctCatAx.getTickLblSkip().getVal() : null;
+    }
+
+    /**
+     * @param skip the tick label skip, or null to unset
+     * @since 6.1.0
+     */
+    public void setTickLabelSkip(Long skip) {
+        if (skip == null) {
+            if (ctCatAx.isSetTickLblSkip()) {
+                ctCatAx.unsetTickLblSkip();
+            }
+        } else {
+            (ctCatAx.isSetTickLblSkip() ? ctCatAx.getTickLblSkip() : ctCatAx.addNewTickLblSkip()).setVal(skip);
+        }
+    }
+
+    /**
+     * @return the tick mark skip, or null if unset
+     * @since 6.1.0
+     */
+    public Long getTickMarkSkip() {
+        return ctCatAx.isSetTickMarkSkip() ? ctCatAx.getTickMarkSkip().getVal() : null;
+    }
+
+    /**
+     * @param skip the tick mark skip, or null to unset
+     * @since 6.1.0
+     */
+    public void setTickMarkSkip(Long skip) {
+        if (skip == null) {
+            if (ctCatAx.isSetTickMarkSkip()) {
+                ctCatAx.unsetTickMarkSkip();
+            }
+        } else {
+            (ctCatAx.isSetTickMarkSkip() ? ctCatAx.getTickMarkSkip() : ctCatAx.addNewTickMarkSkip()).setVal(skip);
+        }
+    }
+
+    /**
+     * @return whether multi-level category labels are disabled, or null if unset
+     * @since 6.1.0
+     */
+    public Boolean getNoMultiLevelLabels() {
+        return ctCatAx.isSetNoMultiLvlLbl() ? ctCatAx.getNoMultiLvlLbl().getVal() : null;
+    }
+
+    /**
+     * @param value whether multi-level category labels are disabled, or null to unset
+     * @since 6.1.0
+     */
+    public void setNoMultiLevelLabels(Boolean value) {
+        if (value == null) {
+            if (ctCatAx.isSetNoMultiLvlLbl()) {
+                ctCatAx.unsetNoMultiLvlLbl();
+            }
+        } else {
+            (ctCatAx.isSetNoMultiLvlLbl() ? ctCatAx.getNoMultiLvlLbl() : ctCatAx.addNewNoMultiLvlLbl()).setVal(value);
+        }
+    }
+
+
+    @Override
+    protected CTUnsignedInt getCTCrossAx() {
+        return ctCatAx.getCrossAx();
+    }
+
+    @Override
+    protected CTExtensionList getCTExtLst(boolean create) {
+        if (ctCatAx.isSetExtLst()) {
+            return ctCatAx.getExtLst();
+        }
+        return create ? ctCatAx.addNewExtLst() : null;
+    }
+
+    @Override
+    protected void unsetExtLst() {
+        if (ctCatAx.isSetExtLst()) {
+            ctCatAx.unsetExtLst();
+        }
     }
 
     private void initializeAxis(CTPlotArea plotArea, AxisPosition position) {

@@ -48,6 +48,13 @@ public class XDDFTableStyle {
         return style == null ? null : new XDDFTableStyle(style);
     }
 
+    /**
+     * @since 6.1.0
+     */
+    public static XDDFTableStyle newInstance() {
+        return new XDDFTableStyle(CTTableStyle.Factory.newInstance());
+    }
+
     @Internal
     public CTTableStyle getXmlObject() {
         return style;
@@ -67,6 +74,60 @@ public class XDDFTableStyle {
 
     public void setStyleName(String styleName) {
         style.setStyleName(styleName);
+    }
+
+    /**
+     * @return the background style of the table, or null if none is set
+     * @since 6.1.0
+     */
+    public XDDFTableBackgroundStyle getBackgroundStyle() {
+        return XDDFTableBackgroundStyle.of(style.getTblBg());
+    }
+
+    /**
+     * @return the background style of the table, creating it if necessary
+     * @since 6.1.0
+     */
+    public XDDFTableBackgroundStyle getOrCreateBackgroundStyle() {
+        return XDDFTableBackgroundStyle.of(style.isSetTblBg() ? style.getTblBg() : style.addNewTblBg());
+    }
+
+    /**
+     * @since 6.1.0
+     */
+    public void unsetBackgroundStyle() {
+        if (style.isSetTblBg()) {
+            style.unsetTblBg();
+        }
+    }
+
+    /**
+     * @since 6.1.0
+     */
+    public XDDFExtensionList getExtensionList() {
+        return XDDFExtensionListSupport.get(style.isSetExtLst(), style::getExtLst);
+    }
+
+    /**
+     * @since 6.1.0
+     */
+    public XDDFExtensionList getOrCreateExtensionList() {
+        return XDDFExtensionListSupport.getOrCreate(style.isSetExtLst(), style::getExtLst, style::addNewExtLst);
+    }
+
+    /**
+     * @since 6.1.0
+     */
+    public void setExtensionList(XDDFExtensionList list) {
+        XDDFExtensionListSupport.set(list, style.isSetExtLst(), style::getExtLst, style::addNewExtLst,
+            style::unsetExtLst);
+    }
+
+    /**
+     * @since 6.1.0
+     */
+    public void removeExtensionList() {
+        XDDFExtensionListSupport.remove(style.isSetExtLst(), style::unsetExtLst);
     }
 
     /**
@@ -90,5 +151,51 @@ public class XDDFTableStyle {
             case wholeTbl -> style.getWholeTbl();
         };
         return XDDFTablePartStyle.of(partStyle);
+    }
+
+    /**
+     * @param part the table part to read or create
+     * @return the style of the given part, creating it if none is defined
+     * @since 6.1.0
+     */
+    public XDDFTablePartStyle getOrCreatePartStyle(TablePart part) {
+        CTTablePartStyle partStyle = switch (part) {
+            case band1H -> style.isSetBand1H() ? style.getBand1H() : style.addNewBand1H();
+            case band2H -> style.isSetBand2H() ? style.getBand2H() : style.addNewBand2H();
+            case band1V -> style.isSetBand1V() ? style.getBand1V() : style.addNewBand1V();
+            case band2V -> style.isSetBand2V() ? style.getBand2V() : style.addNewBand2V();
+            case firstCol -> style.isSetFirstCol() ? style.getFirstCol() : style.addNewFirstCol();
+            case lastCol -> style.isSetLastCol() ? style.getLastCol() : style.addNewLastCol();
+            case firstRow -> style.isSetFirstRow() ? style.getFirstRow() : style.addNewFirstRow();
+            case lastRow -> style.isSetLastRow() ? style.getLastRow() : style.addNewLastRow();
+            case seCell -> style.isSetSeCell() ? style.getSeCell() : style.addNewSeCell();
+            case swCell -> style.isSetSwCell() ? style.getSwCell() : style.addNewSwCell();
+            case neCell -> style.isSetNeCell() ? style.getNeCell() : style.addNewNeCell();
+            case nwCell -> style.isSetNwCell() ? style.getNwCell() : style.addNewNwCell();
+            case wholeTbl -> style.isSetWholeTbl() ? style.getWholeTbl() : style.addNewWholeTbl();
+        };
+        return XDDFTablePartStyle.of(partStyle);
+    }
+
+    /**
+     * @param part the table part to remove
+     * @since 6.1.0
+     */
+    public void unsetPartStyle(TablePart part) {
+        switch (part) {
+            case band1H -> { if (style.isSetBand1H()) style.unsetBand1H(); }
+            case band2H -> { if (style.isSetBand2H()) style.unsetBand2H(); }
+            case band1V -> { if (style.isSetBand1V()) style.unsetBand1V(); }
+            case band2V -> { if (style.isSetBand2V()) style.unsetBand2V(); }
+            case firstCol -> { if (style.isSetFirstCol()) style.unsetFirstCol(); }
+            case lastCol -> { if (style.isSetLastCol()) style.unsetLastCol(); }
+            case firstRow -> { if (style.isSetFirstRow()) style.unsetFirstRow(); }
+            case lastRow -> { if (style.isSetLastRow()) style.unsetLastRow(); }
+            case seCell -> { if (style.isSetSeCell()) style.unsetSeCell(); }
+            case swCell -> { if (style.isSetSwCell()) style.unsetSwCell(); }
+            case neCell -> { if (style.isSetNeCell()) style.unsetNeCell(); }
+            case nwCell -> { if (style.isSetNwCell()) style.unsetNwCell(); }
+            case wholeTbl -> { if (style.isSetWholeTbl()) style.unsetWholeTbl(); }
+        }
     }
 }

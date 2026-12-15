@@ -28,13 +28,13 @@ import org.apache.poi.ooxml.POIXMLFactory;
 import org.apache.poi.ooxml.POIXMLRelation;
 import org.apache.poi.openxml4j.opc.PackagePart;
 import org.apache.poi.xddf.usermodel.chart.XDDFChart;
+import org.apache.poi.xddf.usermodel.chart.XDDFPageMargins;
+import org.apache.poi.xddf.usermodel.chart.XDDFPrintSettings;
 import org.apache.xmlbeans.XmlException;
 import org.apache.xmlbeans.XmlObject;
 import org.apache.xmlbeans.XmlOptions;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTChartSpace;
-import org.openxmlformats.schemas.drawingml.x2006.chart.CTPageMargins;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTPlotArea;
-import org.openxmlformats.schemas.drawingml.x2006.chart.CTPrintSettings;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTStrRef;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTTitle;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTTx;
@@ -99,17 +99,17 @@ public final class XSSFChart extends XDDFChart {
         plotArea.addNewLayout();
         getCTChart().addNewPlotVisOnly().setVal(true);
 
-        CTPrintSettings printSettings = chartSpace.addNewPrintSettings();
-        printSettings.addNewHeaderFooter();
+        XDDFPrintSettings printSettings = getOrCreatePrintSettings();
+        printSettings.getOrCreateHeaderFooter();
 
-        CTPageMargins pageMargins = printSettings.addNewPageMargins();
-        pageMargins.setB(0.75);
-        pageMargins.setL(0.70);
-        pageMargins.setR(0.70);
-        pageMargins.setT(0.75);
+        XDDFPageMargins pageMargins = printSettings.getOrCreatePageMargins();
+        pageMargins.setBottom(0.75);
+        pageMargins.setLeft(0.70);
+        pageMargins.setRight(0.70);
+        pageMargins.setTop(0.75);
         pageMargins.setHeader(0.30);
         pageMargins.setFooter(0.30);
-        printSettings.addNewPageSetup();
+        printSettings.getOrCreatePageSetup();
     }
 
     @Override

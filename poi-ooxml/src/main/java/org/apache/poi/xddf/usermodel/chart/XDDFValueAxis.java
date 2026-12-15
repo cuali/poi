@@ -24,6 +24,9 @@ import org.openxmlformats.schemas.drawingml.x2006.chart.CTAxPos;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTBoolean;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTChartLines;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTCrosses;
+import org.openxmlformats.schemas.drawingml.x2006.chart.CTExtensionList;
+import org.openxmlformats.schemas.drawingml.x2006.chart.CTDispUnits;
+import org.openxmlformats.schemas.drawingml.x2006.chart.CTDouble;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTNumFmt;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTPlotArea;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTScaling;
@@ -97,12 +100,20 @@ public class XDDFValueAxis extends XDDFChartAxis {
     /**
      * @since 4.0.1
      */
+    /**
+     * @return the title of the axis, or null if unset
+     * @since 6.1.0
+     */
+    public XDDFTitle getTitle() {
+        return ctValAx.isSetTitle() ? new XDDFTitle(parent, ctValAx.getTitle()) : null;
+    }
+
     @Override
     public void setTitle(String text) {
         if (!ctValAx.isSetTitle()) {
             ctValAx.addNewTitle();
         }
-        XDDFTitle title = new XDDFTitle(null, ctValAx.getTitle());
+        XDDFTitle title = new XDDFTitle(parent, ctValAx.getTitle());
         title.setOverlay(false);
         title.setText(text);
     }
@@ -185,6 +196,96 @@ public class XDDFValueAxis extends XDDFChartAxis {
         return ctValAx.isSetNumFmt();
     }
 
+    /**
+     * @return the built-in display unit, or null if unset
+     * @since 6.1.0
+     */
+    public BuiltInUnit getDisplayUnits() {
+        return ctValAx.isSetDispUnits() && ctValAx.getDispUnits().isSetBuiltInUnit()
+            && ctValAx.getDispUnits().getBuiltInUnit().xgetVal() != null
+            ? BuiltInUnit.valueOf(ctValAx.getDispUnits().getBuiltInUnit().getVal())
+            : null;
+    }
+
+    /**
+     * @param unit the built-in display unit, or null to unset
+     * @since 6.1.0
+     */
+    public void setDisplayUnits(BuiltInUnit unit) {
+        if (unit == null) {
+            if (ctValAx.isSetDispUnits() && ctValAx.getDispUnits().isSetBuiltInUnit()) {
+                ctValAx.getDispUnits().unsetBuiltInUnit();
+            }
+        } else {
+            CTDispUnits dispUnits = ctValAx.isSetDispUnits() ? ctValAx.getDispUnits() : ctValAx.addNewDispUnits();
+            if (dispUnits.isSetCustUnit()) {
+                dispUnits.unsetCustUnit();
+            }
+            (dispUnits.isSetBuiltInUnit() ? dispUnits.getBuiltInUnit() : dispUnits.addNewBuiltInUnit())
+                .setVal(unit.underlying);
+        }
+    }
+
+    /**
+     * @return the custom display unit, or null if unset
+     * @since 6.1.0
+     */
+    public Double getDisplayUnitsCustom() {
+        return ctValAx.isSetDispUnits() && ctValAx.getDispUnits().isSetCustUnit()
+            ? ctValAx.getDispUnits().getCustUnit().getVal()
+            : null;
+    }
+
+    /**
+     * @param unit the custom display unit, or null to unset
+     * @since 6.1.0
+     */
+    public void setDisplayUnitsCustom(Double unit) {
+        if (unit == null) {
+            if (ctValAx.isSetDispUnits() && ctValAx.getDispUnits().isSetCustUnit()) {
+                ctValAx.getDispUnits().unsetCustUnit();
+            }
+        } else {
+            CTDispUnits dispUnits = ctValAx.isSetDispUnits() ? ctValAx.getDispUnits() : ctValAx.addNewDispUnits();
+            if (dispUnits.isSetBuiltInUnit()) {
+                dispUnits.unsetBuiltInUnit();
+            }
+            (dispUnits.isSetCustUnit() ? dispUnits.getCustUnit() : dispUnits.addNewCustUnit()).setVal(unit);
+        }
+    }
+
+    /**
+     * @return the display units label, or null if unset
+     * @since 6.1.0
+     */
+    public XDDFDisplayUnitsLabel getDisplayUnitsLabel() {
+        return ctValAx.isSetDispUnits() && ctValAx.getDispUnits().isSetDispUnitsLbl()
+            ? XDDFDisplayUnitsLabel.of(ctValAx.getDispUnits().getDispUnitsLbl(), parent)
+            : null;
+    }
+
+    /**
+     * @return the display units label, creating it if necessary
+     * @since 6.1.0
+     */
+    public XDDFDisplayUnitsLabel getOrCreateDisplayUnitsLabel() {
+        CTDispUnits dispUnits = ctValAx.isSetDispUnits() ? ctValAx.getDispUnits() : ctValAx.addNewDispUnits();
+        return XDDFDisplayUnitsLabel.of(dispUnits.isSetDispUnitsLbl()
+            ? dispUnits.getDispUnitsLbl()
+            : dispUnits.addNewDispUnitsLbl(), parent);
+    }
+
+    /**
+     * Removes the display units label.
+     *
+     * @since 6.1.0
+     */
+    public void removeDisplayUnitsLabel() {
+        if (ctValAx.isSetDispUnits() && ctValAx.getDispUnits().isSetDispUnitsLbl()) {
+            ctValAx.getDispUnits().unsetDispUnitsLbl();
+        }
+    }
+
     @Override
     protected CTNumFmt getCTNumFmt() {
         if (ctValAx.isSetNumFmt()) {
@@ -205,6 +306,28 @@ public class XDDFValueAxis extends XDDFChartAxis {
             return ctValAx.addNewCrosses();
         } else {
             return crosses;
+        }
+    }
+
+    @Override
+    protected CTDouble getCTCrossesAt(boolean create) {
+        if (ctValAx.isSetCrossesAt()) {
+            return ctValAx.getCrossesAt();
+        }
+        return create ? ctValAx.addNewCrossesAt() : null;
+    }
+
+    @Override
+    protected void unsetCrossesAt() {
+        if (ctValAx.isSetCrossesAt()) {
+            ctValAx.unsetCrossesAt();
+        }
+    }
+
+    @Override
+    protected void unsetCrosses() {
+        if (ctValAx.isSetCrosses()) {
+            ctValAx.unsetCrosses();
         }
     }
 
@@ -234,6 +357,27 @@ public class XDDFValueAxis extends XDDFChartAxis {
 
     public void setCrossBetween(AxisCrossBetween crossBetween) {
         ctValAx.getCrossBetween().setVal(crossBetween.underlying);
+    }
+
+
+    @Override
+    protected CTUnsignedInt getCTCrossAx() {
+        return ctValAx.getCrossAx();
+    }
+
+    @Override
+    protected CTExtensionList getCTExtLst(boolean create) {
+        if (ctValAx.isSetExtLst()) {
+            return ctValAx.getExtLst();
+        }
+        return create ? ctValAx.addNewExtLst() : null;
+    }
+
+    @Override
+    protected void unsetExtLst() {
+        if (ctValAx.isSetExtLst()) {
+            ctValAx.unsetExtLst();
+        }
     }
 
     private void initializeAxis(CTPlotArea plotArea, AxisPosition position) {

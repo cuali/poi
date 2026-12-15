@@ -20,8 +20,8 @@
 package org.apache.poi.xslf.model;
 
 import static org.apache.poi.ooxml.util.XPathHelper.selectProperty;
-import static org.apache.poi.xslf.model.ParagraphPropertyFetcher.DML_NS;
-import static org.apache.poi.xslf.model.ParagraphPropertyFetcher.PML_NS;
+import static org.apache.poi.xssf.usermodel.XSSFRelation.NS_DRAWINGML;
+import static org.apache.poi.xssf.usermodel.XSSFRelation.NS_PRESENTATIONML;
 
 import javax.xml.namespace.QName;
 import javax.xml.stream.XMLStreamReader;
@@ -32,8 +32,8 @@ import org.openxmlformats.schemas.drawingml.x2006.main.CTTextBody;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTextBodyProperties;
 
 public abstract class TextBodyPropertyFetcher<T> extends PropertyFetcher<T> {
-    private static final QName[] TX_BODY = { new QName(PML_NS, "txBody") };
-    private static final QName[] BODY_PR = { new QName(DML_NS, "bodyPr") };
+    private static final QName[] TX_BODY = { new QName(NS_PRESENTATIONML, "txBody") };
+    private static final QName[] BODY_PR = { new QName(NS_DRAWINGML, "bodyPr") };
 
     public boolean fetch(XSLFShape shape) {
         CTTextBodyProperties props = null;

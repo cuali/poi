@@ -36,4 +36,60 @@ public class XDDFGeometryRectangle {
     public CTGeomRect getXmlObject() {
         return rectangle;
     }
+
+    /**
+     * @since 6.1.0
+     */
+    public String getLeft() {
+        return rectangle.xgetL() == null ? null : rectangle.xgetL().getStringValue();
+    }
+
+    /**
+     * @since 6.1.0
+     */
+    public void setLeft(String left) {
+        rectangle.setL(left);
+    }
+
+    /**
+     * @since 6.1.0
+     */
+    public String getTop() {
+        return rectangle.xgetT() == null ? null : rectangle.xgetT().getStringValue();
+    }
+
+    /**
+     * @since 6.1.0
+     */
+    public void setTop(String top) {
+        rectangle.setT(top);
+    }
+
+    /**
+     * @since 6.1.0
+     */
+    public String getRight() {
+        return rectangle.xgetR() == null ? null : rectangle.xgetR().getStringValue();
+    }
+
+    /**
+     * @since 6.1.0
+     */
+    public void setRight(String right) {
+        rectangle.setR(right);
+    }
+
+    /**
+     * @since 6.1.0
+     */
+    public String getBottom() {
+        return rectangle.xgetB() == null ? null : rectangle.xgetB().getStringValue();
+    }
+
+    /**
+     * @since 6.1.0
+     */
+    public void setBottom(String bottom) {
+        rectangle.setB(bottom);
+    }
 }

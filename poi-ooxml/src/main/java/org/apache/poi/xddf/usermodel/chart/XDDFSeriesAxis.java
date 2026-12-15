@@ -24,6 +24,8 @@ import org.openxmlformats.schemas.drawingml.x2006.chart.CTAxPos;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTBoolean;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTChartLines;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTCrosses;
+import org.openxmlformats.schemas.drawingml.x2006.chart.CTExtensionList;
+import org.openxmlformats.schemas.drawingml.x2006.chart.CTDouble;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTNumFmt;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTPlotArea;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTScaling;
@@ -97,12 +99,20 @@ public class XDDFSeriesAxis extends XDDFChartAxis {
     /**
      * @since 4.0.1
      */
+    /**
+     * @return the title of the axis, or null if unset
+     * @since 6.1.0
+     */
+    public XDDFTitle getTitle() {
+        return ctSerAx.isSetTitle() ? new XDDFTitle(parent, ctSerAx.getTitle()) : null;
+    }
+
     @Override
     public void setTitle(String text) {
         if (!ctSerAx.isSetTitle()) {
             ctSerAx.addNewTitle();
         }
-        XDDFTitle title = new XDDFTitle(null, ctSerAx.getTitle());
+        XDDFTitle title = new XDDFTitle(parent, ctSerAx.getTitle());
         title.setOverlay(false);
         title.setText(text);
     }
@@ -181,6 +191,28 @@ public class XDDFSeriesAxis extends XDDFChartAxis {
     }
 
     @Override
+    protected CTDouble getCTCrossesAt(boolean create) {
+        if (ctSerAx.isSetCrossesAt()) {
+            return ctSerAx.getCrossesAt();
+        }
+        return create ? ctSerAx.addNewCrossesAt() : null;
+    }
+
+    @Override
+    protected void unsetCrossesAt() {
+        if (ctSerAx.isSetCrossesAt()) {
+            ctSerAx.unsetCrossesAt();
+        }
+    }
+
+    @Override
+    protected void unsetCrosses() {
+        if (ctSerAx.isSetCrosses()) {
+            ctSerAx.unsetCrosses();
+        }
+    }
+
+    @Override
     protected CTBoolean getDelete() {
         return ctSerAx.getDelete();
     }
@@ -198,6 +230,71 @@ public class XDDFSeriesAxis extends XDDFChartAxis {
     @Override
     protected CTTickLblPos getCTTickLblPos() {
         return ctSerAx.getTickLblPos();
+    }
+
+
+    @Override
+    protected CTUnsignedInt getCTCrossAx() {
+        return ctSerAx.getCrossAx();
+    }
+
+    @Override
+    protected CTExtensionList getCTExtLst(boolean create) {
+        if (ctSerAx.isSetExtLst()) {
+            return ctSerAx.getExtLst();
+        }
+        return create ? ctSerAx.addNewExtLst() : null;
+    }
+
+    @Override
+    protected void unsetExtLst() {
+        if (ctSerAx.isSetExtLst()) {
+            ctSerAx.unsetExtLst();
+        }
+    }
+
+    /**
+     * @return the tick label skip, or null if unset
+     * @since 6.1.0
+     */
+    public Long getTickLabelSkip() {
+        return ctSerAx.isSetTickLblSkip() ? ctSerAx.getTickLblSkip().getVal() : null;
+    }
+
+    /**
+     * @param skip the tick label skip, or null to unset
+     * @since 6.1.0
+     */
+    public void setTickLabelSkip(Long skip) {
+        if (skip == null) {
+            if (ctSerAx.isSetTickLblSkip()) {
+                ctSerAx.unsetTickLblSkip();
+            }
+        } else {
+            (ctSerAx.isSetTickLblSkip() ? ctSerAx.getTickLblSkip() : ctSerAx.addNewTickLblSkip()).setVal(skip);
+        }
+    }
+
+    /**
+     * @return the tick mark skip, or null if unset
+     * @since 6.1.0
+     */
+    public Long getTickMarkSkip() {
+        return ctSerAx.isSetTickMarkSkip() ? ctSerAx.getTickMarkSkip().getVal() : null;
+    }
+
+    /**
+     * @param skip the tick mark skip, or null to unset
+     * @since 6.1.0
+     */
+    public void setTickMarkSkip(Long skip) {
+        if (skip == null) {
+            if (ctSerAx.isSetTickMarkSkip()) {
+                ctSerAx.unsetTickMarkSkip();
+            }
+        } else {
+            (ctSerAx.isSetTickMarkSkip() ? ctSerAx.getTickMarkSkip() : ctSerAx.addNewTickMarkSkip()).setVal(skip);
+        }
     }
 
     private void initializeAxis(CTPlotArea plotArea, AxisPosition position) {

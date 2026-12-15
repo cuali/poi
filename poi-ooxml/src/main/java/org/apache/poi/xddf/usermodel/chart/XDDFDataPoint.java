@@ -153,6 +153,42 @@ public class XDDFDataPoint {
         }
     }
 
+    /**
+     * @return the marker style, or null if unset
+     * @since 6.1.0
+     */
+    public MarkerStyle getMarkerStyle() {
+        CTMarker marker = point.isSetMarker() ? point.getMarker() : null;
+        return marker != null && marker.isSetSymbol() ? MarkerStyle.valueOf(marker.getSymbol().getVal()) : null;
+    }
+
+    /**
+     * @return the marker size, or null if unset
+     * @since 6.1.0
+     */
+    public Short getMarkerSize() {
+        CTMarker marker = point.isSetMarker() ? point.getMarker() : null;
+        return marker != null && marker.isSetSize() ? marker.getSize().getVal() : null;
+    }
+
+    /**
+     * @return the marker shape properties, or null if unset
+     * @since 6.1.0
+     */
+    public XDDFShapeProperties getMarkerShapeProperties() {
+        CTMarker marker = point.isSetMarker() ? point.getMarker() : null;
+        return marker != null && marker.isSetSpPr() ? new XDDFShapeProperties(marker.getSpPr()) : null;
+    }
+
+    /**
+     * @return the marker shape properties, creating them if necessary
+     * @since 6.1.0
+     */
+    public XDDFShapeProperties getOrCreateMarkerShapeProperties() {
+        CTMarker marker = getMarker();
+        return new XDDFShapeProperties(marker.isSetSpPr() ? marker.getSpPr() : marker.addNewSpPr());
+    }
+
     private CTMarker getMarker() {
         if (point.isSetMarker()) {
             return point.getMarker();

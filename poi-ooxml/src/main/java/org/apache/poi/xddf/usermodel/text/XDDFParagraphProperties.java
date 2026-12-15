@@ -21,11 +21,13 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import org.apache.poi.ooxml.util.POIXMLUnits;
 import org.apache.poi.util.Beta;
 import org.apache.poi.util.Internal;
 import org.apache.poi.util.Units;
 import org.apache.poi.xddf.usermodel.XDDFExtensionList;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTextParagraphProperties;
+import org.openxmlformats.schemas.drawingml.x2006.main.CTTextSpacing;
 
 @Beta
 public class XDDFParagraphProperties {
@@ -113,6 +115,13 @@ public class XDDFParagraphProperties {
         }
     }
 
+    /**
+     * @since 6.1.0
+     */
+    public Boolean isEastAsianLineBreak() {
+        return props.isSetEaLnBrk() ? props.getEaLnBrk() : null;
+    }
+
     public void setLatinLineBreak(Boolean value) {
         if (value == null) {
             if (props.isSetLatinLnBrk()) {
@@ -121,6 +130,13 @@ public class XDDFParagraphProperties {
         } else {
             props.setLatinLnBrk(value);
         }
+    }
+
+    /**
+     * @since 6.1.0
+     */
+    public Boolean isLatinLineBreak() {
+        return props.isSetLatinLnBrk() ? props.getLatinLnBrk() : null;
     }
 
     public void setHangingPunctuation(Boolean value) {
@@ -133,6 +149,13 @@ public class XDDFParagraphProperties {
         }
     }
 
+    /**
+     * @since 6.1.0
+     */
+    public Boolean isHangingPunctuation() {
+        return props.isSetHangingPunct() ? props.getHangingPunct() : null;
+    }
+
     public void setRightToLeft(Boolean value) {
         if (value == null) {
             if (props.isSetRtl()) {
@@ -141,6 +164,13 @@ public class XDDFParagraphProperties {
         } else {
             props.setRtl(value);
         }
+    }
+
+    /**
+     * @since 6.1.0
+     */
+    public Boolean isRightToLeft() {
+        return props.isSetRtl() ? props.getRtl() : null;
     }
 
     public void setFontAlignment(FontAlignment align) {
@@ -153,6 +183,13 @@ public class XDDFParagraphProperties {
         }
     }
 
+    /**
+     * @since 6.1.0
+     */
+    public FontAlignment getFontAlignment() {
+        return props.isSetFontAlgn() ? FontAlignment.valueOf(props.getFontAlgn()) : null;
+    }
+
     public void setTextAlignment(TextAlignment align) {
         if (align == null) {
             if (props.isSetAlgn()) {
@@ -163,6 +200,13 @@ public class XDDFParagraphProperties {
         }
     }
 
+    /**
+     * @since 6.1.0
+     */
+    public TextAlignment getTextAlignment() {
+        return props.isSetAlgn() ? TextAlignment.valueOf(props.getAlgn()) : null;
+    }
+
     public void setDefaultTabSize(Double points) {
         if (points == null) {
             if (props.isSetDefTabSz()) {
@@ -171,6 +215,13 @@ public class XDDFParagraphProperties {
         } else {
             props.setDefTabSz(Units.toEMU(points));
         }
+    }
+
+    /**
+     * @since 6.1.0
+     */
+    public Double getDefaultTabSize() {
+        return props.isSetDefTabSz() ? Units.toPoints(POIXMLUnits.parseLength(props.xgetDefTabSz())) : null;
     }
 
     public void setIndentation(Double points) {
@@ -185,6 +236,13 @@ public class XDDFParagraphProperties {
         }
     }
 
+    /**
+     * @since 6.1.0
+     */
+    public Double getIndentation() {
+        return props.isSetIndent() ? Units.toPoints(props.getIndent()) : null;
+    }
+
     public void setMarginLeft(Double points) {
         if (points == null) {
             if (props.isSetMarL()) {
@@ -195,6 +253,13 @@ public class XDDFParagraphProperties {
         } else {
             props.setMarL(Units.toEMU(points));
         }
+    }
+
+    /**
+     * @since 6.1.0
+     */
+    public Double getMarginLeft() {
+        return props.isSetMarL() ? Units.toPoints(props.getMarL()) : null;
     }
 
     public void setMarginRight(Double points) {
@@ -209,6 +274,13 @@ public class XDDFParagraphProperties {
         }
     }
 
+    /**
+     * @since 6.1.0
+     */
+    public Double getMarginRight() {
+        return props.isSetMarR() ? Units.toPoints(props.getMarR()) : null;
+    }
+
     public void setLineSpacing(XDDFSpacing spacing) {
         if (spacing == null) {
             if (props.isSetLnSpc()) {
@@ -217,6 +289,13 @@ public class XDDFParagraphProperties {
         } else {
             props.setLnSpc(spacing.getXmlObject());
         }
+    }
+
+    /**
+     * @since 6.1.0
+     */
+    public XDDFSpacing getLineSpacing() {
+        return toSpacing(props.isSetLnSpc() ? props.getLnSpc() : null);
     }
 
     public void setSpaceAfter(XDDFSpacing spacing) {
@@ -229,6 +308,13 @@ public class XDDFParagraphProperties {
         }
     }
 
+    /**
+     * @since 6.1.0
+     */
+    public XDDFSpacing getSpaceAfter() {
+        return toSpacing(props.isSetSpcAft() ? props.getSpcAft() : null);
+    }
+
     public void setSpaceBefore(XDDFSpacing spacing) {
         if (spacing == null) {
             if (props.isSetSpcBef()) {
@@ -236,6 +322,26 @@ public class XDDFParagraphProperties {
             }
         } else {
             props.setSpcBef(spacing.getXmlObject());
+        }
+    }
+
+    /**
+     * @since 6.1.0
+     */
+    public XDDFSpacing getSpaceBefore() {
+        return toSpacing(props.isSetSpcBef() ? props.getSpcBef() : null);
+    }
+
+    private static XDDFSpacing toSpacing(CTTextSpacing spacing) {
+        if (spacing == null) {
+            return null;
+        }
+        if (spacing.isSetSpcPct()) {
+            return new XDDFSpacingPercent(spacing, spacing.getSpcPct(), 1.0);
+        } else if (spacing.isSetSpcPts()) {
+            return new XDDFSpacingPoints(spacing, spacing.getSpcPts());
+        } else {
+            return null;
         }
     }
 

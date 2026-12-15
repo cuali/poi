@@ -25,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import org.apache.xmlbeans.XmlObject;
 import org.junit.jupiter.api.Test;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTCustomGeometry2D;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTEffectContainer;
@@ -163,6 +164,41 @@ class TestXDDFShapeProperties {
     }
 
     @Test
+    void testPresetGeometryAdjustmentList() {
+        XDDFPresetGeometry2D preset = XDDFPresetGeometry2D.of(CTPresetGeometry2D.Factory.newInstance());
+        preset.setGeometry(PresetGeometry.RECTANGLE);
+        assertNull(preset.getXmlObject().getAvLst());
+        assertTrue(preset.getAdjustValues().isEmpty());
+
+        preset.addAdjustmentList();
+        assertNotNull(preset.getXmlObject().getAvLst());
+        assertTrue(preset.getAdjustValues().isEmpty());
+
+        // adding the list again must not create a second element
+        XmlObject firstList = preset.getXmlObject().getAvLst();
+        preset.addAdjustmentList();
+        assertSame(firstList, preset.getXmlObject().getAvLst());
+    }
+
+    @Test
+    void testCustomGeometryNewInstance() {
+        XDDFCustomGeometry2D geom = XDDFCustomGeometry2D.newInstance();
+        XDDFGeometryRectangle rect = geom.getRectangle();
+        assertNotNull(rect);
+        assertEquals("l", rect.getLeft());
+        assertEquals("t", rect.getTop());
+        assertEquals("r", rect.getRight());
+        assertEquals("b", rect.getBottom());
+        assertNotNull(geom.getXmlObject().getPathLst());
+        assertTrue(geom.getPaths().isEmpty());
+        assertTrue(geom.getAdjustValues().isEmpty());
+        assertTrue(geom.getGuides().isEmpty());
+        assertTrue(geom.getConnectionSites().isEmpty());
+        assertTrue(geom.getXYAdjustHandles().isEmpty());
+        assertTrue(geom.getPolarAdjustHandles().isEmpty());
+    }
+
+    @Test
     void testPathCommands() {
         XDDFShapeProperties props = new XDDFShapeProperties(CTShapeProperties.Factory.newInstance());
         XDDFPath path = props.getOrCreateCustomGeometry2D().addNewPath();
@@ -224,6 +260,31 @@ class TestXDDFShapeProperties {
 
         transform.setChildOffset(null);
         assertNull(props.getGroupTransform2D().getChildOffset());
+    }
+
+    @Test
+    void testExtensionList() {
+        XDDFShapeProperties props = new XDDFShapeProperties(CTShapeProperties.Factory.newInstance());
+        assertNull(props.getExtensionList());
+        XDDFExtensionList list = props.getOrCreateExtensionList();
+        assertNotNull(props.getExtensionList());
+        assertSame(list.getXmlObject(), props.getExtensionList().getXmlObject());
+
+        // setting the currently attached list must not throw
+        assertDoesNotThrow(() -> props.setExtensionList(props.getExtensionList()));
+        assertNotNull(props.getExtensionList());
+
+        props.setExtensionList(null);
+        assertNull(props.getExtensionList());
+        props.getOrCreateExtensionList();
+        props.removeExtensionList();
+        assertNull(props.getExtensionList());
+
+        XDDFGroupShapeProperties group = new XDDFGroupShapeProperties(CTGroupShapeProperties.Factory.newInstance());
+        assertNull(group.getExtensionList());
+        group.getOrCreateExtensionList();
+        group.removeExtensionList();
+        assertNull(group.getExtensionList());
     }
 
     @Test

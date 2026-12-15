@@ -25,6 +25,7 @@ open module org.apache.poi.ooxml.schemas {
 
     exports com.microsoft.schemas.compatibility;
     exports com.microsoft.schemas.office.drawing.x2008.diagram;
+    exports com.microsoft.schemas.office.drawing.x2012.chart;
     exports com.microsoft.schemas.office.excel;
     exports com.microsoft.schemas.office.office;
     exports com.microsoft.schemas.office.visio.x2012.main;

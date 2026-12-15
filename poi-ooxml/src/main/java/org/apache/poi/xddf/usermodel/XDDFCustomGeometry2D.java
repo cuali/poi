@@ -24,6 +24,7 @@ import java.util.List;
 import org.apache.poi.util.Beta;
 import org.apache.poi.util.Internal;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTCustomGeometry2D;
+import org.openxmlformats.schemas.drawingml.x2006.main.CTGeomRect;
 
 @Beta
 public class XDDFCustomGeometry2D {
@@ -31,6 +32,28 @@ public class XDDFCustomGeometry2D {
 
     protected XDDFCustomGeometry2D(CTCustomGeometry2D geometry) {
         this.geometry = geometry;
+    }
+
+    /**
+     * Creates a custom geometry with all optional list elements initialized
+     * to empty lists and a default rectangle covering the whole shape.
+     *
+     * @return a new custom geometry
+     * @since 6.1.0
+     */
+    public static XDDFCustomGeometry2D newInstance() {
+        CTCustomGeometry2D geometry = CTCustomGeometry2D.Factory.newInstance();
+        geometry.addNewAvLst();
+        geometry.addNewGdLst();
+        geometry.addNewAhLst();
+        geometry.addNewCxnLst();
+        CTGeomRect rect = geometry.addNewRect();
+        rect.setL("l");
+        rect.setT("t");
+        rect.setR("r");
+        rect.setB("b");
+        geometry.addNewPathLst();
+        return new XDDFCustomGeometry2D(geometry);
     }
 
     /**

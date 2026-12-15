@@ -20,6 +20,7 @@ package org.apache.poi.xddf.usermodel;
 import org.apache.poi.ooxml.util.POIXMLUnits;
 import org.apache.poi.util.Beta;
 import org.apache.poi.util.Internal;
+import org.openxmlformats.schemas.drawingml.x2006.main.CTTableCol;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTableGrid;
 
 /**
@@ -55,7 +56,8 @@ public class XDDFTableGrid {
      * @return the column width in EMUs
      */
     public long getColumnWidth(int idx) {
-        return POIXMLUnits.parseLength(grid.getGridColArray(idx).xgetW());
+        final CTTableCol col = grid.getGridColArray(idx);
+        return col.xgetW() == null ? 0L : POIXMLUnits.parseLength(col.xgetW());
     }
 
     /**
@@ -92,5 +94,45 @@ public class XDDFTableGrid {
      */
     public void removeColumn(int idx) {
         grid.removeGridCol(idx);
+    }
+
+    /**
+     * @param idx the column index (0-based)
+     * @return the extension list of the column, or null if none is set
+     * @since 6.1.0
+     */
+    public XDDFExtensionList getExtensionList(int idx) {
+        final CTTableCol col = grid.getGridColArray(idx);
+        return XDDFExtensionListSupport.get(col.isSetExtLst(), col::getExtLst);
+    }
+
+    /**
+     * @param idx the column index (0-based)
+     * @return the extension list of the column, creating it if necessary
+     * @since 6.1.0
+     */
+    public XDDFExtensionList getOrCreateExtensionList(int idx) {
+        final CTTableCol col = grid.getGridColArray(idx);
+        return XDDFExtensionListSupport.getOrCreate(col.isSetExtLst(), col::getExtLst, col::addNewExtLst);
+    }
+
+    /**
+     * @param idx the column index (0-based)
+     * @param list the extension list to set, or null to remove it
+     * @since 6.1.0
+     */
+    public void setExtensionList(int idx, XDDFExtensionList list) {
+        final CTTableCol col = grid.getGridColArray(idx);
+        XDDFExtensionListSupport.set(list, col.isSetExtLst(), col::getExtLst, col::addNewExtLst,
+            col::unsetExtLst);
+    }
+
+    /**
+     * @param idx the column index (0-based)
+     * @since 6.1.0
+     */
+    public void removeExtensionList(int idx) {
+        final CTTableCol col = grid.getGridColArray(idx);
+        XDDFExtensionListSupport.remove(col.isSetExtLst(), col::unsetExtLst);
     }
 }

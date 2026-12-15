@@ -33,6 +33,8 @@ import org.apache.poi.ss.util.ImageUtils;
 import org.apache.poi.util.Internal;
 import org.apache.poi.util.MathUtil;
 import org.apache.poi.util.Units;
+import org.apache.poi.xddf.usermodel.XDDFPositiveSize2D;
+import org.apache.poi.xddf.usermodel.XDDFShapeProperties;
 import org.apache.poi.xssf.usermodel.XSSFAnchor;
 import org.apache.poi.xssf.usermodel.XSSFClientAnchor;
 import org.apache.poi.xssf.usermodel.XSSFDrawing;
@@ -183,9 +185,10 @@ public final class SXSSFPicture implements Picture {
         anchor.setRow2(row2);
         anchor.setDy2(dy2);
 
-        var size2d =  getCTPicture().getSpPr().getXfrm().getExt();
-        size2d.setCx((long)(scaledWidth * Units.EMU_PER_PIXEL));
-        size2d.setCy((long)(scaledHeight * Units.EMU_PER_PIXEL));
+        var size2d = new XDDFShapeProperties(getShapeProperties()).getOrCreateTransform2D();
+        size2d.setExtension(new XDDFPositiveSize2D(
+            (long)(scaledWidth * Units.EMU_PER_PIXEL),
+            (long)(scaledHeight * Units.EMU_PER_PIXEL)));
 
         return anchor;
     }

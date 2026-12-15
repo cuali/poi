@@ -26,6 +26,13 @@ import org.apache.poi.sl.usermodel.Background;
 import org.apache.poi.sl.usermodel.Placeholder;
 import org.apache.poi.xddf.usermodel.XDDFColor;
 import org.apache.poi.xddf.usermodel.XDDFColorSchemeBased;
+import org.apache.poi.xddf.usermodel.XDDFEffectList;
+import org.apache.poi.xddf.usermodel.XDDFFillProperties;
+import org.apache.poi.xddf.usermodel.XDDFGradientFillProperties;
+import org.apache.poi.xddf.usermodel.XDDFGroupFillProperties;
+import org.apache.poi.xddf.usermodel.XDDFNoFillProperties;
+import org.apache.poi.xddf.usermodel.XDDFPatternFillProperties;
+import org.apache.poi.xddf.usermodel.XDDFPictureFillProperties;
 import org.apache.poi.xddf.usermodel.XDDFSolidFillProperties;
 import org.apache.xmlbeans.XmlObject;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTransform2D;
@@ -127,5 +134,40 @@ public class XSLFBackground extends XSLFSimpleShape
         } else {
             return null;
         }
+    }
+
+    /**
+     * The presentationml background properties are not part of XDDF,
+     * so the fill choice is mapped here in the order solid, gradient,
+     * blip/picture, pattern, group, no fill.
+     */
+    @Override
+    protected XDDFFillProperties getShapeFillProperties() {
+        CTBackground bg = (CTBackground) getXmlObject();
+        if (!bg.isSetBgPr()) {
+            return null;
+        }
+        CTBackgroundProperties bgPr = bg.getBgPr();
+        if (bgPr.isSetSolidFill()) {
+            return new XDDFSolidFillProperties(bgPr.getSolidFill());
+        } else if (bgPr.isSetGradFill()) {
+            return XDDFGradientFillProperties.of(bgPr.getGradFill());
+        } else if (bgPr.isSetBlipFill()) {
+            return XDDFPictureFillProperties.of(bgPr.getBlipFill());
+        } else if (bgPr.isSetPattFill()) {
+            return XDDFPatternFillProperties.of(bgPr.getPattFill());
+        } else if (bgPr.isSetGrpFill()) {
+            return XDDFGroupFillProperties.of(bgPr.getGrpFill());
+        } else if (bgPr.isSetNoFill()) {
+            return XDDFNoFillProperties.of(bgPr.getNoFill());
+        } else {
+            return null;
+        }
+    }
+
+    @Override
+    protected XDDFEffectList getShapeEffectList() {
+        CTBackgroundProperties bgPr = getBgPr(false);
+        return bgPr != null && bgPr.isSetEffectLst() ? new XDDFEffectList(bgPr.getEffectLst()) : null;
     }
 }

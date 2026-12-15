@@ -21,6 +21,7 @@ import org.apache.poi.common.usermodel.fonts.FontGroup;
 import org.apache.poi.util.Beta;
 import org.apache.poi.util.Internal;
 import org.apache.poi.xddf.usermodel.XDDFColor;
+import org.openxmlformats.schemas.drawingml.x2006.main.STTextAutonumberScheme;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTextAutonumberBullet;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTextBlipBullet;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTextCharBullet;
@@ -40,7 +41,20 @@ public class XDDFParagraphBulletProperties {
      * @since 6.1.0
      */
     public XDDFBulletStyleAutoNumbered getOrCreateAutoNumbered() {
-        return new XDDFBulletStyleAutoNumbered(props.isSetBuAutoNum() ? props.getBuAutoNum() : props.addNewBuAutoNum());
+        if (!props.isSetBuAutoNum()) {
+            // the bullet type is a choice group, only one element may be present
+            if (props.isSetBuBlip()) {
+                props.unsetBuBlip();
+            }
+            if (props.isSetBuChar()) {
+                props.unsetBuChar();
+            }
+            if (props.isSetBuNone()) {
+                props.unsetBuNone();
+            }
+            props.addNewBuAutoNum().setType(STTextAutonumberScheme.ARABIC_PLAIN);
+        }
+        return new XDDFBulletStyleAutoNumbered(props.getBuAutoNum());
     }
 
     public XDDFBulletStyle getBulletStyle() {

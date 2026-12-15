@@ -41,6 +41,7 @@ import org.apache.poi.xddf.usermodel.XDDFTable;
 import org.apache.poi.xddf.usermodel.XDDFTableGrid;
 import org.apache.poi.xddf.usermodel.XDDFTableProperties;
 import org.apache.poi.xddf.usermodel.XDDFTableRow;
+import org.apache.poi.xddf.usermodel.XDDFTableStyle;
 import org.apache.xmlbeans.XmlCursor;
 import org.apache.xmlbeans.XmlObject;
 import org.apache.xmlbeans.impl.values.XmlAnyTypeImpl;
@@ -124,8 +125,7 @@ public class XSLFTable extends XSLFGraphicFrame implements Iterable<XSLFTableRow
 
     @Override
     public int getNumberOfColumns() {
-        XDDFTableGrid grid = _table.getGrid();
-        return grid == null ? 0 : grid.getColumnCount();
+        return _table.getColumnCount();
     }
 
     @Override
@@ -135,12 +135,12 @@ public class XSLFTable extends XSLFGraphicFrame implements Iterable<XSLFTableRow
 
     @Override
     public double getColumnWidth(int idx){
-        return Units.toPoints(_table.getGrid().getColumnWidth(idx));
+        return Units.toPoints(_table.getColumnWidth(idx));
     }
 
     @Override
     public void setColumnWidth(int idx, double width) {
-        _table.getGrid().setColumnWidth(idx, Units.toEMU(width));
+        _table.setColumnWidth(idx, Units.toEMU(width));
     }
 
     @Override
@@ -286,66 +286,24 @@ public class XSLFTable extends XSLFGraphicFrame implements Iterable<XSLFTableRow
     /**
      * Merge cells of a table
      */
-    @SuppressWarnings("unused")
     public void mergeCells(int firstRow, int lastRow, int firstCol, int lastCol) {
-
-        if(firstRow > lastRow) {
-            throw new IllegalArgumentException(
-                "Cannot merge, first row > last row : "
-                + firstRow + " > " + lastRow
-            );
-        }
-
-        if(firstCol > lastCol) {
-            throw new IllegalArgumentException(
-                "Cannot merge, first column > last column : "
-                + firstCol + " > " + lastCol
-            );
-        }
-
-        int rowSpan = (lastRow - firstRow) + 1;
-        boolean mergeRowRequired = rowSpan > 1;
-
-        int colSpan = (lastCol - firstCol) + 1;
-        boolean mergeColumnRequired = colSpan > 1;
-
-        for(int i = firstRow; i <= lastRow; i++) {
-
-            XSLFTableRow row = _rows.get(i);
-
-            for(int colPos = firstCol; colPos <= lastCol; colPos++) {
-
-                XSLFTableCell cell = row.getCells().get(colPos);
-
-                if(mergeRowRequired) {
-                    if(i == firstRow) {
-                        cell.setRowSpan(rowSpan);
-                    } else {
-                        cell.setVMerge();
-                    }
-                }
-                if(mergeColumnRequired) {
-                    if(colPos == firstCol) {
-                        cell.setGridSpan(colSpan);
-                    } else {
-                        cell.setHMerge();
-                    }
-                }
-            }
-        }
+        _table.mergeCells(firstRow, lastRow, firstCol, lastCol);
     }
 
     /**
-     * Get assigned TableStyle
-     *
-     * @return the assigned TableStyle
-     *
      * @since 3.15-beta2
      */
-    protected XSLFTableStyle getTableStyle() {
+    public XSLFTableStyle getTableStyle() {
         XDDFTableProperties props = _table.getProperties();
-        // TODO: support inline table style
-        String styleId = props == null ? null : props.getTableStyleId();
+        if (props == null) {
+            return null;
+        }
+        // the inline table style takes precedence over the style id
+        XDDFTableStyle inline = props.getTableStyle();
+        if (inline != null) {
+            return new XSLFTableStyle(inline);
+        }
+        String styleId = props.getTableStyleId();
         if (styleId == null) {
             return null;
         }
@@ -354,12 +312,50 @@ public class XSLFTable extends XSLFGraphicFrame implements Iterable<XSLFTableRow
         if (styles == null) {
             return null;
         }
-        for (XSLFTableStyle style : styles.getStyles()) {
-            if (style.getStyleId().equals(styleId)) {
-                return style;
+        return styles.findStyle(styleId);
+    }
+
+    /**
+     * @return the table style id, or null if none is set
+     * @since 6.1.0
+     */
+    public String getTableStyleId() {
+        XDDFTableProperties props = _table.getProperties();
+        return props == null ? null : props.getTableStyleId();
+    }
+
+    /**
+     * Sets the table style id. An inline table style is removed, because both
+     * are alternatives.
+     *
+     * @param styleId the style id, or null to unset
+     * @since 6.1.0
+     */
+    public void setTableStyleId(String styleId) {
+        if (styleId == null) {
+            XDDFTableProperties props = _table.getProperties();
+            if (props != null) {
+                props.setTableStyleId(null);
             }
+        } else {
+            _table.getOrCreateProperties().setTableStyleId(styleId);
         }
-        return null;
+    }
+
+    /**
+     * @return the table properties, or null if none are set
+     * @since 6.1.0
+     */
+    public XDDFTableProperties getTableProperties() {
+        return _table.getProperties();
+    }
+
+    /**
+     * @return the table properties, creating them if necessary
+     * @since 6.1.0
+     */
+    public XDDFTableProperties getOrCreateTableProperties() {
+        return _table.getOrCreateProperties();
     }
 
     /* package */ void updateRowColIndexes() {

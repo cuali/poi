@@ -29,22 +29,25 @@ import org.openxmlformats.schemas.drawingml.x2006.main.CTNonVisualDrawingProps;
  * @since 6.1.0
  */
 @Beta
-public class XDDFNonVisualDrawingProps {
+public class XDDFNonVisualDrawingProperties {
     private final CTNonVisualDrawingProps props;
 
+    /**
+     * @since 6.1.0
+     */
     @Internal
-    public XDDFNonVisualDrawingProps(CTNonVisualDrawingProps props) {
+    public XDDFNonVisualDrawingProperties(CTNonVisualDrawingProps props) {
         this.props = props;
     }
 
     @Internal
-    public static XDDFNonVisualDrawingProps of(CTNonVisualDrawingProps props) {
-        return props == null ? null : new XDDFNonVisualDrawingProps(props);
+    public static XDDFNonVisualDrawingProperties of(CTNonVisualDrawingProps props) {
+        return props == null ? null : new XDDFNonVisualDrawingProperties(props);
     }
 
     @Internal
-    public static XDDFNonVisualDrawingProps of(XmlObject object) {
-        return object instanceof CTNonVisualDrawingProps props ? new XDDFNonVisualDrawingProps(props) : null;
+    public static XDDFNonVisualDrawingProperties of(XmlObject object) {
+        return object instanceof CTNonVisualDrawingProps props ? new XDDFNonVisualDrawingProperties(props) : null;
     }
 
     @Internal

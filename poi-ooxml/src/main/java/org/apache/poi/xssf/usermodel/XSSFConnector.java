@@ -71,8 +71,9 @@ public final class XSSFConnector extends XSSFShape {
             var t2d = props.getOrCreateTransform2D();
             t2d.setExtension(new XDDFPositiveSize2D(0, 0));
             t2d.setOffset(new XDDFPoint2D(0, 0));
-            props.getOrCreatePresetGeometry2D().setGeometry(PresetGeometry.LINE);
-            spPr.getPrstGeom().addNewAvLst();
+            var prstGeom = props.getOrCreatePresetGeometry2D();
+            prstGeom.setGeometry(PresetGeometry.LINE);
+            prstGeom.addAdjustmentList();
 
             XDDFShapeStyle style = XDDFShapeStyle.of(shape.addNewStyle());
             XDDFStyleMatrixReference lnRef = style.getOrCreateLineReference();

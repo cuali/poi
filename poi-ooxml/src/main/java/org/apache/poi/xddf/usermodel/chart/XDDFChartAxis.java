@@ -18,13 +18,17 @@
 package org.apache.poi.xddf.usermodel.chart;
 
 import org.apache.poi.util.Beta;
+import org.apache.poi.util.Internal;
 import org.apache.poi.xddf.usermodel.HasShapeProperties;
 import org.apache.poi.xddf.usermodel.XDDFShapeProperties;
+import org.apache.poi.xddf.usermodel.text.TextContainer;
 import org.apache.poi.xddf.usermodel.text.XDDFRunProperties;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTAxPos;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTBoolean;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTChartLines;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTCrosses;
+import org.openxmlformats.schemas.drawingml.x2006.chart.CTDouble;
+import org.openxmlformats.schemas.drawingml.x2006.chart.CTExtensionList;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTNumFmt;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTPlotArea;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTScaling;
@@ -42,6 +46,22 @@ import org.openxmlformats.schemas.drawingml.x2006.main.CTTextParagraphProperties
  */
 @Beta
 public abstract class XDDFChartAxis implements HasShapeProperties {
+    /**
+     * The container to ask for text properties that aren't defined on the
+     * axis itself, usually the owning chart. Stays null for axes that aren't
+     * created by a chart, in which case no chart-level defaults are applied.
+     */
+    @Internal
+    protected TextContainer parent;
+
+    /**
+     * @since 6.1.0
+     */
+    @Internal
+    protected void setParent(TextContainer parent) {
+        this.parent = parent;
+    }
+
     protected abstract CTUnsignedInt getCTAxId();
 
     protected abstract CTAxPos getCTAxPos();
@@ -51,6 +71,40 @@ public abstract class XDDFChartAxis implements HasShapeProperties {
     protected abstract CTScaling getCTScaling();
 
     protected abstract CTCrosses getCTCrosses();
+
+    /**
+     * @param create whether to create the element if it doesn't exist
+     * @return the crossesAt element or null
+     * @since 6.1.0
+     */
+    protected abstract CTDouble getCTCrossesAt(boolean create);
+
+    /**
+     * @since 6.1.0
+     */
+    protected abstract void unsetCrossesAt();
+
+    /**
+     * @since 6.1.0
+     */
+    protected abstract void unsetCrosses();
+
+    /**
+     * @since 6.1.0
+     */
+    protected abstract CTUnsignedInt getCTCrossAx();
+
+    /**
+     * @param create whether to create the element if it doesn't exist
+     * @return the extension list element or null
+     * @since 6.1.0
+     */
+    protected abstract CTExtensionList getCTExtLst(boolean create);
+
+    /**
+     * @since 6.1.0
+     */
+    protected abstract void unsetExtLst();
 
     protected abstract CTBoolean getDelete();
 
@@ -299,7 +353,81 @@ public abstract class XDDFChartAxis implements HasShapeProperties {
      *            axis cross type
      */
     public void setCrosses(AxisCrosses crosses) {
-        getCTCrosses().setVal(crosses.underlying);
+        if (crosses == null) {
+            unsetCrosses();
+        } else {
+            unsetCrossesAt();
+            getCTCrosses().setVal(crosses.underlying);
+        }
+    }
+
+    /**
+     * @return the axis crossing point in the unit of the crossing axis, or null if unset
+     * @since 6.1.0
+     */
+    public Double getCrossesAt() {
+        CTDouble crossesAt = getCTCrossesAt(false);
+        return crossesAt == null ? null : crossesAt.getVal();
+    }
+
+    /**
+     * @param crossesAt
+     *            the axis crossing point in the unit of the crossing axis, or null to unset.
+     *            The crossing point and the {@link AxisCrosses} type are alternatives.
+     * @since 6.1.0
+     */
+    public void setCrossesAt(Double crossesAt) {
+        if (crossesAt == null) {
+            unsetCrossesAt();
+        } else {
+            unsetCrosses();
+            getCTCrossesAt(true).setVal(crossesAt);
+        }
+    }
+
+    /**
+     * @return the id of the axis this axis crosses, or -1 if unset
+     * @since 6.1.0
+     */
+    public long getCrossAxisId() {
+        CTUnsignedInt crossAx = getCTCrossAx();
+        return crossAx == null ? -1L : crossAx.getVal();
+    }
+
+    /**
+     * @return the extension list of the axis, or null if unset
+     * @since 6.1.0
+     */
+    public XDDFChartExtensionList getExtensionList() {
+        CTExtensionList extLst = getCTExtLst(false);
+        return extLst == null ? null : new XDDFChartExtensionList(extLst);
+    }
+
+    /**
+     * @return the extension list of the axis, creating it if necessary
+     * @since 6.1.0
+     */
+    public XDDFChartExtensionList getOrCreateExtensionList() {
+        return new XDDFChartExtensionList(getCTExtLst(true));
+    }
+
+    /**
+     * @param list the new extension list, or null to remove it
+     * @since 6.1.0
+     */
+    public void setExtensionList(XDDFChartExtensionList list) {
+        if (list == null) {
+            unsetExtLst();
+        } else {
+            getCTExtLst(true).set(list.getXmlObject());
+        }
+    }
+
+    /**
+     * @since 6.1.0
+     */
+    public void removeExtensionList() {
+        unsetExtLst();
     }
 
     /**

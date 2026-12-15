@@ -24,6 +24,7 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 
+import org.apache.poi.util.Internal;
 import org.apache.poi.util.Units;
 import org.apache.poi.xddf.usermodel.XDDFTableCell;
 import org.apache.poi.xddf.usermodel.XDDFTableRow;
@@ -52,6 +53,14 @@ public class XSLFTableRow implements Iterable<XSLFTableCell> {
 
     public CTTableRow getXmlObject(){
         return _row.getXmlObject();
+    }
+
+    /**
+     * @since 6.1.0
+     */
+    @Internal
+    public XDDFTableRow getDrawingRow() {
+        return _row;
     }
 
     @Override
@@ -126,19 +135,7 @@ public class XSLFTableRow implements Iterable<XSLFTableCell> {
     @SuppressWarnings("WeakerAccess")
     public void mergeCells(int firstCol, int lastCol)
     {
-        if (firstCol >= lastCol) {
-            throw new IllegalArgumentException(
-                "Cannot merge, first column >= last column : "
-                + firstCol + " >= " + lastCol
-            );
-        }
-
-        final int colSpan = (lastCol - firstCol) + 1;
-
-        _cells.get(firstCol).setGridSpan(colSpan);
-        for (final XSLFTableCell cell : _cells.subList(firstCol+1, lastCol+1)) {
-            cell.setHMerge();
-        }
+        _row.mergeCells(firstCol, lastCol);
     }
 
 }

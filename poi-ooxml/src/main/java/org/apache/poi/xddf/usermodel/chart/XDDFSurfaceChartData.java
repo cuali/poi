@@ -24,6 +24,8 @@ import org.apache.poi.util.Beta;
 import org.apache.poi.util.Internal;
 import org.apache.poi.xddf.usermodel.XDDFShapeProperties;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTAxDataSource;
+import org.openxmlformats.schemas.drawingml.x2006.chart.CTBandFmt;
+import org.openxmlformats.schemas.drawingml.x2006.chart.CTBandFmts;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTDPt;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTNumDataSource;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTSerTx;
@@ -69,6 +71,52 @@ public class XDDFSurfaceChartData extends XDDFChartData {
     /**
      * Surface chart is not supporting vary color property.
      */
+
+    /**
+     * @return the number of band formats
+     * @since 6.1.0
+     */
+    public int getBandFormatCount() {
+        return chart.isSetBandFmts() ? chart.getBandFmts().sizeOfBandFmtArray() : 0;
+    }
+
+    /**
+     * @param index the index of the band format
+     * @return the shape properties of the band format, or null if out of bounds
+     * @since 6.1.0
+     */
+    public XDDFShapeProperties getBandFormat(int index) {
+        if (!chart.isSetBandFmts() || index < 0 || chart.getBandFmts().sizeOfBandFmtArray() <= index) {
+            return null;
+        }
+        CTBandFmt bandFmt = chart.getBandFmts().getBandFmtArray(index);
+        return bandFmt.isSetSpPr() ? new XDDFShapeProperties(bandFmt.getSpPr()) : null;
+    }
+
+    /**
+     * Adds a band format.
+     *
+     * @param index the band index
+     * @return the shape properties of the new band format
+     * @since 6.1.0
+     */
+    public XDDFShapeProperties addBandFormat(long index) {
+        CTBandFmts bandFmts = chart.isSetBandFmts() ? chart.getBandFmts() : chart.addNewBandFmts();
+        CTBandFmt bandFmt = bandFmts.addNewBandFmt();
+        bandFmt.addNewIdx().setVal(index);
+        return new XDDFShapeProperties(bandFmt.addNewSpPr());
+    }
+
+    /**
+     * @param index the index of the band format to remove
+     * @since 6.1.0
+     */
+    public void removeBandFormat(int index) {
+        if (chart.isSetBandFmts()) {
+            chart.getBandFmts().removeBandFmt(index);
+        }
+    }
+
     @Override
     public void setVaryColors(Boolean varyColors) {
         // nothing to do
@@ -135,6 +183,39 @@ public class XDDFSurfaceChartData extends XDDFChartData {
             return series;
         }
 
+        /**
+         * @return the extension list of this series, or null if none is set
+         * @since 6.1.0
+         */
+        public XDDFChartExtensionList getExtensionList() {
+            return getExtLst(series.isSetExtLst(), series::getExtLst);
+        }
+
+        /**
+         * @return the extension list of this series, creating it if necessary
+         * @since 6.1.0
+         */
+        public XDDFChartExtensionList getOrCreateExtensionList() {
+            return getOrCreateExtLst(series.isSetExtLst(), series::getExtLst, series::addNewExtLst);
+        }
+
+        /**
+         * @param list the new extension list, or null to remove it
+         * @since 6.1.0
+         */
+        public void setExtensionList(XDDFChartExtensionList list) {
+            setExtLst(list, series.isSetExtLst(), series::getExtLst, series::addNewExtLst, series::unsetExtLst);
+        }
+
+        /**
+         * Removes the extension list from this series.
+         *
+         * @since 6.1.0
+         */
+        public void removeExtensionList() {
+            removeExtLst(series.isSetExtLst(), series::unsetExtLst);
+        }
+
         @Override
         protected CTSerTx getSeriesText() {
             if (series.isSetTx()) {
@@ -154,26 +235,12 @@ public class XDDFSurfaceChartData extends XDDFChartData {
 
         @Override
         public XDDFShapeProperties getShapeProperties() {
-            if (series.isSetSpPr()) {
-                return new XDDFShapeProperties(series.getSpPr());
-            } else {
-                return null;
-            }
+            return getSpPr(series.isSetSpPr(), series::getSpPr);
         }
 
         @Override
         public void setShapeProperties(XDDFShapeProperties properties) {
-            if (properties == null) {
-                if (series.isSetSpPr()) {
-                    series.unsetSpPr();
-                }
-            } else {
-                if (series.isSetSpPr()) {
-                    series.setSpPr(properties.getXmlObject());
-                } else {
-                    series.addNewSpPr().set(properties.getXmlObject());
-                }
-            }
+            setSpPr(properties, series.isSetSpPr(), series::getSpPr, series::addNewSpPr, series::unsetSpPr);
         }
 
         @Override

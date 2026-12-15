@@ -21,13 +21,16 @@ public enum ChartTypes {
     AREA3D,
     BAR,
     BAR3D,
+    BUBBLE,
     DOUGHNUT,
     LINE,
     LINE3D,
+    OF_PIE,
     PIE,
     PIE3D,
     RADAR,
     SCATTER,
+    STOCK,
     SURFACE,
     SURFACE3D
 }

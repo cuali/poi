@@ -29,7 +29,11 @@ import java.util.Spliterator;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
+import javax.xml.namespace.QName;
+import javax.xml.stream.XMLStreamReader;
+
 import org.apache.poi.ooxml.POIXMLException;
+import org.apache.poi.ooxml.util.XPathHelper;
 import org.apache.poi.ooxml.util.POIXMLUnits;
 import org.apache.poi.sl.draw.DrawFactory;
 import org.apache.poi.sl.draw.DrawTextShape;
@@ -38,7 +42,6 @@ import org.apache.poi.sl.usermodel.Placeholder;
 import org.apache.poi.sl.usermodel.TextShape;
 import org.apache.poi.sl.usermodel.VerticalAlignment;
 import org.apache.poi.util.Beta;
-import org.apache.poi.util.MathUtil;
 import org.apache.poi.util.Units;
 import org.apache.poi.xddf.usermodel.text.AnchorType;
 import org.apache.poi.xddf.usermodel.text.TextContainer;
@@ -48,6 +51,8 @@ import org.apache.poi.xddf.usermodel.text.XDDFBodyProperties;
 import org.apache.poi.xddf.usermodel.text.XDDFTextBody;
 import org.apache.poi.xslf.model.PropertyFetcher;
 import org.apache.poi.xslf.model.TextBodyPropertyFetcher;
+import org.apache.xmlbeans.XmlCursor;
+import org.apache.xmlbeans.XmlException;
 import org.apache.xmlbeans.XmlObject;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTextBody;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTextBodyProperties;
@@ -55,6 +60,8 @@ import org.openxmlformats.schemas.drawingml.x2006.main.CTTextCharacterProperties
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTextListStyle;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTextParagraph;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTextParagraphProperties;
+import org.openxmlformats.schemas.presentationml.x2006.main.CTPlaceholder;
+import org.openxmlformats.schemas.presentationml.x2006.main.STPlaceholderType;
 
 /**
  * Represents a shape that can hold text.
@@ -315,7 +322,7 @@ public abstract class XSLFTextShape extends XSLFSimpleShape
     public void setTextRotation(Double rotation) {
         CTTextBodyProperties bodyPr = getTextBodyPr(true);
         if (bodyPr != null) {
-            bodyPr.setRot(MathUtil.safeDoubleToInt(rotation * 60000.));
+            XDDFBodyProperties.of(bodyPr).setTextRotation(rotation);
         }
     }
 
@@ -768,18 +775,169 @@ public abstract class XSLFTextShape extends XSLFSimpleShape
 
     @Override
     public <R> Optional<R> findDefinedParagraphProperty(Predicate<CTTextParagraphProperties> isSet,
-        Function<CTTextParagraphProperties, R> getter) {
-        // indirect text properties are resolved by XSLFTextParagraph, which has
-        // the paragraph level and placeholder context needed to walk the style hierarchy
-        return Optional.empty();
+        Function<CTTextParagraphProperties, R> getter, int level) {
+        final int lvl = Math.max(level - 1, 0);
+
+        if (!(getSheet() instanceof XSLFSlideMaster)) {
+            // placeholder style hierarchy: slide layout and slide master.
+            // This shape's own list style has already been consulted by the text body.
+            PropertyFetcher<Optional<R>> fetcher = new PropertyFetcher<>() {
+                @Override
+                public boolean fetch(XSLFShape shape) {
+                    CTTextParagraphProperties props = selectParagraphProperties(shape, lvl);
+                    if (props != null && isSet.test(props)) {
+                        setValue(Optional.ofNullable(getter.apply(props)));
+                        return true;
+                    }
+                    return false;
+                }
+            };
+            fetchInheritedShapeProperty(fetcher);
+            if (fetcher.isSet()) {
+                return fetcher.getValue();
+            }
+
+            // theme default text style, only for non-placeholder shapes
+            CTTextParagraphProperties themeProps = getThemeProps(this, lvl);
+            if (themeProps != null && isSet.test(themeProps)) {
+                return Optional.ofNullable(getter.apply(themeProps));
+            }
+        }
+
+        // defaults for placeholders are defined in the slide master text styles
+        CTTextParagraphProperties masterProps = getDefaultMasterStyle(lvl);
+        return (masterProps != null && isSet.test(masterProps))
+            ? Optional.ofNullable(getter.apply(masterProps))
+            : Optional.empty();
     }
 
     @Override
     public <R> Optional<R> findDefinedRunProperty(Predicate<CTTextCharacterProperties> isSet,
-        Function<CTTextCharacterProperties, R> getter) {
-        // indirect text properties are resolved by XSLFTextParagraph, which has
-        // the paragraph level and placeholder context needed to walk the style hierarchy
-        return Optional.empty();
+        Function<CTTextCharacterProperties, R> getter, int level) {
+        final int lvl = Math.max(level - 1, 0);
+
+        if (!(getSheet() instanceof XSLFSlideMaster)) {
+            // placeholder style hierarchy: slide layout and slide master.
+            // This shape's own list style has already been consulted by the text body.
+            PropertyFetcher<Optional<R>> fetcher = new PropertyFetcher<>() {
+                @Override
+                public boolean fetch(XSLFShape shape) {
+                    CTTextParagraphProperties pPr = selectParagraphProperties(shape, lvl);
+                    CTTextCharacterProperties rPr = pPr == null ? null : pPr.getDefRPr();
+                    if (rPr != null && isSet.test(rPr)) {
+                        setValue(Optional.ofNullable(getter.apply(rPr)));
+                        return true;
+                    }
+                    return false;
+                }
+            };
+            fetchInheritedShapeProperty(fetcher);
+            if (fetcher.isSet()) {
+                return fetcher.getValue();
+            }
+
+            // theme default text style, only for non-placeholder shapes
+            CTTextParagraphProperties themeProps = getThemeProps(this, lvl);
+            CTTextCharacterProperties themeRPr = themeProps == null ? null : themeProps.getDefRPr();
+            if (themeRPr != null && isSet.test(themeRPr)) {
+                return Optional.ofNullable(getter.apply(themeRPr));
+            }
+        }
+
+        // defaults for placeholders are defined in the slide master text styles
+        CTTextParagraphProperties masterProps = getDefaultMasterStyle(lvl);
+        CTTextCharacterProperties masterRPr = masterProps == null ? null : masterProps.getDefRPr();
+        return (masterRPr != null && isSet.test(masterRPr))
+            ? Optional.ofNullable(getter.apply(masterRPr))
+            : Optional.empty();
+    }
+
+    private static final QName[] TX_BODY = { new QName(PML_NS, "txBody") };
+    private static final QName[] LST_STYLE = { new QName(DML_NS, "lstStyle") };
+
+    /**
+     * Selects the paragraph properties of the given level from the text body list style
+     * of the shape XML.
+     */
+    private static CTTextParagraphProperties selectParagraphProperties(XSLFShape shape, int level) {
+        QName[] lvlProp = { new QName(DML_NS, "lvl" + (level + 1) + "pPr") };
+        try {
+            return XPathHelper.selectProperty(shape.getXmlObject(), CTTextParagraphProperties.class,
+                XSLFTextShape::parseParagraphProperties, TX_BODY, LST_STYLE, lvlProp);
+        } catch (XmlException e) {
+            return null;
+        }
+    }
+
+    private static CTTextParagraphProperties parseParagraphProperties(XMLStreamReader reader) throws XmlException {
+        CTTextParagraph para = CTTextParagraph.Factory.parse(reader);
+        return (para != null && para.isSetPPr()) ? para.getPPr() : null;
+    }
+
+    /**
+     * @return the default text style of the presentation, or null for placeholder shapes
+     */
+    private static CTTextParagraphProperties getThemeProps(XSLFShape shape, int level) {
+        if (shape.isPlaceholder()) {
+            return null;
+        }
+        XMLSlideShow ppt = shape.getSheet().getSlideShow();
+        CTTextListStyle dts = ppt.getCTPresentation().getDefaultTextStyle();
+        return (dts == null || level < 0 || level > 8) ? null : getLevel(dts, level);
+    }
+
+    private static CTTextParagraphProperties getLevel(CTTextListStyle style, int level) {
+        return switch (level) {
+            case 0 -> style.getLvl1PPr();
+            case 1 -> style.getLvl2PPr();
+            case 2 -> style.getLvl3PPr();
+            case 3 -> style.getLvl4PPr();
+            case 4 -> style.getLvl5PPr();
+            case 5 -> style.getLvl6PPr();
+            case 6 -> style.getLvl7PPr();
+            case 7 -> style.getLvl8PPr();
+            case 8 -> style.getLvl9PPr();
+            default -> null;
+        };
+    }
+
+    /**
+     * @param level the 0-based level
+     * @return master style text paragraph properties, or <code>null</code> if
+     * there are no master slides or the master slides do not contain a text paragraph
+     */
+    CTTextParagraphProperties getDefaultMasterStyle(int level) {
+        CTPlaceholder ph = getPlaceholderDetails().getCTPlaceholder(false);
+        String defaultStyleSelector = switch (ph == null ? -1 : ph.getType().intValue()) {
+            case STPlaceholderType.INT_TITLE, STPlaceholderType.INT_CTR_TITLE ->
+                    "titleStyle"; // no placeholder means plain text box
+            case -1, STPlaceholderType.INT_FTR, STPlaceholderType.INT_SLD_NUM, STPlaceholderType.INT_DT -> "otherStyle";
+            default -> "bodyStyle";
+        };
+
+        // wind up and find the root master sheet which must be slide master
+        XSLFSheet masterSheet = getSheet();
+        for (XSLFSheet m = masterSheet; m != null; m = (XSLFSheet)m.getMasterSheet()) {
+            masterSheet = m;
+            XmlObject xo = masterSheet.getXmlObject();
+            try (XmlCursor cur = xo.newCursor()) {
+                cur.push();
+                if ((cur.toChild(PML_NS, "txStyles") && cur.toChild(PML_NS, defaultStyleSelector)) ||
+                    (cur.pop() && cur.toChild(PML_NS, "notesStyle"))) {
+                    int lvl = level;
+                    while (lvl >= 0) {
+                        cur.push();
+                        if (cur.toChild(DML_NS, "lvl" +(lvl+1)+ "pPr")) {
+                            return (CTTextParagraphProperties)cur.getObject();
+                        }
+                        cur.pop();
+                        lvl--;
+                    }
+                }
+            }
+        }
+
+        return null;
     }
 
 }

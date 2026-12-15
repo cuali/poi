@@ -24,6 +24,8 @@ import org.openxmlformats.schemas.drawingml.x2006.chart.CTAxPos;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTBoolean;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTChartLines;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTCrosses;
+import org.openxmlformats.schemas.drawingml.x2006.chart.CTExtensionList;
+import org.openxmlformats.schemas.drawingml.x2006.chart.CTDouble;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTDateAx;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTNumFmt;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTPlotArea;
@@ -101,12 +103,20 @@ public class XDDFDateAxis extends XDDFChartAxis {
     /**
      * @since 4.0.1
      */
+    /**
+     * @return the title of the axis, or null if unset
+     * @since 6.1.0
+     */
+    public XDDFTitle getTitle() {
+        return ctDateAx.isSetTitle() ? new XDDFTitle(parent, ctDateAx.getTitle()) : null;
+    }
+
     @Override
     public void setTitle(String text) {
         if (!ctDateAx.isSetTitle()) {
             ctDateAx.addNewTitle();
         }
-        XDDFTitle title = new XDDFTitle(null, ctDateAx.getTitle());
+        XDDFTitle title = new XDDFTitle(parent, ctDateAx.getTitle());
         title.setOverlay(false);
         title.setText(text);
     }
@@ -189,6 +199,126 @@ public class XDDFDateAxis extends XDDFChartAxis {
         return ctDateAx.isSetNumFmt();
     }
 
+    /**
+     * @return the base time unit, or null if unset
+     * @since 6.1.0
+     */
+    public TimeUnit getBaseTimeUnit() {
+        return ctDateAx.isSetBaseTimeUnit() ? TimeUnit.valueOf(ctDateAx.getBaseTimeUnit().getVal()) : null;
+    }
+
+    /**
+     * @param unit the base time unit, or null to unset
+     * @since 6.1.0
+     */
+    public void setBaseTimeUnit(TimeUnit unit) {
+        if (unit == null) {
+            if (ctDateAx.isSetBaseTimeUnit()) {
+                ctDateAx.unsetBaseTimeUnit();
+            }
+        } else {
+            (ctDateAx.isSetBaseTimeUnit() ? ctDateAx.getBaseTimeUnit() : ctDateAx.addNewBaseTimeUnit())
+                .setVal(unit.underlying);
+        }
+    }
+
+    /**
+     * @return the major time unit, or null if unset
+     * @since 6.1.0
+     */
+    public TimeUnit getMajorTimeUnit() {
+        return ctDateAx.isSetMajorTimeUnit() ? TimeUnit.valueOf(ctDateAx.getMajorTimeUnit().getVal()) : null;
+    }
+
+    /**
+     * @param unit the major time unit, or null to unset
+     * @since 6.1.0
+     */
+    public void setMajorTimeUnit(TimeUnit unit) {
+        if (unit == null) {
+            if (ctDateAx.isSetMajorTimeUnit()) {
+                ctDateAx.unsetMajorTimeUnit();
+            }
+        } else {
+            (ctDateAx.isSetMajorTimeUnit() ? ctDateAx.getMajorTimeUnit() : ctDateAx.addNewMajorTimeUnit())
+                .setVal(unit.underlying);
+        }
+    }
+
+    /**
+     * @return the minor time unit, or null if unset
+     * @since 6.1.0
+     */
+    public TimeUnit getMinorTimeUnit() {
+        return ctDateAx.isSetMinorTimeUnit() ? TimeUnit.valueOf(ctDateAx.getMinorTimeUnit().getVal()) : null;
+    }
+
+    /**
+     * @param unit the minor time unit, or null to unset
+     * @since 6.1.0
+     */
+    public void setMinorTimeUnit(TimeUnit unit) {
+        if (unit == null) {
+            if (ctDateAx.isSetMinorTimeUnit()) {
+                ctDateAx.unsetMinorTimeUnit();
+            }
+        } else {
+            (ctDateAx.isSetMinorTimeUnit() ? ctDateAx.getMinorTimeUnit() : ctDateAx.addNewMinorTimeUnit())
+                .setVal(unit.underlying);
+        }
+    }
+
+    /**
+     * @return whether the axis is automatically scaled, or null if unset
+     * @since 6.1.0
+     */
+    public Boolean getAuto() {
+        return ctDateAx.isSetAuto() ? ctDateAx.getAuto().getVal() : null;
+    }
+
+    /**
+     * @param auto whether the axis is automatically scaled, or null to unset
+     * @since 6.1.0
+     */
+    public void setAuto(Boolean auto) {
+        if (auto == null) {
+            if (ctDateAx.isSetAuto()) {
+                ctDateAx.unsetAuto();
+            }
+        } else {
+            (ctDateAx.isSetAuto() ? ctDateAx.getAuto() : ctDateAx.addNewAuto()).setVal(auto);
+        }
+    }
+
+    /**
+     * @return the label offset as percentage, or null if unset
+     * @since 6.1.0
+     */
+    public Integer getLabelOffset() {
+        if (!ctDateAx.isSetLblOffset() || ctDateAx.getLblOffset().xgetVal() == null) {
+            return null;
+        }
+        String value = ctDateAx.getLblOffset().xgetVal().getStringValue();
+        return Integer.valueOf(value.endsWith("%") ? value.substring(0, value.length() - 1) : value);
+    }
+
+    /**
+     * @param percent the label offset as percentage (0-1000), or null to unset
+     * @since 6.1.0
+     */
+    public void setLabelOffset(Integer percent) {
+        if (percent == null) {
+            if (ctDateAx.isSetLblOffset()) {
+                ctDateAx.unsetLblOffset();
+            }
+        } else if (percent < 0 || 1000 < percent) {
+            throw new IllegalArgumentException("Minimum inclusive: 0. Maximum inclusive: 1000.");
+        } else {
+            (ctDateAx.isSetLblOffset() ? ctDateAx.getLblOffset() : ctDateAx.addNewLblOffset())
+                .setVal(percent + "%");
+        }
+    }
+
     @Override
     protected CTNumFmt getCTNumFmt() {
         if (ctDateAx.isSetNumFmt()) {
@@ -213,6 +343,28 @@ public class XDDFDateAxis extends XDDFChartAxis {
     }
 
     @Override
+    protected CTDouble getCTCrossesAt(boolean create) {
+        if (ctDateAx.isSetCrossesAt()) {
+            return ctDateAx.getCrossesAt();
+        }
+        return create ? ctDateAx.addNewCrossesAt() : null;
+    }
+
+    @Override
+    protected void unsetCrossesAt() {
+        if (ctDateAx.isSetCrossesAt()) {
+            ctDateAx.unsetCrossesAt();
+        }
+    }
+
+    @Override
+    protected void unsetCrosses() {
+        if (ctDateAx.isSetCrosses()) {
+            ctDateAx.unsetCrosses();
+        }
+    }
+
+    @Override
     protected CTBoolean getDelete() {
         return ctDateAx.getDelete();
     }
@@ -230,6 +382,27 @@ public class XDDFDateAxis extends XDDFChartAxis {
     @Override
     protected CTTickLblPos getCTTickLblPos() {
         return ctDateAx.getTickLblPos();
+    }
+
+
+    @Override
+    protected CTUnsignedInt getCTCrossAx() {
+        return ctDateAx.getCrossAx();
+    }
+
+    @Override
+    protected CTExtensionList getCTExtLst(boolean create) {
+        if (ctDateAx.isSetExtLst()) {
+            return ctDateAx.getExtLst();
+        }
+        return create ? ctDateAx.addNewExtLst() : null;
+    }
+
+    @Override
+    protected void unsetExtLst() {
+        if (ctDateAx.isSetExtLst()) {
+            ctDateAx.unsetExtLst();
+        }
     }
 
     private void initializeAxis(CTPlotArea plotArea, AxisPosition position) {

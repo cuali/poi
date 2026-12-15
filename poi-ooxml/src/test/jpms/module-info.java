@@ -185,6 +185,7 @@ module org.apache.poi.ooxml {
     opens org.apache.poi.xddf.usermodel to org.junit.platform.commons;
     opens org.apache.poi.xddf.usermodel.text to org.junit.platform.commons;
     opens org.apache.poi.xddf.usermodel.chart to org.junit.platform.commons;
+    opens org.apache.poi.xddf.usermodel.legacy to org.junit.platform.commons;
     opens org.apache.poi.openxml4j.exceptions to org.junit.platform.commons;
     opens org.apache.poi.openxml4j.opc.internal to org.junit.platform.commons;
     opens org.apache.poi.openxml4j.opc.internal.marshallers to org.junit.platform.commons;

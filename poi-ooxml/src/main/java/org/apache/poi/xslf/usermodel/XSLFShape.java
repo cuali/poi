@@ -37,12 +37,14 @@ import org.apache.poi.sl.usermodel.PlaceholderDetails;
 import org.apache.poi.sl.usermodel.Shape;
 import org.apache.poi.sl.usermodel.SimpleShape;
 import org.apache.poi.util.Beta;
+import org.apache.poi.util.Removal;
 import org.apache.poi.util.Internal;
 import org.apache.poi.xddf.usermodel.SchemeColor;
+import org.apache.poi.xddf.usermodel.XDDFEffectList;
 import org.apache.poi.xddf.usermodel.XDDFFillProperties;
 import org.apache.poi.xddf.usermodel.XDDFGradientFillProperties;
 import org.apache.poi.xddf.usermodel.XDDFNoFillProperties;
-import org.apache.poi.xddf.usermodel.XDDFNonVisualDrawingProps;
+import org.apache.poi.xddf.usermodel.XDDFNonVisualDrawingProperties;
 import org.apache.poi.xddf.usermodel.XDDFPictureFillProperties;
 import org.apache.poi.xddf.usermodel.XDDFShapeProperties;
 import org.apache.poi.xddf.usermodel.XDDFShapeStyle;
@@ -50,7 +52,6 @@ import org.apache.poi.xddf.usermodel.XDDFSolidFillProperties;
 import org.apache.poi.xddf.usermodel.XDDFStyleMatrix;
 import org.apache.poi.xddf.usermodel.XDDFStyleMatrixReference;
 import org.apache.poi.xslf.model.PropertyFetcher;
-import org.apache.poi.xslf.usermodel.XSLFPropertiesDelegate.XSLFFillProperties;
 import org.apache.xmlbeans.XmlCursor;
 import org.apache.xmlbeans.XmlException;
 import org.apache.xmlbeans.XmlObject;
@@ -100,7 +101,7 @@ public abstract class XSLFShape implements Shape<XSLFShape,XSLFTextParagraph> {
     private XSLFShapeContainer _parent;
 
     private XDDFShapeStyle _spStyle;
-    private XDDFNonVisualDrawingProps _nvPr;
+    private XDDFNonVisualDrawingProperties _nvPr;
 
     protected XSLFShape(XmlObject shape, XSLFSheet sheet) {
         _shape = shape;
@@ -123,17 +124,17 @@ public abstract class XSLFShape implements Shape<XSLFShape,XSLFTextParagraph> {
 
     @Override
     public String getShapeName() {
-        var nonVisualDrawingProps = getDrawingCNvPr();
-        return nonVisualDrawingProps == null ? null : nonVisualDrawingProps.getName();
+        var nonVisualDrawingProperties = getDrawingCNvPr();
+        return nonVisualDrawingProperties == null ? null : nonVisualDrawingProperties.getName();
     }
 
     @Override
     public int getShapeId() {
-        var nonVisualDrawingProps = getDrawingCNvPr();
-        if (nonVisualDrawingProps == null) {
+        var nonVisualDrawingProperties = getDrawingCNvPr();
+        if (nonVisualDrawingProperties == null) {
             throw new IllegalStateException("no underlying shape exists");
         }
-        return Math.toIntExact(nonVisualDrawingProps.getId());
+        return Math.toIntExact(nonVisualDrawingProperties.getId());
     }
 
     /**
@@ -215,26 +216,34 @@ public abstract class XSLFShape implements Shape<XSLFShape,XSLFTextParagraph> {
                     }
                 }
 
-                XSLFFillProperties fp = XSLFPropertiesDelegate.getFillDelegate(shape.getShapeProperties());
-                if (fp == null) {
+                XmlObject props = shape.getShapeProperties();
+                if (props == null) {
                     return false;
                 }
 
-                if (fp.isSetNoFill()) {
+                XDDFFillProperties fill = shape.getShapeFillProperties();
+                if (fill instanceof XDDFNoFillProperties) {
                     setValue(null);
                     return true;
                 }
 
-                PaintStyle paint = selectPaint(fp, null, pp, theme, hasPlaceholder);
+                PaintStyle paint = selectPaint(fill, null, pp, theme, hasPlaceholder);
                 if (paint != null) {
                     setValue(paint);
                     return true;
                 }
 
+                if (props instanceof CTStyleMatrixReference styleRef) {
+                    paint = selectPaint(XDDFStyleMatrixReference.of(styleRef), theme, false, hasPlaceholder);
+                    if (paint != null) {
+                        setValue(paint);
+                        return true;
+                    }
+                }
+
                 CTShapeStyle style = shape.getSpStyle();
                 if (style != null) {
-                    fp = XSLFPropertiesDelegate.getFillDelegate(style.getFillRef());
-                    paint = selectPaint(fp, null, pp, theme, hasPlaceholder);
+                    paint = selectPaint(XDDFStyleMatrixReference.of(style.getFillRef()), theme, false, hasPlaceholder);
                 }
                 if (paint != null) {
                     setValue(paint);
@@ -248,6 +257,25 @@ public abstract class XSLFShape implements Shape<XSLFShape,XSLFTextParagraph> {
         fetchShapeProperty(fetcher);
 
         return fetcher.getValue();
+    }
+
+    /**
+     * @return the fill of the shape properties, or null if none is set
+     * @since 6.1.0
+     */
+    protected XDDFFillProperties getShapeFillProperties() {
+        return XDDFFillProperties.forContainer(getShapeProperties());
+    }
+
+    /**
+     * @return the effect list of the shape properties, or null if none is set
+     * @since 6.1.0
+     */
+    protected XDDFEffectList getShapeEffectList() {
+        XmlObject props = getShapeProperties();
+        return props instanceof CTShapeProperties shapeProps
+            ? new XDDFShapeProperties(shapeProps).getEffectList()
+            : null;
     }
 
     @SuppressWarnings("unused")
@@ -264,18 +292,23 @@ public abstract class XSLFShape implements Shape<XSLFShape,XSLFTextParagraph> {
         return getChild(CTGroupShapeProperties.class, PML_NS, "grpSpPr");
     }
 
+    /**
+     * @deprecated use {@link #getDrawingCNvPr()} instead
+     */
+    @Deprecated
+    @Removal(version = "8.0.0")
     protected CTNonVisualDrawingProps getCNvPr() {
-        XDDFNonVisualDrawingProps props = getDrawingCNvPr();
+        XDDFNonVisualDrawingProperties props = getDrawingCNvPr();
         return props == null ? null : props.getXmlObject();
     }
 
     /**
      * @since 6.1.0
      */
-    protected XDDFNonVisualDrawingProps getDrawingCNvPr() {
+    protected XDDFNonVisualDrawingProperties getDrawingCNvPr() {
         try {
             if (_nvPr == null) {
-                _nvPr = XDDFNonVisualDrawingProps.of(
+                _nvPr = XDDFNonVisualDrawingProperties.of(
                     XPathHelper.selectProperty(getXmlObject(), CTNonVisualDrawingProps.class, null, NV_CONTAINER, CNV_PROPS));
             }
             return _nvPr;
@@ -391,6 +424,21 @@ public abstract class XSLFShape implements Shape<XSLFShape,XSLFTextParagraph> {
             return true;
         }
 
+        return fetchInheritedShapeProperty(visitor);
+    }
+
+    /**
+     * Like {@link #fetchShapeProperty(PropertyFetcher)} but without trying
+     * this shape itself. Used when the properties of this shape have already
+     * been consulted, e.g. by its text body.
+     *
+     * @param visitor the object that collects the desired property
+     * @return true if the property was fetched
+     * @since 6.1.0
+     */
+    @SuppressWarnings("WeakerAccess")
+    @Internal
+    public boolean fetchInheritedShapeProperty(PropertyFetcher<?> visitor) {
         final CTPlaceholder ph = getPlaceholderDetails().getCTPlaceholder(false);
         if (ph == null) {
             return false;
@@ -398,8 +446,7 @@ public abstract class XSLFShape implements Shape<XSLFShape,XSLFTextParagraph> {
         MasterSheet<XSLFShape,XSLFTextParagraph> sm = getSheet().getMasterSheet();
 
         // try slide layout
-        if (sm instanceof XSLFSlideLayout) {
-            XSLFSlideLayout slideLayout = (XSLFSlideLayout)sm;
+        if (sm instanceof XSLFSlideLayout slideLayout) {
             XSLFSimpleShape placeholderShape = slideLayout.getPlaceholder(ph);
             if (placeholderShape != null && visitor.fetch(placeholderShape)) {
                 return true;
@@ -408,8 +455,7 @@ public abstract class XSLFShape implements Shape<XSLFShape,XSLFTextParagraph> {
         }
 
         // try slide master
-        if (sm instanceof XSLFSlideMaster) {
-            XSLFSlideMaster master = (XSLFSlideMaster)sm;
+        if (sm instanceof XSLFSlideMaster master) {
             int textType = getPlaceholderType(ph);
             XSLFSimpleShape masterShape = master.getPlaceholderByType(textType);
             return masterShape != null && visitor.fetch(masterShape);
@@ -435,19 +481,16 @@ public abstract class XSLFShape implements Shape<XSLFShape,XSLFTextParagraph> {
      * Convert shape fill into java.awt.Paint. The result is either Color or
      * TexturePaint or GradientPaint or null
      *
-     * @param fp          a properties handler specific to the underlying shape properties
+     * @param fill        the fill properties
      * @param phClr       context color
      * @param parentPart  the parent package part. Any external references (images, etc.) are resolved relative to it.
      * @param theme       the theme for the shape/sheet
      *
      * @return  the applied Paint or null if none was applied
+     * @since 6.1.0
      */
     @SuppressWarnings("WeakerAccess")
-    protected PaintStyle selectPaint(XSLFFillProperties fp, final CTSchemeColor phClr, final PackagePart parentPart, final XSLFTheme theme, boolean hasPlaceholder) {
-        if (fp == null) {
-            return null;
-        }
-        XDDFFillProperties fill = fp.getFill();
+    protected PaintStyle selectPaint(XDDFFillProperties fill, final CTSchemeColor phClr, final PackagePart parentPart, final XSLFTheme theme, boolean hasPlaceholder) {
         if (fill instanceof XDDFNoFillProperties) {
             return null;
         } else if (fill instanceof XDDFSolidFillProperties solidFill) {
@@ -456,8 +499,6 @@ public abstract class XSLFShape implements Shape<XSLFShape,XSLFTextParagraph> {
             return selectPaint(blipFill, parentPart, phClr, theme);
         } else if (fill instanceof XDDFGradientFillProperties gradFill) {
             return selectPaint(gradFill, phClr, theme);
-        } else if (fp.isSetMatrixStyle()) {
-            return selectPaint(fp.getMatrixStyle(), theme, fp.isLineStyle(), hasPlaceholder);
         } else if (phClr != null) {
             return selectPaint(phClr, theme);
         } else {
@@ -534,15 +575,15 @@ public abstract class XSLFShape implements Shape<XSLFShape,XSLFTextParagraph> {
         } else {
             return null;
         }
-        XSLFFillProperties fp = null;
+        XDDFFillProperties fill = null;
         try (XmlCursor cur = styleLst.newCursor()) {
             if (cur.toChild(Math.toIntExact(childIdx))) {
-                fp = XSLFPropertiesDelegate.getFillDelegate(cur.getObject());
+                fill = XDDFFillProperties.forContainer(cur.getObject());
             }
         }
 
         CTSchemeColor phClr = fillRef.getXmlObject().getSchemeClr();
-        PaintStyle res =  selectPaint(fp, phClr, theme.getPackagePart(), theme, hasPlaceholder);
+        PaintStyle res =  selectPaint(fill, phClr, theme.getPackagePart(), theme, hasPlaceholder);
         // check for empty placeholder value
         // see http://officeopenxml.com/prSlide-color.php - "Color Placeholders within Themes"
         if (res != null || hasPlaceholder) {

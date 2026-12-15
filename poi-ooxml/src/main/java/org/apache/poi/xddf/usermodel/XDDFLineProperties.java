@@ -282,6 +282,15 @@ public class XDDFLineProperties {
         }
     }
 
+    /**
+     * @return the head end, creating it if necessary
+     * @since 6.1.0
+     */
+    public XDDFLineEndProperties getOrCreateHeadEnd() {
+        return new XDDFLineEndProperties(
+            props.isSetHeadEnd() ? props.getHeadEnd() : props.addNewHeadEnd());
+    }
+
     public void setHeadEnd(XDDFLineEndProperties properties) {
         if (properties == null) {
             if (props.isSetHeadEnd()) {
@@ -300,6 +309,15 @@ public class XDDFLineProperties {
         }
     }
 
+    /**
+     * @return the tail end, creating it if necessary
+     * @since 6.1.0
+     */
+    public XDDFLineEndProperties getOrCreateTailEnd() {
+        return new XDDFLineEndProperties(
+            props.isSetTailEnd() ? props.getTailEnd() : props.addNewTailEnd());
+    }
+
     public void setTailEnd(XDDFLineEndProperties properties) {
         if (properties == null) {
             if (props.isSetTailEnd()) {
@@ -307,6 +325,49 @@ public class XDDFLineProperties {
             }
         } else {
             props.setTailEnd(properties.getXmlObject());
+        }
+    }
+
+    /**
+     * Applies the default line properties used by PowerPoint for table cell borders:
+     * removes a noFill, and sets a solid preset dash, a single compound line, a center
+     * pen alignment, a flat cap, a round join and no head/tail end decorations for the
+     * properties which are not set yet.
+     *
+     * @since 6.1.0
+     */
+    public void setDefaults() {
+        if (props.isSetNoFill()) {
+            props.unsetNoFill();
+        }
+        if (!props.isSetPrstDash()) {
+            setPresetDash(new XDDFPresetLineDash(PresetLineDash.SOLID));
+        }
+        if (!props.isSetCmpd()) {
+            setCompoundLine(CompoundLine.SINGLE);
+        }
+        if (!props.isSetAlgn()) {
+            setPenAlignment(PenAlignment.CENTER);
+        }
+        if (!props.isSetCap()) {
+            setLineCap(LineCap.FLAT);
+        }
+        if (!props.isSetRound()) {
+            props.addNewRound();
+        }
+        if (!props.isSetHeadEnd()) {
+            XDDFLineEndProperties head = new XDDFLineEndProperties();
+            head.setType(LineEndType.NONE);
+            head.setWidth(LineEndWidth.MEDIUM);
+            head.setLength(LineEndLength.MEDIUM);
+            setHeadEnd(head);
+        }
+        if (!props.isSetTailEnd()) {
+            XDDFLineEndProperties tail = new XDDFLineEndProperties();
+            tail.setType(LineEndType.NONE);
+            tail.setWidth(LineEndWidth.MEDIUM);
+            tail.setLength(LineEndLength.MEDIUM);
+            setTailEnd(tail);
         }
     }
 
@@ -334,5 +395,13 @@ public class XDDFLineProperties {
         } else {
             props.setW(Units.toEMU(width));
         }
+    }
+
+    /**
+     * @return a detached copy of these line properties
+     * @since 6.1.0
+     */
+    public XDDFLineProperties copy() {
+        return new XDDFLineProperties((CTLineProperties) props.copy());
     }
 }

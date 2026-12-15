@@ -51,7 +51,7 @@ public class XDDFPositiveFixedPercentage {
      * @return the value as a fraction between 0 and 1
      */
     public double getValue() {
-        return POIXMLUnits.parsePercent(percentage.xgetVal()) / 100_000d;
+        return percentage.xgetVal() == null ? 0d : POIXMLUnits.parsePercent(percentage.xgetVal()) / 100_000d;
     }
 
     /**

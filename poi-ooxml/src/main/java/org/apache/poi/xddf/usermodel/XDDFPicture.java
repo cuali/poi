@@ -57,7 +57,7 @@ public class XDDFPicture {
      * @since 6.1.0
      */
     public Integer getAlpha() {
-        return blip.sizeOfAlphaModFixArray() > 0
+        return blip.sizeOfAlphaModFixArray() > 0 && blip.getAlphaModFixArray(0).isSetAmt()
             ? POIXMLUnits.parsePercent(blip.getAlphaModFixArray(0).xgetAmt())
             : null;
     }

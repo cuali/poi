@@ -56,4 +56,45 @@ class TestXDDFMisc {
         assertEquals(0.42, percentage.getValue(), 0.00001);
         assertNotNull(percentage.getXmlObject());
     }
+    @Test
+    void testColorTransforms() {
+        XDDFColor color = XDDFColor.from(new byte[]{1, 2, 3});
+        assertTrue(color.getTransforms().isEmpty());
+        assertNull(color.getTransform(ColorTransformType.TINT));
+
+        XDDFColorTransform tint = color.addTransform(ColorTransformType.TINT);
+        assertEquals(ColorTransformType.TINT, tint.getType());
+        tint.setPercentValue(45.0);
+        assertEquals(45.0, tint.getPercentValue(), 0);
+        assertEquals(45000, tint.getValue());
+        // the transform is written into the underlying xml
+        assertTrue(color.getColorContainer().getSrgbClr().xmlText().contains("tint val=\"45000\""));
+
+        XDDFColorTransform hue = color.addTransform(ColorTransformType.HUE);
+        hue.setAngleValue(90.0);
+        assertEquals(90.0, hue.getAngleValue(), 0);
+        assertEquals(5_400_000, hue.getValue());
+
+        XDDFColorTransform alpha = color.addTransform(ColorTransformType.ALPHA);
+        alpha.setPercentValue(80.0);
+        assertEquals(3, color.getTransforms().size());
+
+        color.removeTransform(ColorTransformType.TINT);
+        assertEquals(2, color.getTransforms().size());
+        assertNull(color.getTransform(ColorTransformType.TINT));
+
+        color.clearTransforms();
+        assertTrue(color.getTransforms().isEmpty());
+    }
+
+    @Test
+    void testColorToAWT() {
+        assertEquals(new java.awt.Color(1, 2, 3), XDDFColor.from(new byte[]{1, 2, 3}).getAWTColor());
+        assertNotNull(XDDFColor.from(PresetColor.RED).getAWTColor());
+        // a scheme color needs a resolver
+        assertNull(XDDFColor.from(SchemeColor.ACCENT_1).getAWTColor());
+        assertEquals(java.awt.Color.BLUE,
+            XDDFColor.from(SchemeColor.ACCENT_1).getAWTColor(
+                scheme -> XDDFColor.from(PresetColor.BLUE)));
+    }
 }

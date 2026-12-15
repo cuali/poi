@@ -31,6 +31,9 @@ public class XDDFColorSchemeBased extends XDDFColor {
         this(CTSchemeColor.Factory.newInstance(), CTColor.Factory.newInstance());
         setValue(color);
         container.setSchemeClr(this.color);
+        // XmlBeans copies the element when it is attached, so operate on the
+        // stored copy from here on instead of the detached original
+        this.color = container.getSchemeClr();
     }
 
     @Internal

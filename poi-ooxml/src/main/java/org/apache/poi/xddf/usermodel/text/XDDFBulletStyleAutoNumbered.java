@@ -36,11 +36,14 @@ public class XDDFBulletStyleAutoNumbered implements XDDFBulletStyle {
     }
 
     public AutonumberScheme getType() {
-        return AutonumberScheme.valueOf(style.getType());
+        return style.xgetType() == null ? null : AutonumberScheme.valueOf(style.getType());
     }
 
     public void setType(AutonumberScheme scheme) {
-        style.setType(scheme.underlying);
+        // the type attribute is required, a null value is ignored
+        if (scheme != null) {
+            style.setType(scheme.underlying);
+        }
     }
 
     public int getStartAt() {

@@ -25,12 +25,27 @@ import org.openxmlformats.schemas.drawingml.x2006.main.CTLineEndProperties;
 public class XDDFLineEndProperties {
     private CTLineEndProperties props;
 
+    /**
+     * @since 6.1.0
+     */
+    public XDDFLineEndProperties() {
+        this(CTLineEndProperties.Factory.newInstance());
+    }
+
     protected XDDFLineEndProperties(CTLineEndProperties properties) {
         this.props = properties;
     }
 
+    /**
+     * @since 6.1.0
+     */
     @Internal
-    protected CTLineEndProperties getXmlObject() {
+    public static XDDFLineEndProperties of(CTLineEndProperties properties) {
+        return properties == null ? null : new XDDFLineEndProperties(properties);
+    }
+
+    @Internal
+    public CTLineEndProperties getXmlObject() {
         return props;
     }
 
@@ -39,7 +54,13 @@ public class XDDFLineEndProperties {
     }
 
     public void setLength(LineEndLength length) {
-        props.setLen(length.underlying);
+        if (length == null) {
+            if (props.isSetLen()) {
+                props.unsetLen();
+            }
+        } else {
+            props.setLen(length.underlying);
+        }
     }
 
     public LineEndType getType() {
@@ -47,7 +68,13 @@ public class XDDFLineEndProperties {
     }
 
     public void setType(LineEndType type) {
-        props.setType(type.underlying);
+        if (type == null) {
+            if (props.isSetType()) {
+                props.unsetType();
+            }
+        } else {
+            props.setType(type.underlying);
+        }
     }
 
     public LineEndWidth getWidth() {
@@ -55,6 +82,12 @@ public class XDDFLineEndProperties {
     }
 
     public void setWidth(LineEndWidth width) {
-        props.setW(width.underlying);
+        if (width == null) {
+            if (props.isSetW()) {
+                props.unsetW();
+            }
+        } else {
+            props.setW(width.underlying);
+        }
     }
 }

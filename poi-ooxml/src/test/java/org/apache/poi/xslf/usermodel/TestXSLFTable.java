@@ -37,6 +37,13 @@ import java.io.IOException;
 import java.util.List;
 
 import org.apache.poi.sl.draw.DrawTableShape;
+import org.apache.poi.xddf.usermodel.PresetColor;
+import org.apache.poi.xddf.usermodel.XDDFColor;
+import org.apache.poi.xddf.usermodel.XDDFLineProperties;
+import org.apache.poi.xddf.usermodel.XDDFNoFillProperties;
+import org.apache.poi.xddf.usermodel.XDDFSolidFillProperties;
+import org.apache.poi.xddf.usermodel.XDDFTableCellBorderStyle;
+import org.apache.poi.xddf.usermodel.XDDFTableStyle;
 import org.apache.poi.sl.usermodel.*;
 import org.apache.poi.sl.usermodel.TableCell.BorderEdge;
 import org.apache.poi.util.RandomSingleton;
@@ -600,6 +607,33 @@ class TestXSLFTable {
 
             assertDoesNotThrow(tab::updateCellAnchor);
             assertNotNull(tab.getCell(0, 1).getAnchor());
+        }
+    }
+    @Test
+    void tableStyleBorderIsResolved() throws IOException {
+        try (XMLSlideShow ppt = new XMLSlideShow()) {
+            XSLFTable tbl = ppt.createSlide().createTable(2, 1);
+
+            XDDFTableStyle style = tbl.getOrCreateTableProperties().getOrCreateTableStyle();
+            XDDFLineProperties ln = style.getOrCreatePartStyle(XDDFTableStyle.TablePart.wholeTbl)
+                .getOrCreateCellStyle()
+                .getOrCreateCellBorders()
+                .getOrCreateEdge(XDDFTableCellBorderStyle.Edge.insideH)
+                .getOrCreateLineProperties();
+            ln.setWidth(3.0);
+            ln.setFillProperties(new XDDFSolidFillProperties(XDDFColor.from(PresetColor.RED)));
+
+            XSLFTableCell cell = tbl.getCell(1, 0);
+            // the cell has only the default noFill border, the border is resolved from the table style
+            assertTrue(cell.getBorderProperties(BorderEdge.top).getFillProperties() instanceof XDDFNoFillProperties);
+            assertEquals(3.0, cell.getBorderWidth(BorderEdge.top), 0);
+            assertEquals(Color.red, cell.getBorderColor(BorderEdge.top));
+
+            // a direct border takes precedence over the table style
+            cell.setBorderColor(BorderEdge.top, Color.blue);
+            cell.setBorderWidth(BorderEdge.top, 6.0);
+            assertEquals(6.0, cell.getBorderWidth(BorderEdge.top), 0);
+            assertEquals(Color.blue, cell.getBorderColor(BorderEdge.top));
         }
     }
 }

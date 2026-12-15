@@ -111,6 +111,17 @@ class TestXSSFTextParagraph {
             assertEquals(color2, text.getBulletFontColor());
             assertArrayEquals(new byte[]{42, (byte) 255, 127, 0}, text.getBulletFontColorAsBytes());
 
+            // malformed values must not throw
+            bulletColor.setVal(new byte[0]);
+            assertNull(text.getBulletFontColor());
+            bulletColor.setVal(new byte[]{5});
+            assertNull(text.getBulletFontColor());
+            bulletColor.setVal(new byte[]{5, 6});
+            assertNull(text.getBulletFontColor());
+            // more than 4 bytes are read as the leading RGB value without the alpha transform
+            bulletColor.setVal(new byte[]{9, 8, 7, 6, 5});
+            assertEquals(new Color(9, 8, 7), text.getBulletFontColor());
+
             text.setBulletFontColor(new byte[]{1, 2, 3});
             assertArrayEquals(new byte[]{1, 2, 3}, text.getBulletFontColorAsBytes());
 

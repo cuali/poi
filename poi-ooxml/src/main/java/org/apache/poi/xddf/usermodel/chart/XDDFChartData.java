@@ -22,6 +22,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Supplier;
 
 import org.apache.logging.log4j.Logger;
 import org.apache.poi.logging.PoiLogManager;
@@ -32,7 +33,9 @@ import org.apache.poi.xddf.usermodel.XDDFFillProperties;
 import org.apache.poi.xddf.usermodel.XDDFLineProperties;
 import org.apache.poi.xddf.usermodel.XDDFShapeProperties;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTAxDataSource;
+import org.openxmlformats.schemas.drawingml.x2006.chart.CTChartLines;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTDPt;
+import org.openxmlformats.schemas.drawingml.x2006.chart.CTExtensionList;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTNumData;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTNumDataSource;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTNumRef;
@@ -40,6 +43,7 @@ import org.openxmlformats.schemas.drawingml.x2006.chart.CTSerTx;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTStrData;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTStrRef;
 import org.openxmlformats.schemas.drawingml.x2006.chart.CTUnsignedInt;
+import org.openxmlformats.schemas.drawingml.x2006.main.CTShapeProperties;
 
 /**
  * Base of all XDDF Chart Data
@@ -66,11 +70,17 @@ public abstract class XDDFChartData {
             XDDFChartAxis category = categories.get(axisId);
             if (category == null) {
                 XDDFValueAxis axis = values.get(axisId);
-                if (axis != null) {
+                if (axis != null && !list.contains(axis)) {
                     list.add(axis);
                 }
             } else if (category instanceof XDDFCategoryAxis) {
                 this.categoryAxis = (XDDFCategoryAxis) category;
+            } else if (category instanceof XDDFValueAxis) {
+                // scatter and bubble charts use value axes for both dimensions
+                XDDFValueAxis axis = (XDDFValueAxis) category;
+                if (!list.contains(axis)) {
+                    list.add(axis);
+                }
             }
         }
         this.valueAxes = Collections.unmodifiableList(list);
@@ -119,6 +129,16 @@ public abstract class XDDFChartData {
 
     public abstract XDDFChartData.Series addSeries(XDDFDataSource<?> category,
             XDDFNumericalDataSource<? extends Number> values);
+
+    /**
+     * @param lines the chart lines element
+     * @return the shape properties of the lines, creating them if necessary
+     * @since 6.1.0
+     */
+    @Internal
+    protected static XDDFShapeProperties getOrAddLinesProperties(CTChartLines lines) {
+        return new XDDFShapeProperties(lines.isSetSpPr() ? lines.getSpPr() : lines.addNewSpPr());
+    }
 
     public abstract static class Series {
         protected abstract CTSerTx getSeriesText();
@@ -222,6 +242,47 @@ public abstract class XDDFChartData {
         }
 
         /**
+         * @return the multi-level category reference, or null if none is set
+         * @since 6.1.0
+         */
+        public XDDFMultiLevelStringReference getMultiLevelStringReference() {
+            CTAxDataSource axDataSource = getAxDS();
+            return axDataSource != null && axDataSource.isSetMultiLvlStrRef()
+                ? XDDFMultiLevelStringReference.of(axDataSource.getMultiLvlStrRef())
+                : null;
+        }
+
+        /**
+         * @return the multi-level category reference, creating it if necessary.
+         *     The other category data sources are removed, because they are alternatives.
+         * @since 6.1.0
+         */
+        public XDDFMultiLevelStringReference getOrCreateMultiLevelStringReference() {
+            CTAxDataSource axDataSource = getAxDS();
+            if (axDataSource == null) {
+                throw new IllegalStateException("This series has no category data source");
+            }
+            if (!axDataSource.isSetMultiLvlStrRef()) {
+                if (axDataSource.isSetNumRef()) {
+                    axDataSource.unsetNumRef();
+                }
+                if (axDataSource.isSetNumLit()) {
+                    axDataSource.unsetNumLit();
+                }
+                if (axDataSource.isSetStrRef()) {
+                    axDataSource.unsetStrRef();
+                }
+                if (axDataSource.isSetStrLit()) {
+                    axDataSource.unsetStrLit();
+                }
+                axDataSource.addNewMultiLvlStrRef();
+                // the multi level reference replaces the single level category data
+                categoryData = null;
+            }
+            return XDDFMultiLevelStringReference.of(axDataSource.getMultiLvlStrRef());
+        }
+
+        /**
          * @param fill
          *      fill property for the shape representing the series.
          * @since 4.1.1
@@ -314,6 +375,15 @@ public abstract class XDDFChartData {
                 if (axDataSource.isSetNumLit()) {
                     axDataSource.unsetNumLit();
                 }
+                if (axDataSource.isSetStrRef()) {
+                    axDataSource.unsetStrRef();
+                }
+                if (axDataSource.isSetStrLit()) {
+                    axDataSource.unsetStrLit();
+                }
+                if (axDataSource.isSetMultiLvlStrRef()) {
+                    axDataSource.unsetMultiLvlStrRef();
+                }
             } else {
                 if (axDataSource.isSetNumLit()) {
                     numCache = axDataSource.getNumLit();
@@ -322,6 +392,15 @@ public abstract class XDDFChartData {
                 }
                 if (axDataSource.isSetNumRef()) {
                     axDataSource.unsetNumRef();
+                }
+                if (axDataSource.isSetStrRef()) {
+                    axDataSource.unsetStrRef();
+                }
+                if (axDataSource.isSetStrLit()) {
+                    axDataSource.unsetStrLit();
+                }
+                if (axDataSource.isSetMultiLvlStrRef()) {
+                    axDataSource.unsetMultiLvlStrRef();
                 }
             }
             return numCache;
@@ -345,6 +424,15 @@ public abstract class XDDFChartData {
                 if (axDataSource.isSetStrLit()) {
                     axDataSource.unsetStrLit();
                 }
+                if (axDataSource.isSetNumRef()) {
+                    axDataSource.unsetNumRef();
+                }
+                if (axDataSource.isSetNumLit()) {
+                    axDataSource.unsetNumLit();
+                }
+                if (axDataSource.isSetMultiLvlStrRef()) {
+                    axDataSource.unsetMultiLvlStrRef();
+                }
             } else {
                 if (axDataSource.isSetStrLit()) {
                     strCache = axDataSource.getStrLit();
@@ -354,8 +442,94 @@ public abstract class XDDFChartData {
                 if (axDataSource.isSetStrRef()) {
                     axDataSource.unsetStrRef();
                 }
+                if (axDataSource.isSetNumRef()) {
+                    axDataSource.unsetNumRef();
+                }
+                if (axDataSource.isSetNumLit()) {
+                    axDataSource.unsetNumLit();
+                }
+                if (axDataSource.isSetMultiLvlStrRef()) {
+                    axDataSource.unsetMultiLvlStrRef();
+                }
             }
             return strCache;
+        }
+
+        /**
+         * @param isSet whether the shape properties are set
+         * @param getter the getter of the shape properties
+         * @return the wrapped shape properties, or null if they aren't set
+         * @since 6.1.0
+         */
+        protected static XDDFShapeProperties getSpPr(boolean isSet, Supplier<CTShapeProperties> getter) {
+            return isSet ? new XDDFShapeProperties(getter.get()) : null;
+        }
+
+        /**
+         * @param properties the new shape properties, or null to remove them
+         * @param isSet whether the shape properties are set
+         * @param getter the getter of the shape properties
+         * @param creator the creator of the shape properties
+         * @param unsetter the unsetter of the shape properties
+         * @since 6.1.0
+         */
+        protected static void setSpPr(XDDFShapeProperties properties, boolean isSet,
+                Supplier<CTShapeProperties> getter, Supplier<CTShapeProperties> creator, Runnable unsetter) {
+            if (properties == null) {
+                if (isSet) {
+                    unsetter.run();
+                }
+                return;
+            }
+            CTShapeProperties target = isSet ? getter.get() : creator.get();
+            // setting the currently attached element would disconnect it
+            if (target != properties.getXmlObject()) {
+                target.set(properties.getXmlObject());
+            }
+        }
+
+        /**
+         * @param isSet whether the extension list is set
+         * @param getter the getter of the extension list
+         * @return the wrapped extension list, or null if it isn't set
+         * @since 6.1.0
+         */
+        protected static XDDFChartExtensionList getExtLst(boolean isSet, Supplier<CTExtensionList> getter) {
+            return XDDFChartExtensionList.get(isSet, getter);
+        }
+
+        /**
+         * @param isSet whether the extension list is set
+         * @param getter the getter of the extension list
+         * @param creator the creator of the extension list
+         * @return the wrapped extension list
+         * @since 6.1.0
+         */
+        protected static XDDFChartExtensionList getOrCreateExtLst(boolean isSet,
+                Supplier<CTExtensionList> getter, Supplier<CTExtensionList> creator) {
+            return XDDFChartExtensionList.getOrCreate(isSet, getter, creator);
+        }
+
+        /**
+         * @param list the new extension list, or null to remove it
+         * @param isSet whether the extension list is set
+         * @param getter the getter of the extension list
+         * @param creator the creator of the extension list
+         * @param unsetter the unsetter of the extension list
+         * @since 6.1.0
+         */
+        protected static void setExtLst(XDDFChartExtensionList list, boolean isSet,
+                Supplier<CTExtensionList> getter, Supplier<CTExtensionList> creator, Runnable unsetter) {
+            XDDFChartExtensionList.set(list, isSet, getter, creator, unsetter);
+        }
+
+        /**
+         * @param isSet whether the extension list is set
+         * @param unsetter the unsetter of the extension list
+         * @since 6.1.0
+         */
+        protected static void removeExtLst(boolean isSet, Runnable unsetter) {
+            XDDFChartExtensionList.remove(isSet, unsetter);
         }
 
         protected CTNumData retrieveNumCache(final CTNumDataSource numDataSource, XDDFDataSource<?> data) {

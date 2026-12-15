@@ -46,7 +46,6 @@ import org.apache.poi.xddf.usermodel.text.XDDFSpacingPoints;
 import org.apache.poi.xddf.usermodel.text.XDDFTabStop;
 import org.apache.poi.xddf.usermodel.text.XDDFTextBody;
 import org.apache.poi.xddf.usermodel.text.XDDFTextParagraph;
-import org.apache.poi.xssf.model.ParagraphPropertyFetcher;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTRegularTextRun;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTSRgbColor;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTextCharacterProperties;
@@ -190,18 +189,10 @@ public class XSSFTextParagraph extends XDDFTextParagraph implements TextContaine
      * @return alignment that is applied to the paragraph
      */
     public TextFontAlign getTextFontAlign() {
-        ParagraphPropertyFetcher<TextFontAlign> fetcher = new ParagraphPropertyFetcher<TextFontAlign>(getLevel()) {
-            public boolean fetch(CTTextParagraphProperties props) {
-                if (props.isSetFontAlgn()) {
-                    TextFontAlign val = TextFontAlign.values()[props.getFontAlgn().intValue() - 1];
-                    setValue(val);
-                    return true;
-                }
-                return false;
-            }
-        };
-        fetchParagraphProperty(fetcher);
-        return fetcher.getValue() == null ? TextFontAlign.BASELINE : fetcher.getValue();
+        return findDefinedParagraphProperty(
+                CTTextParagraphProperties::isSetFontAlgn,
+                props -> TextFontAlign.values()[props.getFontAlgn().intValue() - 1])
+            .orElse(TextFontAlign.BASELINE);
     }
 
     /**
@@ -243,37 +234,35 @@ public class XSSFTextParagraph extends XDDFTextParagraph implements TextContaine
      * A <code>null</code> value means to use the text font color.
      */
     public Color getBulletFontColor() {
-        ParagraphPropertyFetcher<Color> fetcher = new ParagraphPropertyFetcher<Color>(getLevel()) {
-            public boolean fetch(CTTextParagraphProperties props) {
-                if (props.isSetBuClr()) {
-                    if (props.getBuClr().isSetSrgbClr()) {
-                        CTSRgbColor clr = props.getBuClr().getSrgbClr();
-                        byte[] rgb = clr.getVal();
-                        if (rgb == null) {
-                            setValue(null);
-                        } else if (rgb.length == 3) {
-                            Color color = new Color(0xFF & rgb[0], 0xFF & rgb[1], 0xFF & rgb[2]);
-                            double alpha = 1.0;
-                            for (var percentage : clr.getAlphaArray()) {
-                                alpha *= XDDFPositiveFixedPercentage.of(percentage).getValue();
-                            }
-                            if (alpha < 1.0) {
-                                color = new Color(color.getRed(), color.getGreen(), color.getBlue(),
-                                    Math.max(0, Math.min(255, (int) Math.round(alpha * 255d))));
-                            }
-                            setValue(color);
-                        } else {
-                            // legacy ARGB value, with the alpha as leading byte
-                            setValue(new Color(0xFF & rgb[1], 0xFF & rgb[2], 0xFF & rgb[3], 0xFF & rgb[0]));
-                        }
-                        return true;
-                    }
-                }
-                return false;
-            }
-        };
-        fetchParagraphProperty(fetcher);
-        return fetcher.getValue();
+        return findDefinedParagraphProperty(
+                props -> props.isSetBuClr() && props.getBuClr().isSetSrgbClr(),
+                XSSFTextParagraph::fetchBulletFontColor)
+            .orElse(null);
+    }
+
+    private static Color fetchBulletFontColor(CTTextParagraphProperties props) {
+        CTSRgbColor clr = props.getBuClr().getSrgbClr();
+        byte[] rgb = clr.getVal();
+        if (rgb == null || rgb.length < 3) {
+            return null;
+        }
+        if (rgb.length == 4) {
+            // legacy ARGB value, with the alpha as leading byte
+            return new Color(0xFF & rgb[1], 0xFF & rgb[2], 0xFF & rgb[3], 0xFF & rgb[0]);
+        }
+        Color color = new Color(0xFF & rgb[0], 0xFF & rgb[1], 0xFF & rgb[2]);
+        if (rgb.length != 3) {
+            return color;
+        }
+        double alpha = 1.0;
+        for (var percentage : clr.getAlphaArray()) {
+            alpha *= XDDFPositiveFixedPercentage.of(percentage).getValue();
+        }
+        if (alpha < 1.0) {
+            color = new Color(color.getRed(), color.getGreen(), color.getBlue(),
+                Math.max(0, Math.min(255, (int) Math.round(alpha * 255d))));
+        }
+        return color;
     }
 
     /**
@@ -327,21 +316,12 @@ public class XSSFTextParagraph extends XDDFTextParagraph implements TextContaine
      * @return the bullet size
      */
     public double getBulletFontSize() {
-        ParagraphPropertyFetcher<Double> fetcher = new ParagraphPropertyFetcher<Double>(getLevel()) {
-            public boolean fetch(CTTextParagraphProperties props) {
-                if (props.isSetBuSzPct()) {
-                    setValue(POIXMLUnits.parsePercent(props.getBuSzPct().xgetVal()) * 0.001);
-                    return true;
-                }
-                if (props.isSetBuSzPts()) {
-                    setValue( - props.getBuSzPts().getVal() * 0.01);
-                    return true;
-                }
-                return false;
-            }
-        };
-        fetchParagraphProperty(fetcher);
-        return fetcher.getValue() == null ? 100 : fetcher.getValue();
+        return findDefinedParagraphProperty(
+                props -> props.isSetBuSzPct() || props.isSetBuSzPts(),
+                props -> props.isSetBuSzPct()
+                    ? POIXMLUnits.parsePercent(props.getBuSzPct().xgetVal()) * 0.001
+                    : -props.getBuSzPts().getVal() * 0.01)
+            .orElse(100d);
     }
 
     /**
@@ -383,18 +363,10 @@ public class XSSFTextParagraph extends XDDFTextParagraph implements TextContaine
      * @return the indent applied to the first line of text in the paragraph.
      */
     public double getIndent() {
-        ParagraphPropertyFetcher<Double> fetcher = new ParagraphPropertyFetcher<Double>(getLevel()) {
-            public boolean fetch(CTTextParagraphProperties props) {
-                if (props.isSetIndent()) {
-                    setValue(Units.toPoints(props.getIndent()));
-                    return true;
-                }
-                return false;
-            }
-        };
-        fetchParagraphProperty(fetcher);
-
-        return fetcher.getValue() == null ? 0 : fetcher.getValue();
+        return findDefinedParagraphProperty(
+                CTTextParagraphProperties::isSetIndent,
+                props -> Units.toPoints(props.getIndent()))
+            .orElse(0d);
     }
 
     /**
@@ -434,21 +406,13 @@ public class XSSFTextParagraph extends XDDFTextParagraph implements TextContaine
     }
 
     public double getTabStop(final int idx) {
-        ParagraphPropertyFetcher<Double> fetcher = new ParagraphPropertyFetcher<Double>(getLevel()) {
-            public boolean fetch(CTTextParagraphProperties props) {
-                if (props.isSetTabLst()) {
-                    var tabStops = props.getTabLst();
-                    if (idx < tabStops.sizeOfTabArray() ) {
-                        Double pos = XDDFTabStop.of(tabStops.getTabArray(idx)).getPosition();
-                        setValue(pos == null ? 0d : pos);
-                        return true;
-                    }
-                }
-                return false;
-            }
-        };
-        fetchParagraphProperty(fetcher);
-        return fetcher.getValue() == null ? 0. : fetcher.getValue();
+        return findDefinedParagraphProperty(
+                props -> props.isSetTabLst() && idx < props.getTabLst().sizeOfTabArray(),
+                props -> {
+                    Double pos = XDDFTabStop.of(props.getTabLst().getTabArray(idx)).getPosition();
+                    return pos == null ? 0d : pos;
+                })
+            .orElse(0d);
     }
     /**
      * Add a single tab stop to be used on a line of text when there are one or more tab characters
@@ -503,21 +467,15 @@ public class XSSFTextParagraph extends XDDFTextParagraph implements TextContaine
      * @return the vertical white space before the paragraph
      */
     public Double getSpaceBefore() {
-        ParagraphPropertyFetcher<Double> fetcher = new ParagraphPropertyFetcher<Double>(getLevel()) {
-            public boolean fetch(CTTextParagraphProperties props) {
-                if (props.isSetSpcBef()) {
+        return findDefinedParagraphProperty(
+                CTTextParagraphProperties::isSetSpcBef,
+                props -> {
                     XDDFSpacing spc = XDDFSpacing.of(props.getSpcBef());
-
-                    if (spc instanceof XDDFSpacingPercent pct) setValue(pct.getPercent());
-                    else if (spc instanceof XDDFSpacingPoints pts) setValue(-pts.getPoints());
-                    return true;
-                }
-                return false;
-            }
-        };
-        fetchParagraphProperty(fetcher);
-
-        return fetcher.getValue() == null ? 0 : fetcher.getValue();
+                    if (spc instanceof XDDFSpacingPercent pct) return pct.getPercent();
+                    else if (spc instanceof XDDFSpacingPoints pts) return -pts.getPoints();
+                    return null;
+                })
+            .orElse(0d);
     }
 
     /**
@@ -561,20 +519,15 @@ public class XSSFTextParagraph extends XDDFTextParagraph implements TextContaine
      * @return the vertical white space after the paragraph
      */
     public Double getSpaceAfter() {
-        ParagraphPropertyFetcher<Double> fetcher = new ParagraphPropertyFetcher<Double>(getLevel()) {
-            public boolean fetch(CTTextParagraphProperties props) {
-                if (props.isSetSpcAft()) {
+        return findDefinedParagraphProperty(
+                CTTextParagraphProperties::isSetSpcAft,
+                props -> {
                     XDDFSpacing spc = XDDFSpacing.of(props.getSpcAft());
-
-                    if (spc instanceof XDDFSpacingPercent pct) setValue(pct.getPercent());
-                    else if (spc instanceof XDDFSpacingPoints pts) setValue(-pts.getPoints());
-                    return true;
-                }
-                return false;
-            }
-        };
-        fetchParagraphProperty(fetcher);
-        return fetcher.getValue() == null ? 0 : fetcher.getValue();
+                    if (spc instanceof XDDFSpacingPercent pct) return pct.getPercent();
+                    else if (spc instanceof XDDFSpacingPoints pts) return -pts.getPoints();
+                    return null;
+                })
+            .orElse(0d);
     }
 
     /**
@@ -614,27 +567,11 @@ public class XSSFTextParagraph extends XDDFTextParagraph implements TextContaine
      * Returns whether this paragraph has bullets
      */
     public boolean isBullet() {
-        ParagraphPropertyFetcher<Boolean> fetcher = new ParagraphPropertyFetcher<Boolean>(getLevel()) {
-            public boolean fetch(CTTextParagraphProperties props) {
-                if (props.isSetBuNone()) {
-                    setValue(false);
-                    return true;
-                }
-                if (props.isSetBuFont()) {
-                    if (props.isSetBuChar() || props.isSetBuAutoNum()) {
-                        setValue(true);
-                        return true;
-                    } /*else {
-                        // Excel treats text with buFont but no char/autonum
-                        //  as not bulleted
-                        // Possibly the font is just used if bullets turned on again?
-                    }*/
-                }
-                return false;
-            }
-        };
-        fetchParagraphProperty(fetcher);
-        return fetcher.getValue() == null ? false : fetcher.getValue();
+        return findDefinedParagraphProperty(
+                props -> props.isSetBuNone()
+                    || (props.isSetBuFont() && (props.isSetBuChar() || props.isSetBuAutoNum())),
+                props -> !props.isSetBuNone())
+            .orElse(false);
     }
 
     /**
@@ -708,75 +645,40 @@ public class XSSFTextParagraph extends XDDFTextParagraph implements TextContaine
      * Returns whether this paragraph has automatic numbered bullets
      */
     public boolean isBulletAutoNumber() {
-        ParagraphPropertyFetcher<Boolean> fetcher = new ParagraphPropertyFetcher<Boolean>(getLevel()) {
-            public boolean fetch(CTTextParagraphProperties props) {
-                if (props.isSetBuAutoNum()) {
-                    setValue(true);
-                    return true;
-                }
-                return false;
-            }
-        };
-        fetchParagraphProperty(fetcher);
-        return fetcher.getValue() == null ? false : fetcher.getValue();
+        return findDefinedParagraphProperty(
+                CTTextParagraphProperties::isSetBuAutoNum,
+                props -> true)
+            .orElse(false);
     }
 
     /**
      * Returns the starting number if this paragraph has automatic numbered bullets, otherwise returns 0
      */
     public int getBulletAutoNumberStart() {
-        ParagraphPropertyFetcher<Integer> fetcher = new ParagraphPropertyFetcher<Integer>(getLevel()) {
-            public boolean fetch(CTTextParagraphProperties props) {
-                if (props.isSetBuAutoNum() && props.getBuAutoNum().isSetStartAt()) {
-                    setValue(props.getBuAutoNum().getStartAt());
-                    return true;
-                }
-                return false;
-            }
-        };
-        fetchParagraphProperty(fetcher);
-        return fetcher.getValue() == null ? 0 : fetcher.getValue();
+        return findDefinedParagraphProperty(
+                props -> props.isSetBuAutoNum() && props.getBuAutoNum().isSetStartAt(),
+                props -> props.getBuAutoNum().getStartAt())
+            .orElse(0);
     }
 
     /**
      * Returns the auto number scheme if this paragraph has automatic numbered bullets, otherwise returns ListAutoNumber.ARABIC_PLAIN
      */
     public ListAutoNumber getBulletAutoNumberScheme() {
-        ParagraphPropertyFetcher<ListAutoNumber> fetcher = new ParagraphPropertyFetcher<ListAutoNumber>(getLevel()) {
-            public boolean fetch(CTTextParagraphProperties props) {
-                if (props.isSetBuAutoNum() && props.getBuAutoNum().getType() != null) {
+        // Note: documentation does not define a default, return ListAutoNumber.ARABIC_PLAIN (1,2,3...)
+        return findDefinedParagraphProperty(
+                props -> props.isSetBuAutoNum() && props.getBuAutoNum().getType() != null,
+                props -> {
                     int typeIdx = props.getBuAutoNum().getType().intValue() - 1;
                     ListAutoNumber[] values = ListAutoNumber.values();
-                    if (typeIdx >= 0 && typeIdx < values.length) {
-                        setValue(values[typeIdx]);
-                    } else {
-                        // Fallback handling: use the default format when the value is out of range
-                        setValue(ListAutoNumber.ARABIC_PLAIN);
-                    }
-                    return true;
-                }
-                return false;
-            }
-        };
-        fetchParagraphProperty(fetcher);
-
-        // Note: documentation does not define a default, return ListAutoNumber.ARABIC_PLAIN (1,2,3...)
-        return fetcher.getValue() == null ? ListAutoNumber.ARABIC_PLAIN : fetcher.getValue();
+                    // Fallback handling: use the default format when the value is out of range
+                    return (typeIdx >= 0 && typeIdx < values.length)
+                        ? values[typeIdx]
+                        : ListAutoNumber.ARABIC_PLAIN;
+                })
+            .orElse(ListAutoNumber.ARABIC_PLAIN);
     }
 
-
-    @SuppressWarnings("rawtypes")
-    private boolean fetchParagraphProperty(ParagraphPropertyFetcher visitor) {
-        boolean ok = false;
-
-        if (_p.isSetPPr()) ok = visitor.fetch(_p.getPPr());
-
-        if (!ok) {
-            ok = visitor.fetch(_shape);
-        }
-
-        return ok;
-    }
 
 
     /** @deprecated use {@link #getBulletFontName()} or {@link #getDrawingBulletFont()} */
@@ -796,15 +698,13 @@ public class XSSFTextParagraph extends XDDFTextParagraph implements TextContaine
 
     @Override
     public <R> Optional<R> findDefinedParagraphProperty(Predicate<CTTextParagraphProperties> isSet,
-            Function<CTTextParagraphProperties, R> getter) {
-        // only required for the compiler not to fail
-        return super.findDefinedParagraphProperty(isSet, getter);
+            Function<CTTextParagraphProperties, R> getter, int level) {
+        return super.findDefinedParagraphProperty(isSet, getter, level);
     }
 
     @Override
     public <R> Optional<R> findDefinedRunProperty(Predicate<CTTextCharacterProperties> isSet,
-            Function<CTTextCharacterProperties, R> getter) {
-        // only required for the compiler not to fail
-        return super.findDefinedRunProperty(isSet, getter);
+            Function<CTTextCharacterProperties, R> getter, int level) {
+        return super.findDefinedRunProperty(isSet, getter, level);
     }
 }

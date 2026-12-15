@@ -57,6 +57,10 @@ public class XDDFScene3D {
      * @since 6.1.0
      */
     public void setCameraPreset(PresetCameraType preset) {
+        if (preset == null) {
+            // the camera element and its prst attribute are required, nothing to unset
+            return;
+        }
         if (scene.getCamera() == null) {
             scene.addNewCamera().setPrst(preset.underlying);
         } else {
@@ -79,6 +83,10 @@ public class XDDFScene3D {
      * @since 6.1.0
      */
     public void setLightRigDirection(LightRigDirection direction) {
+        if (direction == null) {
+            // the lightRig element and its dir attribute are required, nothing to unset
+            return;
+        }
         if (scene.getLightRig() == null) {
             scene.addNewLightRig().setDir(direction.underlying);
         } else {
@@ -101,6 +109,10 @@ public class XDDFScene3D {
      * @since 6.1.0
      */
     public void setLightRigType(LightRigType type) {
+        if (type == null) {
+            // the lightRig element and its rig attribute are required, nothing to unset
+            return;
+        }
         if (scene.getLightRig() == null) {
             scene.addNewLightRig().setRig(type.underlying);
         } else {
