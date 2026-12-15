@@ -21,7 +21,10 @@ import org.apache.poi.ooxml.util.POIXMLUnits;
 import org.apache.poi.util.Beta;
 import org.apache.poi.util.Internal;
 import org.apache.poi.util.Units;
+import org.apache.poi.xddf.usermodel.Angles;
 import org.apache.poi.xddf.usermodel.XDDFExtensionList;
+import org.apache.poi.xddf.usermodel.XDDFScene3D;
+import org.apache.poi.xddf.usermodel.XDDFShape3D;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTextBodyProperties;
 
 @Beta
@@ -341,6 +344,82 @@ public class XDDFBodyProperties {
     }
 
     /**
+     * @return the preset text warp with its adjust values, or null if unset
+     */
+    public XDDFPresetTextShape getPresetTextShape() {
+        return XDDFPresetTextShape.of(props.getPrstTxWarp());
+    }
+
+    /**
+     * @param presetTextShape the preset text warp, or null to unset
+     */
+    public void setPresetTextShape(XDDFPresetTextShape presetTextShape) {
+        if (presetTextShape == null) {
+            if (props.isSetPrstTxWarp()) {
+                props.unsetPrstTxWarp();
+            }
+        } else {
+            props.setPrstTxWarp(presetTextShape.getXmlObject());
+        }
+    }
+
+    /**
+     * @return the 3D scene of this text body, or null if unset
+     */
+    public XDDFScene3D getScene3D() {
+        return XDDFScene3D.of(props.getScene3D());
+    }
+
+    /**
+     * @return the 3D scene of this text body, creating it if necessary
+     */
+    public XDDFScene3D getOrCreateScene3D() {
+        return XDDFScene3D.of(props.isSetScene3D() ? props.getScene3D() : props.addNewScene3D());
+    }
+
+    /**
+     * @return the shape 3D properties of this text body, or null if unset
+     */
+    public XDDFShape3D getShape3D() {
+        return XDDFShape3D.of(props.getSp3D());
+    }
+
+    /**
+     * @return the shape 3D properties of this text body, creating them if necessary.
+     *     The {@code sp3d} element replaces a {@code flatTx} element.
+     */
+    public XDDFShape3D getOrCreateShape3D() {
+        if (!props.isSetSp3D()) {
+            if (props.isSetFlatTx()) {
+                props.unsetFlatTx();
+            }
+            props.addNewSp3D();
+        }
+        return XDDFShape3D.of(props.getSp3D());
+    }
+
+    /**
+     * @return the flat text settings of this text body, or null if unset
+     */
+    public XDDFFlatText getFlatText() {
+        return XDDFFlatText.of(props.getFlatTx());
+    }
+
+    /**
+     * @return the flat text settings of this text body, creating them if necessary.
+     *     The {@code flatTx} element replaces a {@code sp3d} element.
+     */
+    public XDDFFlatText getOrCreateFlatText() {
+        if (!props.isSetFlatTx()) {
+            if (props.isSetSp3D()) {
+                props.unsetSp3D();
+            }
+            props.addNewFlatTx();
+        }
+        return XDDFFlatText.of(props.getFlatTx());
+    }
+
+    /**
      * @since 6.1.0
      */
     public TextWrappingType getTextWrapping() {
@@ -361,6 +440,124 @@ public class XDDFBodyProperties {
             }
         } else {
             props.setWrap(wrapping.underlying);
+        }
+    }
+
+    /**
+     * @return the rotation of the text body in degrees, or null if unset
+     */
+    public Double getTextRotation() {
+        return props.isSetRot() ? Angles.attributeToDegrees(props.getRot()) : null;
+    }
+
+    /**
+     * @param rotation the rotation in degrees, or null to unset
+     */
+    public void setTextRotation(Double rotation) {
+        if (rotation == null) {
+            if (props.isSetRot()) {
+                props.unsetRot();
+            }
+        } else {
+            props.setRot(Angles.degreesToAttribute(rotation));
+        }
+    }
+
+    /**
+     * @return the number of text columns, or null if unset
+     */
+    public Integer getColumnCount() {
+        return props.isSetNumCol() ? props.getNumCol() : null;
+    }
+
+    /**
+     * @param count the number of text columns (1-16), or null to unset
+     */
+    public void setColumnCount(Integer count) {
+        if (count == null) {
+            if (props.isSetNumCol()) {
+                props.unsetNumCol();
+            }
+        } else if (count < 1 || 16 < count) {
+            throw new IllegalArgumentException("Minimum inclusive: 1. Maximum inclusive: 16.");
+        } else {
+            props.setNumCol(count);
+        }
+    }
+
+    /**
+     * @return the space between text columns in points, or null if unset
+     */
+    public Double getColumnSpacing() {
+        return props.isSetSpcCol() ? Units.toPoints(props.getSpcCol()) : null;
+    }
+
+    /**
+     * @param points the space between text columns in points, or null to unset
+     */
+    public void setColumnSpacing(Double points) {
+        if (points == null) {
+            if (props.isSetSpcCol()) {
+                props.unsetSpcCol();
+            }
+        } else {
+            props.setSpcCol(Units.toEMU(points));
+        }
+    }
+
+    public Boolean isFromWordArt() {
+        return props.isSetFromWordArt() ? props.getFromWordArt() : null;
+    }
+
+    public void setFromWordArt(Boolean fromWordArt) {
+        if (fromWordArt == null) {
+            if (props.isSetFromWordArt()) {
+                props.unsetFromWordArt();
+            }
+        } else {
+            props.setFromWordArt(fromWordArt);
+        }
+    }
+
+    public Boolean isForceAntiAlias() {
+        return props.isSetForceAA() ? props.getForceAA() : null;
+    }
+
+    public void setForceAntiAlias(Boolean forceAA) {
+        if (forceAA == null) {
+            if (props.isSetForceAA()) {
+                props.unsetForceAA();
+            }
+        } else {
+            props.setForceAA(forceAA);
+        }
+    }
+
+    public Boolean isUpright() {
+        return props.isSetUpright() ? props.getUpright() : null;
+    }
+
+    public void setUpright(Boolean upright) {
+        if (upright == null) {
+            if (props.isSetUpright()) {
+                props.unsetUpright();
+            }
+        } else {
+            props.setUpright(upright);
+        }
+    }
+
+    public Boolean isCompatibleLineSpacing() {
+        return props.isSetCompatLnSpc() ? props.getCompatLnSpc() : null;
+    }
+
+    public void setCompatibleLineSpacing(Boolean compatLnSpc) {
+        if (compatLnSpc == null) {
+            if (props.isSetCompatLnSpc()) {
+                props.unsetCompatLnSpc();
+            }
+        } else {
+            props.setCompatLnSpc(compatLnSpc);
         }
     }
 }

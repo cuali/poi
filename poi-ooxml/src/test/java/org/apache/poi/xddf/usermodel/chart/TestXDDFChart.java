@@ -19,14 +19,19 @@
 package org.apache.poi.xddf.usermodel.chart;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.apache.poi.ooxml.POIXMLFactory;
 import org.apache.poi.ooxml.POIXMLRelation;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.util.TempFile;
+import org.apache.poi.xddf.usermodel.PresetColor;
+import org.apache.poi.xddf.usermodel.XDDFColor;
+import org.apache.poi.xddf.usermodel.XDDFSolidFillProperties;
 import org.apache.poi.xssf.XSSFTestDataSamples;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
@@ -131,6 +136,7 @@ class TestXDDFChart {
         assertEquals("rid2", ctChartSpace.getExternalData().getId());
     }
 
+
     @Test
     public void test65016() throws IOException {
         try (XSSFWorkbook wb = XSSFTestDataSamples.openSampleWorkbook("65016.xlsx")) {
@@ -167,6 +173,71 @@ class TestXDDFChart {
                 assertTrue(!file.exists() || file.delete());
             }
         }
+    }
+
+    @Test
+    void testBubbleChartWiring() {
+        XDDFChart chart = newXDDFChart();
+        XDDFCategoryAxis categoryAxis = chart.createCategoryAxis(AxisPosition.BOTTOM);
+        XDDFValueAxis valueAxis = chart.createValueAxis(AxisPosition.LEFT);
+
+        XDDFChartData data = chart.createData(ChartTypes.BUBBLE, categoryAxis, valueAxis);
+        assertInstanceOf(XDDFBubbleChartData.class, data);
+
+        // the plot area is parsed back into bubble chart data
+        assertEquals(1, chart.getChartSeries().size());
+        assertInstanceOf(XDDFBubbleChartData.class, chart.getChartSeries().get(0));
+    }
+
+    @Test
+    void testDataTableRoundTrip() {
+        XDDFChart chart = newXDDFChart();
+        assertNull(chart.getDataTable());
+
+        XDDFDataTable table = chart.getOrCreateDataTable();
+        table.setShowKeys(true);
+        table.setShowHorizontalBorder(true);
+        table.setShowVerticalBorder(false);
+        table.getOrCreateShapeProperties().setFillProperties(
+            new XDDFSolidFillProperties(XDDFColor.from(PresetColor.RED)));
+        assertNotNull(table.getOrCreateTextProperties());
+
+        XDDFDataTable reread = chart.getDataTable();
+        assertEquals(Boolean.TRUE, reread.getShowKeys());
+        assertEquals(Boolean.TRUE, reread.getShowHorizontalBorder());
+        assertEquals(Boolean.FALSE, reread.getShowVerticalBorder());
+        assertNotNull(reread.getShapeProperties());
+
+        chart.removeDataTable();
+        assertNull(chart.getDataTable());
+    }
+
+    @Test
+    void testChartSpaceScalars() {
+        XDDFChart chart = newXDDFChart();
+
+        assertNull(chart.getRoundedCorners());
+        chart.setRoundedCorners(true);
+        assertEquals(Boolean.TRUE, chart.getRoundedCorners());
+        chart.setRoundedCorners(null);
+        assertNull(chart.getRoundedCorners());
+
+        assertNull(chart.getStyle());
+        chart.setStyle((short) 12);
+        assertEquals(12, chart.getStyle().intValue());
+        assertThrows(IllegalArgumentException.class, () -> chart.setStyle((short) 49));
+        chart.setStyle(null);
+        assertNull(chart.getStyle());
+
+        assertNull(chart.isDate1904());
+        chart.setDate1904(true);
+        assertEquals(Boolean.TRUE, chart.isDate1904());
+        chart.setDate1904(null);
+        assertNull(chart.isDate1904());
+
+        assertNull(chart.getExternalId());
+        chart.setExternalId("rid1");
+        assertEquals("rid1", chart.getExternalId());
     }
 
     private XDDFChart newXDDFChart() {

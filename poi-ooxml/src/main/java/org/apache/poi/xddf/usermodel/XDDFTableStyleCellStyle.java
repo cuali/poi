@@ -62,6 +62,7 @@ public class XDDFTableStyleCellStyle {
                 style.unsetFill();
             }
         } else {
+            unsetFillReference();
             XDDFFillChoice.set(style.isSetFill() ? style.getFill() : style.addNewFill(), properties);
         }
     }
@@ -78,7 +79,11 @@ public class XDDFTableStyleCellStyle {
     }
 
     public XDDFStyleMatrixReference getOrCreateFillReference() {
-        return new XDDFStyleMatrixReference(style.isSetFillRef() ? style.getFillRef() : style.addNewFillRef());
+        if (!style.isSetFillRef()) {
+            unsetFill();
+            style.addNewFillRef();
+        }
+        return new XDDFStyleMatrixReference(style.getFillRef());
     }
 
     public void setFillReference(XDDFStyleMatrixReference reference) {
@@ -87,7 +92,60 @@ public class XDDFTableStyleCellStyle {
                 style.unsetFillRef();
             }
         } else {
+            unsetFill();
             style.setFillRef(reference.getXmlObject());
+        }
+    }
+
+    private void unsetFill() {
+        if (style.isSetFill()) {
+            style.unsetFill();
+        }
+    }
+
+    private void unsetFillReference() {
+        if (style.isSetFillRef()) {
+            style.unsetFillRef();
+        }
+    }
+
+    /**
+     * @return the cell borders of this style, or null if none are set
+     */
+    public XDDFTableCellBorderStyle getCellBorders() {
+        return XDDFTableCellBorderStyle.of(style.getTcBdr());
+    }
+
+    /**
+     * @return the cell borders of this style, creating them if necessary
+     */
+    public XDDFTableCellBorderStyle getOrCreateCellBorders() {
+        return XDDFTableCellBorderStyle.of(style.isSetTcBdr() ? style.getTcBdr() : style.addNewTcBdr());
+    }
+
+    public void unsetCellBorders() {
+        if (style.isSetTcBdr()) {
+            style.unsetTcBdr();
+        }
+    }
+
+    /**
+     * @return the 3D properties of this style, or null if none are set
+     */
+    public XDDFCell3D getCell3D() {
+        return XDDFCell3D.of(style.getCell3D());
+    }
+
+    /**
+     * @return the 3D properties of this style, creating them if necessary
+     */
+    public XDDFCell3D getOrCreateCell3D() {
+        return XDDFCell3D.of(style.isSetCell3D() ? style.getCell3D() : style.addNewCell3D());
+    }
+
+    public void unsetCell3D() {
+        if (style.isSetCell3D()) {
+            style.unsetCell3D();
         }
     }
 }

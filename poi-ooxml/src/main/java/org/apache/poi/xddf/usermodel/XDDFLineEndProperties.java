@@ -25,12 +25,21 @@ import org.openxmlformats.schemas.drawingml.x2006.main.CTLineEndProperties;
 public class XDDFLineEndProperties {
     private CTLineEndProperties props;
 
+    public XDDFLineEndProperties() {
+        this(CTLineEndProperties.Factory.newInstance());
+    }
+
     protected XDDFLineEndProperties(CTLineEndProperties properties) {
         this.props = properties;
     }
 
     @Internal
-    protected CTLineEndProperties getXmlObject() {
+    public static XDDFLineEndProperties of(CTLineEndProperties properties) {
+        return properties == null ? null : new XDDFLineEndProperties(properties);
+    }
+
+    @Internal
+    public CTLineEndProperties getXmlObject() {
         return props;
     }
 

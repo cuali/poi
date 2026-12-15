@@ -20,6 +20,7 @@ package org.apache.poi.xddf.usermodel;
 import org.apache.poi.ooxml.util.POIXMLUnits;
 import org.apache.poi.util.Beta;
 import org.apache.poi.util.Internal;
+import org.openxmlformats.schemas.drawingml.x2006.main.CTTableCol;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTableGrid;
 
 /**
@@ -55,7 +56,8 @@ public class XDDFTableGrid {
      * @return the column width in EMUs
      */
     public long getColumnWidth(int idx) {
-        return POIXMLUnits.parseLength(grid.getGridColArray(idx).xgetW());
+        final CTTableCol col = grid.getGridColArray(idx);
+        return col.xgetW() == null ? 0L : POIXMLUnits.parseLength(col.xgetW());
     }
 
     /**

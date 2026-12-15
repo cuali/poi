@@ -19,6 +19,7 @@ package org.apache.poi.xddf.usermodel.text;
 
 import java.util.HashMap;
 
+import org.apache.poi.util.Internal;
 import org.openxmlformats.schemas.drawingml.x2006.main.STTextHorzOverflowType;
 
 /**
@@ -43,7 +44,12 @@ public enum TextHorizontalOverflow {
         }
     }
 
-    static TextHorizontalOverflow valueOf(STTextHorzOverflowType.Enum ooxml) {
+    public static TextHorizontalOverflow valueOf(STTextHorzOverflowType.Enum ooxml) {
         return reverse.get(ooxml);
+    }
+
+    @Internal
+    public STTextHorzOverflowType.Enum toOoxml() {
+        return underlying;
     }
 }

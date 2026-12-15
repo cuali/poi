@@ -18,6 +18,9 @@ package org.apache.poi.xddf.usermodel.text;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -27,6 +30,9 @@ import java.io.IOException;
 import java.io.InputStream;
 
 import org.apache.poi.POIDataSamples;
+import org.apache.poi.xddf.usermodel.XDDFColor;
+import org.apache.poi.xddf.usermodel.XDDFLineProperties;
+import org.apache.poi.xddf.usermodel.XDDFSolidFillProperties;
 import org.apache.poi.xslf.usermodel.XMLSlideShow;
 import org.apache.poi.xslf.usermodel.XSLFShape;
 import org.apache.poi.xslf.usermodel.XSLFTextParagraph;
@@ -243,6 +249,154 @@ class TestXDDFTextParagraph {
 
             p.setBulletFontColor(null);
             assertNull(pPr.getBuClr());
+        });
+    }
+    @Test
+    void testGetTextWithAutoNumberAndCharacterSubItems() {
+        XDDFTextBody body = new XDDFTextBody(null, CTTextBody.Factory.newInstance());
+
+        XDDFTextParagraph p1 = body.addNewParagraph();
+        p1.getOrCreateBulletProperties().getOrCreateAutoNumbered().setStartAt(1);
+        p1.appendRegularRun("one");
+
+        XDDFTextParagraph p2 = body.addNewParagraph();
+        p2.setIndentationLevel(2);
+        p2.getOrCreateBulletProperties().setBulletStyle(new XDDFBulletStyleCharacter("\u2022"));
+        p2.appendRegularRun("sub");
+
+        // must not throw a ClassCastException because of the character bullet
+        // at a deeper level than the auto-numbered paragraph
+        String text = body.getText();
+        assertTrue(text.contains("one"));
+        assertTrue(text.contains("sub"));
+    }
+
+    @Test
+    void testGetOrCreateAutoNumberedReplacesOtherBulletStyles() {
+        XDDFTextBody body = new XDDFTextBody(null, CTTextBody.Factory.newInstance());
+        XDDFTextParagraph p = body.addNewParagraph();
+        CTTextParagraphProperties pPr = p.getXmlObject().addNewPPr();
+
+        XDDFParagraphBulletProperties bullet = p.getOrCreateBulletProperties();
+        bullet.setBulletStyle(new XDDFBulletStyleCharacter("\u25aa"));
+        assertTrue(pPr.isSetBuChar());
+
+        XDDFBulletStyleAutoNumbered auto = bullet.getOrCreateAutoNumbered();
+        assertFalse(pPr.isSetBuChar());
+        assertEquals(AutonumberScheme.ARABIC_PLAIN, auto.getType());
+
+        // the type attribute is required, so a null value is ignored
+        auto.setType(null);
+        assertEquals(AutonumberScheme.ARABIC_PLAIN, auto.getType());
+    }
+
+    @Test
+    void testBodyPropertiesExtendedAttributes() throws IOException {
+        onNewParagraph((p, pPr) -> {
+            XDDFBodyProperties bodyProps = p.getParentBody().getBodyProperties();
+
+            bodyProps.setTextRotation(45.0);
+            assertEquals(45.0, bodyProps.getTextRotation(), 0);
+            bodyProps.setTextRotation(null);
+            assertNull(bodyProps.getTextRotation());
+
+            bodyProps.setColumnCount(2);
+            assertEquals(2, bodyProps.getColumnCount());
+            assertThrows(IllegalArgumentException.class, () -> bodyProps.setColumnCount(17));
+            bodyProps.setColumnCount(null);
+            assertNull(bodyProps.getColumnCount());
+
+            bodyProps.setColumnSpacing(12.5);
+            assertEquals(12.5, bodyProps.getColumnSpacing(), 0);
+            bodyProps.setColumnSpacing(null);
+            assertNull(bodyProps.getColumnSpacing());
+
+            bodyProps.setUpright(true);
+            assertEquals(Boolean.TRUE, bodyProps.isUpright());
+            bodyProps.setUpright(null);
+            assertNull(bodyProps.isUpright());
+
+            assertNotNull(bodyProps.getOrCreateScene3D());
+            assertEquals(bodyProps.getScene3D().getXmlObject(), p.getParentBody().getXmlObject().getBodyPr().getScene3D());
+
+            assertNotNull(bodyProps.getOrCreateShape3D());
+            bodyProps.getOrCreateFlatText().setZ(100L);
+            assertEquals(100L, bodyProps.getFlatText().getZ());
+            // flatTx and sp3d are alternatives
+            assertNull(bodyProps.getShape3D());
+        });
+    }
+
+    @Test
+    void testFieldAccessors() {
+        XDDFTextBody body = new XDDFTextBody(null, CTTextBody.Factory.newInstance());
+        XDDFTextParagraph p = body.addNewParagraph();
+
+        XDDFTextRun fld = p.appendField("{00000000-0000-0000-0000-000000000000}", "slidenum", "1");
+        assertTrue(fld.isField());
+        assertEquals("{00000000-0000-0000-0000-000000000000}", fld.getFieldId());
+        assertEquals("slidenum", fld.getRawFieldType());
+
+        XDDFTextRun run = p.appendRegularRun("x");
+        assertFalse(run.isField());
+        assertNull(run.getFieldId());
+        assertNull(run.getRawFieldType());
+    }
+
+    @Test
+    void testBaselineAccessors() {
+        XDDFTextBody body = new XDDFTextBody(null, CTTextBody.Factory.newInstance());
+        XDDFTextParagraph p = body.addNewParagraph();
+        XDDFTextRun run = p.appendRegularRun("x");
+
+        assertNull(run.getBaseline());
+        run.setBaseline(30.0);
+        assertEquals(30.0, run.getBaseline(), 0);
+        assertTrue(run.isSuperscript());
+        run.setBaseline(-25.0);
+        assertEquals(-25.0, run.getBaseline(), 0);
+        assertTrue(run.isSubscript());
+    }
+
+    @Test
+    void testUnderlineLineAndFill() {
+        XDDFRunProperties props = new XDDFRunProperties();
+
+        assertNull(props.isUnderlineLineFollowText());
+        props.setUnderlineLineFollowText(true);
+        assertEquals(Boolean.TRUE, props.isUnderlineLineFollowText());
+
+        props.setUnderlineLineProperties(new XDDFLineProperties());
+        assertEquals(Boolean.FALSE, props.isUnderlineLineFollowText());
+        assertNotNull(props.getUnderlineLineProperties());
+
+        assertNull(props.isUnderlineFillFollowText());
+        props.setUnderlineFillFollowText(true);
+        assertEquals(Boolean.TRUE, props.isUnderlineFillFollowText());
+
+        props.setUnderlineFillProperties(new XDDFSolidFillProperties(XDDFColor.from(new byte[]{1, 2, 3})));
+        assertEquals(Boolean.FALSE, props.isUnderlineFillFollowText());
+        assertInstanceOf(XDDFSolidFillProperties.class, props.getUnderlineFillProperties());
+    }
+
+    @Test
+    void testPresetTextShapeAdjustValues() throws IOException {
+        onNewParagraph((p, pPr) -> {
+            XDDFBodyProperties bodyProps = p.getParentBody().getBodyProperties();
+            assertNull(bodyProps.getPresetTextShape());
+
+            XDDFPresetTextShape preset = new XDDFPresetTextShape(TextShapeType.TEXT_WAVE_1);
+            preset.addAdjustValue().setName("adj");
+            preset.addAdjustValue().setFormula("val 5000");
+            bodyProps.setPresetTextShape(preset);
+
+            XDDFPresetTextShape read = bodyProps.getPresetTextShape();
+            assertEquals(TextShapeType.TEXT_WAVE_1, read.getTextShape());
+            assertEquals(2, read.getAdjustValues().size());
+            assertEquals("adj", read.getAdjustValue(0).getName());
+
+            read.removeAdjustValue(0);
+            assertEquals(1, bodyProps.getPresetTextShape().getAdjustValues().size());
         });
     }
 }

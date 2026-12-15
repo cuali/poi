@@ -58,6 +58,7 @@ public class XDDFTableProperties {
                 props.unsetTableStyleId();
             }
         } else {
+            unsetTableStyle();
             props.setTableStyleId(styleId);
         }
     }
@@ -70,7 +71,23 @@ public class XDDFTableProperties {
     }
 
     public XDDFTableStyle getOrCreateTableStyle() {
-        return new XDDFTableStyle(props.isSetTableStyle() ? props.getTableStyle() : props.addNewTableStyle());
+        if (!props.isSetTableStyle()) {
+            unsetTableStyleId();
+            props.addNewTableStyle();
+        }
+        return new XDDFTableStyle(props.getTableStyle());
+    }
+
+    private void unsetTableStyle() {
+        if (props.isSetTableStyle()) {
+            props.unsetTableStyle();
+        }
+    }
+
+    private void unsetTableStyleId() {
+        if (props.isSetTableStyleId()) {
+            props.unsetTableStyleId();
+        }
     }
 
     public XDDFFillProperties getFillProperties() {

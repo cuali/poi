@@ -74,8 +74,11 @@ public class XDDFTableStyleTextStyle {
     }
 
     public XDDFFontReference getOrCreateFontReference() {
-        CTFontReference fontRef = style.isSetFontRef() ? style.getFontRef() : style.addNewFontRef();
-        return new XDDFFontReference(fontRef);
+        if (!style.isSetFontRef()) {
+            unsetFont();
+            style.addNewFontRef();
+        }
+        return new XDDFFontReference(style.getFontRef());
     }
 
     public void setFontReference(XDDFFontReference reference) {
@@ -84,7 +87,35 @@ public class XDDFTableStyleTextStyle {
                 style.unsetFontRef();
             }
         } else {
+            unsetFont();
             style.setFontRef(reference.getXmlObject());
+        }
+    }
+
+    /**
+     * @return the font collection, or null if unset
+     */
+    public XDDFFontCollection getFont() {
+        return XDDFFontCollection.of(style.getFont());
+    }
+
+    /**
+     * @return the font collection, creating it if necessary. A font reference
+     *     is removed, because both are alternatives.
+     */
+    public XDDFFontCollection getOrCreateFont() {
+        if (!style.isSetFont()) {
+            if (style.isSetFontRef()) {
+                style.unsetFontRef();
+            }
+            style.addNewFont();
+        }
+        return XDDFFontCollection.of(style.getFont());
+    }
+
+    private void unsetFont() {
+        if (style.isSetFont()) {
+            style.unsetFont();
         }
     }
 

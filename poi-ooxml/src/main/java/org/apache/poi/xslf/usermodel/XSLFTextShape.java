@@ -315,7 +315,7 @@ public abstract class XSLFTextShape extends XSLFSimpleShape
     public void setTextRotation(Double rotation) {
         CTTextBodyProperties bodyPr = getTextBodyPr(true);
         if (bodyPr != null) {
-            bodyPr.setRot(MathUtil.safeDoubleToInt(rotation * 60000.));
+            XDDFBodyProperties.of(bodyPr).setTextRotation(rotation);
         }
     }
 

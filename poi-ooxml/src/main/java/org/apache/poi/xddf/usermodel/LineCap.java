@@ -19,6 +19,8 @@ package org.apache.poi.xddf.usermodel;
 
 import java.util.HashMap;
 
+import org.apache.poi.util.Internal;
+
 import org.openxmlformats.schemas.drawingml.x2006.main.STLineCap;
 
 public enum LineCap {
@@ -41,5 +43,10 @@ public enum LineCap {
 
     static LineCap valueOf(STLineCap.Enum LineEndWidth) {
         return reverse.get(LineEndWidth);
+    }
+
+    @Internal
+    public STLineCap.Enum toOoxml() {
+        return underlying;
     }
 }

@@ -51,10 +51,10 @@ public class XDDFTableRow {
     }
 
     /**
-     * @return the row height in EMUs
+     * @return the row height in EMUs, or 0 if unset
      */
     public long getHeight() {
-        return POIXMLUnits.parseLength(row.xgetH());
+        return row.xgetH() == null ? 0L : POIXMLUnits.parseLength(row.xgetH());
     }
 
     /**

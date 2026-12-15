@@ -223,6 +223,38 @@ public class XDDFLineChartData extends XDDFChartData {
             }
         }
 
+        /**
+         * @return the marker style, or null if unset
+         */
+        public MarkerStyle getMarkerStyle() {
+            CTMarker marker = series.isSetMarker() ? series.getMarker() : null;
+            return marker != null && marker.isSetSymbol() ? MarkerStyle.valueOf(marker.getSymbol().getVal()) : null;
+        }
+
+        /**
+         * @return the marker size, or null if unset
+         */
+        public Short getMarkerSize() {
+            CTMarker marker = series.isSetMarker() ? series.getMarker() : null;
+            return marker != null && marker.isSetSize() ? marker.getSize().getVal() : null;
+        }
+
+        /**
+         * @return the marker shape properties, or null if unset
+         */
+        public XDDFShapeProperties getMarkerShapeProperties() {
+            CTMarker marker = series.isSetMarker() ? series.getMarker() : null;
+            return marker != null && marker.isSetSpPr() ? new XDDFShapeProperties(marker.getSpPr()) : null;
+        }
+
+        /**
+         * @return the marker shape properties, creating them if necessary
+         */
+        public XDDFShapeProperties getOrCreateMarkerShapeProperties() {
+            CTMarker marker = getMarker();
+            return new XDDFShapeProperties(marker.isSetSpPr() ? marker.getSpPr() : marker.addNewSpPr());
+        }
+
         private CTMarker getMarker() {
             if (series.isSetMarker()) {
                 return series.getMarker();

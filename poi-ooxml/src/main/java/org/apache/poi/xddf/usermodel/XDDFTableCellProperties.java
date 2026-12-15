@@ -17,11 +17,17 @@
 
 package org.apache.poi.xddf.usermodel;
 
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
 import org.apache.poi.ooxml.util.POIXMLUnits;
 import org.apache.poi.util.Beta;
 import org.apache.poi.util.Internal;
 import org.apache.poi.xddf.usermodel.text.AnchorType;
+import org.apache.poi.xddf.usermodel.text.TextHorizontalOverflow;
 import org.apache.poi.xddf.usermodel.text.TextVerticalType;
+import org.openxmlformats.schemas.drawingml.x2006.main.CTHeaders;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTableCellProperties;
 
 /**
@@ -32,6 +38,13 @@ import org.openxmlformats.schemas.drawingml.x2006.main.CTTableCellProperties;
  */
 @Beta
 public class XDDFTableCellProperties {
+    /**
+     * The edges of a cell with line properties.
+     */
+    public enum Edge {
+        LEFT, RIGHT, TOP, BOTTOM, TOP_LEFT_TO_BOTTOM_RIGHT, BOTTOM_LEFT_TO_TOP_RIGHT
+    }
+
     private final CTTableCellProperties props;
 
     @Internal
@@ -206,6 +219,154 @@ public class XDDFTableCellProperties {
     public void unsetBottomLineProperties() {
         if (props.isSetLnB()) {
             props.unsetLnB();
+        }
+    }
+
+    /**
+     * @param edge the cell edge
+     * @return the line properties of the edge, or null if unset
+     */
+    public XDDFLineProperties getLineProperties(Edge edge) {
+        return switch (edge) {
+            case LEFT -> getLeftLineProperties();
+            case RIGHT -> getRightLineProperties();
+            case TOP -> getTopLineProperties();
+            case BOTTOM -> getBottomLineProperties();
+            case TOP_LEFT_TO_BOTTOM_RIGHT -> getTopLeftToBottomRightLineProperties();
+            case BOTTOM_LEFT_TO_TOP_RIGHT -> getBottomLeftToTopRightLineProperties();
+        };
+    }
+
+    /**
+     * @param edge the cell edge
+     * @return the line properties of the edge, creating them if necessary
+     */
+    public XDDFLineProperties getOrCreateLineProperties(Edge edge) {
+        return switch (edge) {
+            case LEFT -> getOrCreateLeftLineProperties();
+            case RIGHT -> getOrCreateRightLineProperties();
+            case TOP -> getOrCreateTopLineProperties();
+            case BOTTOM -> getOrCreateBottomLineProperties();
+            case TOP_LEFT_TO_BOTTOM_RIGHT -> getOrCreateTopLeftToBottomRightLineProperties();
+            case BOTTOM_LEFT_TO_TOP_RIGHT -> getOrCreateBottomLeftToTopRightLineProperties();
+        };
+    }
+
+    /**
+     * @param edge the cell edge
+     */
+    public void removeLineProperties(Edge edge) {
+        switch (edge) {
+            case LEFT -> unsetLeftLineProperties();
+            case RIGHT -> unsetRightLineProperties();
+            case TOP -> unsetTopLineProperties();
+            case BOTTOM -> unsetBottomLineProperties();
+            case TOP_LEFT_TO_BOTTOM_RIGHT -> unsetTopLeftToBottomRightLineProperties();
+            case BOTTOM_LEFT_TO_TOP_RIGHT -> unsetBottomLeftToTopRightLineProperties();
+        }
+    }
+
+    /**
+     * @return the 3D properties of this cell, or null if none are set
+     */
+    public XDDFCell3D getCell3D() {
+        return XDDFCell3D.of(props.getCell3D());
+    }
+
+    /**
+     * @return the 3D properties of this cell, creating them if necessary
+     */
+    public XDDFCell3D getOrCreateCell3D() {
+        return XDDFCell3D.of(props.isSetCell3D() ? props.getCell3D() : props.addNewCell3D());
+    }
+
+    public void unsetCell3D() {
+        if (props.isSetCell3D()) {
+            props.unsetCell3D();
+        }
+    }
+
+    public XDDFLineProperties getTopLeftToBottomRightLineProperties() {
+        return props.isSetLnTlToBr() ? new XDDFLineProperties(props.getLnTlToBr()) : null;
+    }
+
+    public XDDFLineProperties getOrCreateTopLeftToBottomRightLineProperties() {
+        return new XDDFLineProperties(props.isSetLnTlToBr() ? props.getLnTlToBr() : props.addNewLnTlToBr());
+    }
+
+    public void unsetTopLeftToBottomRightLineProperties() {
+        if (props.isSetLnTlToBr()) {
+            props.unsetLnTlToBr();
+        }
+    }
+
+    public XDDFLineProperties getBottomLeftToTopRightLineProperties() {
+        return props.isSetLnBlToTr() ? new XDDFLineProperties(props.getLnBlToTr()) : null;
+    }
+
+    public XDDFLineProperties getOrCreateBottomLeftToTopRightLineProperties() {
+        return new XDDFLineProperties(props.isSetLnBlToTr() ? props.getLnBlToTr() : props.addNewLnBlToTr());
+    }
+
+    public void unsetBottomLeftToTopRightLineProperties() {
+        if (props.isSetLnBlToTr()) {
+            props.unsetLnBlToTr();
+        }
+    }
+
+    /**
+     * @return whether the text is centered horizontally in the cell, or null if unset
+     */
+    public Boolean isAnchorCentered() {
+        return props.isSetAnchorCtr() ? props.getAnchorCtr() : null;
+    }
+
+    public void setAnchorCentered(Boolean anchorCentered) {
+        if (anchorCentered == null) {
+            if (props.isSetAnchorCtr()) {
+                props.unsetAnchorCtr();
+            }
+        } else {
+            props.setAnchorCtr(anchorCentered);
+        }
+    }
+
+    public TextHorizontalOverflow getHorizontalOverflow() {
+        return props.isSetHorzOverflow() ? TextHorizontalOverflow.valueOf(props.getHorzOverflow()) : null;
+    }
+
+    public void setHorizontalOverflow(TextHorizontalOverflow overflow) {
+        if (overflow == null) {
+            if (props.isSetHorzOverflow()) {
+                props.unsetHorzOverflow();
+            }
+        } else {
+            props.setHorzOverflow(overflow.toOoxml());
+        }
+    }
+
+    /**
+     * @return the header cells of this cell, never null
+     */
+    public List<String> getHeaders() {
+        return props.isSetHeaders()
+            ? Arrays.asList(props.getHeaders().getHeaderArray())
+            : Collections.emptyList();
+    }
+
+    /**
+     * Replaces the header cells of this cell.
+     *
+     * @param headers the headers, or null to remove the headers element
+     */
+    public void setHeaders(List<String> headers) {
+        if (headers == null) {
+            if (props.isSetHeaders()) {
+                props.unsetHeaders();
+            }
+        } else {
+            CTHeaders h = props.isSetHeaders() ? props.getHeaders() : props.addNewHeaders();
+            h.setHeaderArray(headers.toArray(new String[0]));
         }
     }
 }

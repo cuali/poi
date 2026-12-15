@@ -156,6 +156,7 @@ public class XDDFGroupShapeProperties {
                 props.unsetEffectLst();
             }
         } else {
+            unsetEffectContainer();
             props.setEffectLst(list.getXmlObject());
         }
     }

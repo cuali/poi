@@ -219,16 +219,18 @@ public class XDDFTextBody {
                     || !(p.getDrawingBulletStyle() instanceof XDDFBulletStyleAutoNumbered)) {
                 break; // not an auto-number bullet
             }
-            final int nextLevel = getBulletLevel(nextp);
-            if (nextLevel > level) {
+            final int nextLevel = Math.min(getBulletLevel(nextp), levelCount.size() - 1);
+            if (nextLevel > level && nextStyle instanceof XDDFBulletStyleAutoNumbered) {
                 // recurse into the new level group
                 if (out.length() > 0) {
                     out.append('\n');
                 }
                 index = processAutoNumGroup(paragraphs, index + 1, nextLevel, levelCount, out);
                 continue; // restart the loop given the new index
-            } else if (nextLevel < level) {
-                break; // changed level
+            } else if (nextLevel != level) {
+                // changed level, or a character bullet at a deeper level which is
+                // rendered by the caller
+                break;
             }
             AutonumberScheme nextScheme = AutonumberScheme.ARABIC_PLAIN;
             int nextStartAt = 0;
@@ -269,7 +271,7 @@ public class XDDFTextBody {
 
     private String getBulletPrefix(AutonumberScheme scheme, int value) {
         StringBuilder out = new StringBuilder();
-        switch (scheme) {
+        switch (scheme == null ? AutonumberScheme.ARABIC_PLAIN : scheme) {
         case ALPHABETIC_LOWERCASE_PARENTHESES_BOTH:
         case ALPHABETIC_LOWERCASE_PARENTHESIS_RIGHT:
             if (scheme == AutonumberScheme.ALPHABETIC_LOWERCASE_PARENTHESES_BOTH) {
@@ -858,6 +860,93 @@ public class XDDFTextBody {
         } else {
             CTTextListStyle style = _body.isSetLstStyle() ? _body.getLstStyle() : _body.addNewLstStyle();
             style.setLvl9PPr(properties.getXmlObject());
+        }
+    }
+
+    private static void checkLevel(int level) {
+        if (level < 1 || 9 < level) {
+            throw new IllegalArgumentException("Minimum inclusive: 1. Maximum inclusive: 9.");
+        }
+    }
+
+    /**
+     * @param level the 1-based level (1-9)
+     * @return the paragraph properties of the given level, or null if unset
+     */
+    public XDDFParagraphProperties getLevelProperties(int level) {
+        checkLevel(level);
+        if (!_body.isSetLstStyle()) {
+            return null;
+        }
+        CTTextParagraphProperties pPr = retrieveProperties(_body.getLstStyle(), level);
+        return pPr == null ? null : new XDDFParagraphProperties(pPr);
+    }
+
+    /**
+     * @param level the 1-based level (1-9)
+     * @param properties the paragraph properties, or null to unset
+     */
+    public void setLevelProperties(int level, XDDFParagraphProperties properties) {
+        checkLevel(level);
+        if (properties == null) {
+            if (_body.isSetLstStyle()) {
+                unsetLevelProperties(level, _body.getLstStyle());
+            }
+        } else {
+            CTTextListStyle style = _body.isSetLstStyle() ? _body.getLstStyle() : _body.addNewLstStyle();
+            setLevelProperties(level, style, properties.getXmlObject());
+        }
+    }
+
+    /**
+     * @param level the 1-based level (1-9)
+     * @return the paragraph properties of the given level, creating them if necessary
+     */
+    public XDDFParagraphProperties addNewLevelProperties(int level) {
+        checkLevel(level);
+        CTTextListStyle style = _body.isSetLstStyle() ? _body.getLstStyle() : _body.addNewLstStyle();
+        CTTextParagraphProperties pPr = retrieveProperties(style, level);
+        if (pPr == null) {
+            pPr = switch (level) {
+                case 1 -> style.addNewLvl1PPr();
+                case 2 -> style.addNewLvl2PPr();
+                case 3 -> style.addNewLvl3PPr();
+                case 4 -> style.addNewLvl4PPr();
+                case 5 -> style.addNewLvl5PPr();
+                case 6 -> style.addNewLvl6PPr();
+                case 7 -> style.addNewLvl7PPr();
+                case 8 -> style.addNewLvl8PPr();
+                default -> style.addNewLvl9PPr();
+            };
+        }
+        return new XDDFParagraphProperties(pPr);
+    }
+
+    private static void setLevelProperties(int level, CTTextListStyle style, CTTextParagraphProperties pPr) {
+        switch (level) {
+            case 1 -> style.setLvl1PPr(pPr);
+            case 2 -> style.setLvl2PPr(pPr);
+            case 3 -> style.setLvl3PPr(pPr);
+            case 4 -> style.setLvl4PPr(pPr);
+            case 5 -> style.setLvl5PPr(pPr);
+            case 6 -> style.setLvl6PPr(pPr);
+            case 7 -> style.setLvl7PPr(pPr);
+            case 8 -> style.setLvl8PPr(pPr);
+            default -> style.setLvl9PPr(pPr);
+        }
+    }
+
+    private static void unsetLevelProperties(int level, CTTextListStyle style) {
+        switch (level) {
+            case 1 -> { if (style.isSetLvl1PPr()) style.unsetLvl1PPr(); }
+            case 2 -> { if (style.isSetLvl2PPr()) style.unsetLvl2PPr(); }
+            case 3 -> { if (style.isSetLvl3PPr()) style.unsetLvl3PPr(); }
+            case 4 -> { if (style.isSetLvl4PPr()) style.unsetLvl4PPr(); }
+            case 5 -> { if (style.isSetLvl5PPr()) style.unsetLvl5PPr(); }
+            case 6 -> { if (style.isSetLvl6PPr()) style.unsetLvl6PPr(); }
+            case 7 -> { if (style.isSetLvl7PPr()) style.unsetLvl7PPr(); }
+            case 8 -> { if (style.isSetLvl8PPr()) style.unsetLvl8PPr(); }
+            default -> { if (style.isSetLvl9PPr()) style.unsetLvl9PPr(); }
         }
     }
 

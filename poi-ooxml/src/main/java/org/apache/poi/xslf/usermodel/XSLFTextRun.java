@@ -456,9 +456,17 @@ public class XSLFTextRun extends XDDFTextRun implements TextRun, HighlightColorS
     @Override
     public FieldType getFieldType() {
         if (isField()) {
-            CTTextField tf = (CTTextField) getXmlObject();
-            if ("slidenum".equals(tf.getType())) {
-                return FieldType.SLIDE_NUMBER;
+            String type = getRawFieldType();
+            if (type != null) {
+                switch (type.toLowerCase(java.util.Locale.ROOT)) {
+                    case "slidenum":
+                        return FieldType.SLIDE_NUMBER;
+                    case "datetime":
+                    case "datetimefigureout":
+                        return FieldType.DATE_TIME;
+                    default:
+                        break;
+                }
             }
         }
         return null;

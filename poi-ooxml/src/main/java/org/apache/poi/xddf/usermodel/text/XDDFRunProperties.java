@@ -47,6 +47,7 @@ import org.openxmlformats.schemas.drawingml.x2006.main.CTPatternFillProperties;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTSolidColorFillProperties;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTextCharacterProperties;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTextFont;
+import org.openxmlformats.schemas.drawingml.x2006.main.CTTextUnderlineFillGroupWrapper;
 
 @SuppressWarnings("unused")
 @Beta
@@ -91,12 +92,49 @@ public class XDDFRunProperties {
         update(props::isSetKumimoji, props::unsetKumimoji, props::setKumimoji, kumimoji);
     }
 
+    public void setSmartTagClean(Boolean smtClean) {
+        update(props::isSetSmtClean, props::unsetSmtClean, props::setSmtClean, smtClean);
+    }
+
+    public void setSmartTagId(Long smtId) {
+        update(props::isSetSmtId, props::unsetSmtId, props::setSmtId, smtId);
+    }
+
+    /**
+     * Sets the right-to-left element of the run properties.
+     *
+     * @param rightToLeft true to mark the run as right-to-left, or null to unset
+     */
+    public void setRightToLeft(Boolean rightToLeft) {
+        if (rightToLeft == null) {
+            if (props.isSetRtl()) {
+                props.unsetRtl();
+            }
+        } else {
+            (props.isSetRtl() ? props.getRtl() : props.addNewRtl()).setVal(rightToLeft);
+        }
+    }
+
     public void setBold(Boolean bold) {
         update(props::isSetB, props::unsetB, props::setB, bold);
     }
 
     public void setItalic(Boolean italic) {
         update(props::isSetI, props::unsetI, props::setI, italic);
+    }
+
+    /**
+     * @return whether the run is bold, or null if not set
+     */
+    public Boolean getBold() {
+        return props.isSetB() ? props.getB() : null;
+    }
+
+    /**
+     * @return whether the run is italic, or null if not set
+     */
+    public Boolean getItalic() {
+        return props.isSetI() ? props.getI() : null;
     }
 
     public void setFontSize(Double size) {
@@ -143,6 +181,27 @@ public class XDDFRunProperties {
             props.setBlipFill((CTBlipFillProperties) xml);
         } else if (properties instanceof XDDFSolidFillProperties) {
             props.setSolidFill((CTSolidColorFillProperties) xml);
+        }
+    }
+
+    /**
+     * @return the fill properties of this run, or null if no fill is set
+     */
+    public XDDFFillProperties getFillProperties() {
+        if (props.isSetGradFill()) {
+            return XDDFGradientFillProperties.of(props.getGradFill());
+        } else if (props.isSetGrpFill()) {
+            return XDDFGroupFillProperties.of(props.getGrpFill());
+        } else if (props.isSetNoFill()) {
+            return XDDFNoFillProperties.of(props.getNoFill());
+        } else if (props.isSetPattFill()) {
+            return XDDFPatternFillProperties.of(props.getPattFill());
+        } else if (props.isSetBlipFill()) {
+            return XDDFPictureFillProperties.of(props.getBlipFill());
+        } else if (props.isSetSolidFill()) {
+            return new XDDFSolidFillProperties(props.getSolidFill());
+        } else {
+            return null;
         }
     }
 
@@ -230,6 +289,173 @@ public class XDDFRunProperties {
 
     public void setUnderline(UnderlineType underline) {
         update(props::isSetU, props::unsetU, props::setU, underline == null ? null : underline.underlying);
+    }
+
+    /**
+     * @return whether the underline line follows the text, false if an own
+     *     underline line is set, or null if neither is set
+     */
+    public Boolean isUnderlineLineFollowText() {
+        if (props.isSetULnTx()) {
+            return Boolean.TRUE;
+        } else if (props.isSetULn()) {
+            return Boolean.FALSE;
+        } else {
+            return null;
+        }
+    }
+
+    /**
+     * @param follow true to let the underline line follow the text, false to remove
+     *     the follow-text element, or null to unset
+     */
+    public void setUnderlineLineFollowText(Boolean follow) {
+        if (follow == null) {
+            if (props.isSetULnTx()) {
+                props.unsetULnTx();
+            }
+        } else if (follow) {
+            if (props.isSetULn()) {
+                props.unsetULn();
+            }
+            if (!props.isSetULnTx()) {
+                props.addNewULnTx();
+            }
+        } else if (props.isSetULnTx()) {
+            props.unsetULnTx();
+        }
+    }
+
+    /**
+     * @return the underline line properties, or null if unset
+     */
+    public XDDFLineProperties getUnderlineLineProperties() {
+        return props.isSetULn() ? new XDDFLineProperties(props.getULn()) : null;
+    }
+
+    /**
+     * @param line the underline line properties, or null to unset
+     */
+    public void setUnderlineLineProperties(XDDFLineProperties line) {
+        if (line == null) {
+            if (props.isSetULn()) {
+                props.unsetULn();
+            }
+        } else {
+            if (props.isSetULnTx()) {
+                props.unsetULnTx();
+            }
+            props.setULn(line.getXmlObject());
+        }
+    }
+
+    /**
+     * @return whether the underline fill follows the text, false if an own
+     *     underline fill is set, or null if neither is set
+     */
+    public Boolean isUnderlineFillFollowText() {
+        if (props.isSetUFillTx()) {
+            return Boolean.TRUE;
+        } else if (props.isSetUFill()) {
+            return Boolean.FALSE;
+        } else {
+            return null;
+        }
+    }
+
+    /**
+     * @param follow true to let the underline fill follow the text, false to remove
+     *     the follow-text element, or null to unset
+     */
+    public void setUnderlineFillFollowText(Boolean follow) {
+        if (follow == null) {
+            if (props.isSetUFillTx()) {
+                props.unsetUFillTx();
+            }
+        } else if (follow) {
+            if (props.isSetUFill()) {
+                props.unsetUFill();
+            }
+            if (!props.isSetUFillTx()) {
+                props.addNewUFillTx();
+            }
+        } else if (props.isSetUFillTx()) {
+            props.unsetUFillTx();
+        }
+    }
+
+    /**
+     * @return the underline fill, or null if unset
+     */
+    public XDDFFillProperties getUnderlineFillProperties() {
+        if (!props.isSetUFill()) {
+            return null;
+        }
+        CTTextUnderlineFillGroupWrapper fill = props.getUFill();
+        if (fill.isSetGradFill()) {
+            return XDDFGradientFillProperties.of(fill.getGradFill());
+        } else if (fill.isSetGrpFill()) {
+            return XDDFGroupFillProperties.of(fill.getGrpFill());
+        } else if (fill.isSetNoFill()) {
+            return XDDFNoFillProperties.of(fill.getNoFill());
+        } else if (fill.isSetPattFill()) {
+            return XDDFPatternFillProperties.of(fill.getPattFill());
+        } else if (fill.isSetBlipFill()) {
+            return XDDFPictureFillProperties.of(fill.getBlipFill());
+        } else if (fill.isSetSolidFill()) {
+            return new XDDFSolidFillProperties(fill.getSolidFill());
+        } else {
+            return null;
+        }
+    }
+
+    /**
+     * @param fill the underline fill, or null to unset
+     */
+    public void setUnderlineFillProperties(XDDFFillProperties fill) {
+        if (fill == null) {
+            if (props.isSetUFill()) {
+                props.unsetUFill();
+            }
+            return;
+        }
+        if (props.isSetUFillTx()) {
+            props.unsetUFillTx();
+        }
+        // copy before unsetting: the unset disconnects the object if it is the current fill
+        XmlObject xml = fill.getXmlObject().copy();
+        CTTextUnderlineFillGroupWrapper wrapper = props.isSetUFill() ? props.getUFill() : props.addNewUFill();
+        if (wrapper.isSetBlipFill()) {
+            wrapper.unsetBlipFill();
+        }
+        if (wrapper.isSetGradFill()) {
+            wrapper.unsetGradFill();
+        }
+        if (wrapper.isSetGrpFill()) {
+            wrapper.unsetGrpFill();
+        }
+        if (wrapper.isSetNoFill()) {
+            wrapper.unsetNoFill();
+        }
+        if (wrapper.isSetPattFill()) {
+            wrapper.unsetPattFill();
+        }
+        if (wrapper.isSetSolidFill()) {
+            wrapper.unsetSolidFill();
+        }
+        if (fill instanceof XDDFGradientFillProperties) {
+            wrapper.setGradFill((CTGradientFillProperties) xml);
+        } else if (fill instanceof XDDFGroupFillProperties) {
+            wrapper.setGrpFill((CTGroupFillProperties) xml);
+        } else if (fill instanceof XDDFNoFillProperties) {
+            wrapper.setNoFill((CTNoFillProperties) xml);
+        } else if (fill instanceof XDDFPatternFillProperties) {
+            wrapper.setPattFill((CTPatternFillProperties) xml);
+        } else if (fill instanceof XDDFPictureFillProperties) {
+            wrapper.setBlipFill((CTBlipFillProperties) xml);
+        } else if (fill instanceof XDDFSolidFillProperties) {
+            wrapper.setSolidFill((CTSolidColorFillProperties) xml);
+        }
     }
 
     /**

@@ -22,6 +22,7 @@ package org.apache.poi.xslf.usermodel;
 import org.apache.poi.util.Internal;
 import org.apache.poi.xddf.usermodel.XDDFTablePartStyle;
 import org.apache.poi.xddf.usermodel.XDDFTableStyle;
+import org.apache.poi.xddf.usermodel.XDDFTableStyleCellStyle;
 import org.apache.poi.xddf.usermodel.XDDFTableStyleTextStyle;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTablePartStyle;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTableStyle;
@@ -63,6 +64,25 @@ public class XSLFTableStyle {
     }
 
     /**
+     * @param part the table part to read
+     * @return the cell style of the given table part, or null if none is defined
+     * @since 6.1.0
+     */
+    public XDDFTableStyleCellStyle getCellStyle(TablePartStyle part) {
+        XDDFTablePartStyle tps = getDrawingTablePartStyle(part);
+        return tps == null ? null : tps.getCellStyle();
+    }
+
+    /**
+     * @param part the table part to read
+     * @return the part style of the given table part, or null if none is defined
+     * @since 6.1.0
+     */
+    public XDDFTablePartStyle getPartStyle(TablePartStyle part) {
+        return getDrawingTablePartStyle(part);
+    }
+
+    /**
      * @since 3.15-beta2
      */
     protected CTTablePartStyle getTablePartStyle(TablePartStyle tps) {
@@ -76,5 +96,13 @@ public class XSLFTableStyle {
     @Internal
     protected XDDFTablePartStyle getDrawingTablePartStyle(TablePartStyle tps) {
         return _tblStyle.getPartStyle(XDDFTableStyle.TablePart.valueOf(tps.name()));
+    }
+
+    /**
+     * @return the wrapped table style
+     */
+    @Internal
+    public XDDFTableStyle getDrawingTableStyle() {
+        return _tblStyle;
     }
 }

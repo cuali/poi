@@ -311,6 +311,47 @@ public class XDDFLineProperties {
     }
 
     /**
+     * Applies the default line properties used by PowerPoint for table cell borders:
+     * removes a noFill, and sets a solid preset dash, a single compound line, a center
+     * pen alignment, a flat cap, a round join and no head/tail end decorations for the
+     * properties which are not set yet.
+     */
+    public void setDefaults() {
+        if (props.isSetNoFill()) {
+            props.unsetNoFill();
+        }
+        if (!props.isSetPrstDash()) {
+            setPresetDash(new XDDFPresetLineDash(PresetLineDash.SOLID));
+        }
+        if (!props.isSetCmpd()) {
+            setCompoundLine(CompoundLine.SINGLE);
+        }
+        if (!props.isSetAlgn()) {
+            setPenAlignment(PenAlignment.CENTER);
+        }
+        if (!props.isSetCap()) {
+            setLineCap(LineCap.FLAT);
+        }
+        if (!props.isSetRound()) {
+            props.addNewRound();
+        }
+        if (!props.isSetHeadEnd()) {
+            XDDFLineEndProperties head = new XDDFLineEndProperties();
+            head.setType(LineEndType.NONE);
+            head.setWidth(LineEndWidth.MEDIUM);
+            head.setLength(LineEndLength.MEDIUM);
+            setHeadEnd(head);
+        }
+        if (!props.isSetTailEnd()) {
+            XDDFLineEndProperties tail = new XDDFLineEndProperties();
+            tail.setType(LineEndType.NONE);
+            tail.setWidth(LineEndWidth.MEDIUM);
+            tail.setLength(LineEndLength.MEDIUM);
+            setTailEnd(tail);
+        }
+    }
+
+    /**
      * @return the width expressed in points.
      */
     public Double getWidth() {

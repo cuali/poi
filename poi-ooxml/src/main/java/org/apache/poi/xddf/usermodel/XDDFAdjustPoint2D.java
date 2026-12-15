@@ -41,7 +41,7 @@ public class XDDFAdjustPoint2D {
     }
 
     public String getX() {
-        return point.xgetX().getStringValue();
+        return point.xgetX() == null ? null : point.xgetX().getStringValue();
     }
 
     public void setX(String x) {
@@ -57,7 +57,7 @@ public class XDDFAdjustPoint2D {
     }
 
     public String getY() {
-        return point.xgetY().getStringValue();
+        return point.xgetY() == null ? null : point.xgetY().getStringValue();
     }
 
     public void setY(String y) {

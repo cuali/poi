@@ -19,6 +19,8 @@ package org.apache.poi.xddf.usermodel;
 
 import org.apache.poi.util.Beta;
 import org.apache.poi.util.Internal;
+import org.apache.poi.xddf.usermodel.text.TextContainer;
+import org.apache.poi.xddf.usermodel.text.XDDFTextBody;
 import org.apache.xmlbeans.XmlObject;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTableCell;
 import org.openxmlformats.schemas.drawingml.x2006.main.CTTextBody;
@@ -63,14 +65,43 @@ public class XDDFTableCell {
         return cell;
     }
 
-    @Internal
-    public CTTextBody getTextBody() {
-        return cell.getTxBody();
+    /**
+     * @return the text body of this cell, or null if none is set
+     */
+    public XDDFTextBody getTextBody() {
+        CTTextBody txBody = cell.getTxBody();
+        return txBody == null ? null : new XDDFTextBody(null, txBody);
     }
 
+    /**
+     * @return the text body of this cell, creating it if necessary
+     */
+    public XDDFTextBody getOrCreateTextBody() {
+        return getOrCreateTextBody(null);
+    }
+
+    /**
+     * @param parent the text container used to resolve inherited text properties,
+     *     or null to use only the properties of the text body
+     * @return the text body of this cell, creating it if necessary
+     */
     @Internal
-    public void setTextBody(CTTextBody textBody) {
-        cell.setTxBody(textBody);
+    public XDDFTextBody getOrCreateTextBody(TextContainer parent) {
+        CTTextBody txBody = cell.isSetTxBody() ? cell.getTxBody() : cell.addNewTxBody();
+        return new XDDFTextBody(parent, txBody);
+    }
+
+    /**
+     * @param textBody the text body, or null to unset
+     */
+    public void setTextBody(XDDFTextBody textBody) {
+        if (textBody == null) {
+            if (cell.isSetTxBody()) {
+                cell.unsetTxBody();
+            }
+        } else {
+            cell.setTxBody(textBody.getXmlObject());
+        }
     }
 
     public XDDFTableCellProperties getProperties() {

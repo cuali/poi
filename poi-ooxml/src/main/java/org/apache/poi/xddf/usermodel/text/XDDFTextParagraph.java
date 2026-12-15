@@ -1163,14 +1163,9 @@ public class XDDFTextParagraph {
 
     protected <R> Optional<R> findDefinedParagraphProperty(Predicate<CTTextParagraphProperties> isSet,
         Function<CTTextParagraphProperties, R> getter) {
-        if (_p.isSetPPr()) {
-            int level = _p.getPPr().isSetLvl() ? 1 + _p.getPPr().getLvl() : 0;
-            return findDefinedParagraphProperty(isSet, getter, level);
-        } else {
-            return _parent == null
-                ? Optional.empty()
-                : _parent.findDefinedParagraphProperty(isSet, getter, 0);
-        }
+        // an unset lvl means level 0, which corresponds to lvl1pPr (falling back to defPPr)
+        final int level = _p.isSetPPr() ? 1 + (_p.getPPr().isSetLvl() ? _p.getPPr().getLvl() : 0) : 1;
+        return findDefinedParagraphProperty(isSet, getter, level);
     }
 
     private <R> Optional<R> findDefinedParagraphProperty(Predicate<CTTextParagraphProperties> isSet,
@@ -1187,19 +1182,15 @@ public class XDDFTextParagraph {
 
     protected <R> Optional<R> findDefinedRunProperty(Predicate<CTTextCharacterProperties> isSet,
         Function<CTTextCharacterProperties, R> getter) {
-        if (_p.isSetPPr()) {
-            int level = _p.getPPr().isSetLvl() ? 1 + _p.getPPr().getLvl() : 0;
-            return findDefinedRunProperty(isSet, getter, level);
-        } else {
-            return _parent == null
-                ? Optional.empty()
-                : _parent.findDefinedRunProperty(isSet, getter, 0);
-        }
+        // an unset lvl means level 0, which corresponds to lvl1pPr (falling back to defPPr)
+        final int level = _p.isSetPPr() ? 1 + (_p.getPPr().isSetLvl() ? _p.getPPr().getLvl() : 0) : 1;
+        return findDefinedRunProperty(isSet, getter, level);
     }
 
     private <R> Optional<R> findDefinedRunProperty(Predicate<CTTextCharacterProperties> isSet,
         Function<CTTextCharacterProperties, R> getter, int level) {
-        final CTTextCharacterProperties props = _p.getPPr().isSetDefRPr() ? _p.getPPr().getDefRPr() : null;
+        final CTTextParagraphProperties pPr = _p.getPPr();
+        final CTTextCharacterProperties props = pPr != null && pPr.isSetDefRPr() ? pPr.getDefRPr() : null;
         if (props != null && isSet.test(props)) {
             return Optional.ofNullable(getter.apply(props));
         } else {

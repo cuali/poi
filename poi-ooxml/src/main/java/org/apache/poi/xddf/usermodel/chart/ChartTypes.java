@@ -21,6 +21,7 @@ public enum ChartTypes {
     AREA3D,
     BAR,
     BAR3D,
+    BUBBLE,
     DOUGHNUT,
     LINE,
     LINE3D,

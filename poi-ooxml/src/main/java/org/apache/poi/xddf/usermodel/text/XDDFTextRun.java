@@ -198,6 +198,21 @@ public class XDDFTextRun {
         return _tf != null;
     }
 
+    /**
+     * @return the id of this text field, or null if this is not a field
+     */
+    public String getFieldId() {
+        return isField() ? _tf.getId() : null;
+    }
+
+    /**
+     * @return the raw type attribute of this text field (e.g. "slidenum",
+     *     "datetime" or "datetimeFigureOut"), or null if this is not a field
+     */
+    public String getRawFieldType() {
+        return isField() ? _tf.getType() : null;
+    }
+
     public boolean isRegularRun() {
         return _rtr != null;
     }
@@ -437,6 +452,19 @@ public class XDDFTextRun {
     }
 
     /**
+     * @return the baseline offset in percent (positive for superscript, negative for subscript),
+     *         or null if unset
+     */
+    public Double getBaseline() {
+        return findDefinedProperty(
+                CTTextCharacterProperties::isSetBaseline,
+                CTTextCharacterProperties::xgetBaseline)
+            .map(POIXMLUnits::parsePercent)
+            .map(baseline -> baseline / 1000.0)
+            .orElse(null);
+    }
+
+    /**
      *  Set the baseline for both the superscript and subscript fonts.
      *  <p>
      *     The size is specified using a percentage.
@@ -482,6 +510,14 @@ public class XDDFTextRun {
 
     public void setFillProperties(XDDFFillProperties properties) {
         getOrCreateProperties().setFillProperties(properties);
+    }
+
+    /**
+     * @return the fill properties of this run, or null if no fill is set
+     */
+    public XDDFFillProperties getFillProperties() {
+        CTTextCharacterProperties rPr = getProperties();
+        return rPr == null ? null : new XDDFRunProperties(rPr).getFillProperties();
     }
 
     /**
@@ -861,6 +897,17 @@ public class XDDFTextRun {
         } else {
             return null;
         }
+    }
+
+    /**
+     * Returns the character properties of this run, without inheriting, as XDDF holder.
+     *
+     * @return the run's own character properties or {@code null} if not set
+     */
+    @Internal
+    public XDDFRunProperties getOwnRunProperties() {
+        CTTextCharacterProperties props = getOwnProperties();
+        return props == null ? null : new XDDFRunProperties(props);
     }
 
     /**

@@ -41,6 +41,7 @@ import org.apache.poi.xddf.usermodel.XDDFTable;
 import org.apache.poi.xddf.usermodel.XDDFTableGrid;
 import org.apache.poi.xddf.usermodel.XDDFTableProperties;
 import org.apache.poi.xddf.usermodel.XDDFTableRow;
+import org.apache.poi.xddf.usermodel.XDDFTableStyle;
 import org.apache.xmlbeans.XmlCursor;
 import org.apache.xmlbeans.XmlObject;
 import org.apache.xmlbeans.impl.values.XmlAnyTypeImpl;
@@ -336,16 +337,19 @@ public class XSLFTable extends XSLFGraphicFrame implements Iterable<XSLFTableRow
     }
 
     /**
-     * Get assigned TableStyle
-     *
-     * @return the assigned TableStyle
-     *
      * @since 3.15-beta2
      */
-    protected XSLFTableStyle getTableStyle() {
+    public XSLFTableStyle getTableStyle() {
         XDDFTableProperties props = _table.getProperties();
-        // TODO: support inline table style
-        String styleId = props == null ? null : props.getTableStyleId();
+        if (props == null) {
+            return null;
+        }
+        // the inline table style takes precedence over the style id
+        XDDFTableStyle inline = props.getTableStyle();
+        if (inline != null) {
+            return new XSLFTableStyle(inline);
+        }
+        String styleId = props.getTableStyleId();
         if (styleId == null) {
             return null;
         }
@@ -354,12 +358,46 @@ public class XSLFTable extends XSLFGraphicFrame implements Iterable<XSLFTableRow
         if (styles == null) {
             return null;
         }
-        for (XSLFTableStyle style : styles.getStyles()) {
-            if (style.getStyleId().equals(styleId)) {
-                return style;
+        return styles.findStyle(styleId);
+    }
+
+    /**
+     * @return the table style id, or null if none is set
+     */
+    public String getTableStyleId() {
+        XDDFTableProperties props = _table.getProperties();
+        return props == null ? null : props.getTableStyleId();
+    }
+
+    /**
+     * Sets the table style id. An inline table style is removed, because both
+     * are alternatives.
+     *
+     * @param styleId the style id, or null to unset
+     */
+    public void setTableStyleId(String styleId) {
+        if (styleId == null) {
+            XDDFTableProperties props = _table.getProperties();
+            if (props != null) {
+                props.setTableStyleId(null);
             }
+        } else {
+            _table.getOrCreateProperties().setTableStyleId(styleId);
         }
-        return null;
+    }
+
+    /**
+     * @return the table properties, or null if none are set
+     */
+    public XDDFTableProperties getTableProperties() {
+        return _table.getProperties();
+    }
+
+    /**
+     * @return the table properties, creating them if necessary
+     */
+    public XDDFTableProperties getOrCreateTableProperties() {
+        return _table.getOrCreateProperties();
     }
 
     /* package */ void updateRowColIndexes() {

@@ -26,7 +26,7 @@ public class XDDFGeometryGuide {
     private CTGeomGuide guide;
 
     @Internal
-    protected XDDFGeometryGuide(CTGeomGuide guide) {
+    public XDDFGeometryGuide(CTGeomGuide guide) {
         this.guide = guide;
     }
 

@@ -126,7 +126,7 @@ public class XDDFErrorBars {
     }
 
     public Boolean getNoEndCap() {
-        if (bars.isSetVal()) {
+        if (bars.isSetNoEndCap()) {
             return bars.getNoEndCap().getVal();
         } else {
             return null;

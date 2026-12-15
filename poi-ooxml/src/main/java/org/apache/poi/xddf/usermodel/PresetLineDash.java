@@ -19,6 +19,8 @@ package org.apache.poi.xddf.usermodel;
 
 import java.util.HashMap;
 
+import org.apache.poi.util.Internal;
+
 import org.openxmlformats.schemas.drawingml.x2006.main.STPresetLineDashVal;
 
 public enum PresetLineDash {
@@ -49,6 +51,11 @@ public enum PresetLineDash {
 
     static PresetLineDash valueOf(STPresetLineDashVal.Enum dash) {
         return reverse.get(dash);
+    }
+
+    @Internal
+    public STPresetLineDashVal.Enum toOoxml() {
+        return underlying;
     }
 
     /**
